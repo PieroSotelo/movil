@@ -12,20 +12,24 @@ export interface Column {
 interface DataTableProps {
   columns: Column[];
   data: any[];
+  renderActions?: (item: any) => React.ReactNode;
 }
 
 /**
  * DataTable — Tabla elegante para pantallas de escritorio (>=1024 px).
  * Soporta scroll horizontal cuando el contenido supera el ancho disponible.
  */
-export default function DataTable({ columns, data }: DataTableProps) {
+export default function DataTable({ columns, data, renderActions }: DataTableProps) {
+  const tableColumns = renderActions
+    ? [...columns, { key: 'actions', title: 'Acciones', width: 110, render: renderActions }]
+    : columns;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       <View style={styles.tableContainer}>
 
         {/* ── Encabezado ── */}
         <View style={styles.headerRow}>
-          {columns.map((col, idx) => (
+          {tableColumns.map((col, idx) => (
             <View
               key={col.key}
               style={[
@@ -50,7 +54,7 @@ export default function DataTable({ columns, data }: DataTableProps) {
                 rowIndex === data.length - 1 && styles.lastRow,
               ]}
             >
-              {columns.map((col, colIndex) => {
+              {tableColumns.map((col, colIndex) => {
                 const content = col.render ? col.render(row) : row[col.key];
 
                 return (

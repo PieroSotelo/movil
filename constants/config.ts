@@ -12,7 +12,7 @@ const PHYSICAL_DEVICE_API_URL = 'http://192.168.1.14:8081';
 const platformApiUrl = Platform.select({
   // Expo Web uses the Metro proxy configured in metro.config.js.
   web: '',
-  android: 'http://10.0.2.2:8081',
+  android: 'http://34.192.94.96:30001',
   ios: PHYSICAL_DEVICE_API_URL,
   default: PHYSICAL_DEVICE_API_URL,
 });

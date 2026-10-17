@@ -1,0 +1,140 @@
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Theme } from '../constants/theme';
+
+export interface FormField {
+  key: string;
+  label: string;
+  placeholder?: string;
+  type?: 'text' | 'number' | 'date' | 'select';
+  options?: { label: string; value: string }[];
+  required?: boolean;
+  secureTextEntry?: boolean;
+}
+
+export type FormErrors = Record<string, string>;
+
+interface EntityFormModalProps {
+  visible: boolean;
+  title: string;
+  fields: FormField[];
+  initialValues?: Record<string, string | number | null>;
+  submitLabel: string;
+  loading?: boolean;
+  onClose: () => void;
+  onSubmit: (values: Record<string, string>) => void;
+  validate?: (values: Record<string, string>) => FormErrors;
+}
+
+export default function EntityFormModal({ visible, title, fields, initialValues, submitLabel, loading, onClose, onSubmit, validate }: EntityFormModalProps) {
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [openSelect, setOpenSelect] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (visible) {
+      // The form must reset when switching between create and edit modes.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setValues(Object.fromEntries(fields.map((field) => [field.key, String(initialValues?.[field.key] ?? '')])));
+      setErrors({});
+      setOpenSelect(null);
+    }
+  }, [visible, fields, initialValues]);
+
+  const setValue = (key: string, value: string) => {
+    setValues((current) => ({ ...current, [key]: value }));
+    setErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  };
+  const submit = () => {
+    const nextErrors = validate?.(values) ?? {};
+    setErrors(nextErrors);
+    if (!Object.keys(nextErrors).length) onSubmit(values);
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.overlay}>
+        <View style={styles.modal}>
+          <View style={styles.header}>
+            <Text style={styles.title}>{title}</Text>
+            <Pressable onPress={onClose} accessibilityLabel="Cerrar formulario"><Text style={styles.close}>×</Text></Pressable>
+          </View>
+          <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+            {fields.map((field) => {
+              const selected = field.options?.find((option) => option.value === values[field.key]);
+              return (
+                <View key={field.key} style={[styles.field, openSelect === field.key && styles.openField]}>
+                  <Text style={styles.label}>{field.label}{field.required ? ' *' : ''}</Text>
+                  {field.type === 'select' ? (
+                    <View>
+                      <Pressable style={[styles.input, errors[field.key] && styles.inputError]} onPress={() => setOpenSelect(openSelect === field.key ? null : field.key)}>
+                        <Text style={selected ? styles.inputText : styles.placeholder}>{selected?.label ?? field.placeholder ?? 'Seleccionar'}</Text>
+                        <Text style={styles.chevron}>⌄</Text>
+                      </Pressable>
+                      {openSelect === field.key ? (
+                        <View style={styles.options}>
+                          {field.options?.map((option) => (
+                            <Pressable key={option.value} style={styles.option} onPress={() => { setValue(field.key, option.value); setOpenSelect(null); }}>
+                              <Text style={styles.inputText}>{option.label}</Text>
+                            </Pressable>
+                          ))}
+                        </View>
+                      ) : null}
+                    </View>
+                  ) : (
+                    <TextInput
+                      style={[styles.input, errors[field.key] && styles.inputError]}
+                      value={values[field.key] ?? ''}
+                      onChangeText={(value) => setValue(field.key, value)}
+                      placeholder={field.placeholder}
+                      placeholderTextColor="#9AA7A0"
+                      keyboardType={field.type === 'number' ? 'numeric' : 'default'}
+                      secureTextEntry={field.secureTextEntry}
+                    />
+                  )}
+                  {errors[field.key] ? <Text style={styles.error}>{errors[field.key]}</Text> : null}
+                </View>
+              );
+            })}
+          </ScrollView>
+          <View style={styles.footer}>
+            <Pressable style={styles.cancel} onPress={onClose} disabled={loading}><Text style={styles.cancelText}>Cancelar</Text></Pressable>
+            <Pressable style={styles.submit} onPress={submit} disabled={loading}>
+              {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{submitLabel}</Text>}
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: { alignItems: 'center', backgroundColor: 'rgba(15, 28, 20, 0.55)', flex: 1, justifyContent: 'center', padding: 20 },
+  modal: { backgroundColor: Theme.colors.surface, borderRadius: 18, maxHeight: '92%', maxWidth: 760, overflow: 'hidden', width: '100%' },
+  header: { alignItems: 'center', borderBottomColor: Theme.colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 22 },
+  title: { color: Theme.colors.text, fontSize: 20, fontWeight: '800' },
+  close: { color: '#98A49E', fontSize: 30, lineHeight: 30 },
+  form: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, padding: 22 },
+  field: { flexGrow: 1, minWidth: 260, zIndex: 1 },
+  label: { color: '#344453', fontSize: 13, fontWeight: '700', marginBottom: 7 },
+  input: { alignItems: 'center', borderColor: '#DCE4DF', borderRadius: 10, borderWidth: 1, color: Theme.colors.text, flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 14, paddingVertical: 12 },
+  inputError: { backgroundColor: '#FFF5F5', borderColor: '#FF4D4F' },
+  inputText: { color: Theme.colors.text, flex: 1, fontSize: 14 },
+  placeholder: { color: '#9AA7A0', flex: 1, fontSize: 14 },
+  chevron: { color: Theme.colors.text, fontSize: 20 },
+  options: { backgroundColor: '#FFFFFF', borderColor: '#DCE4DF', borderWidth: 1, elevation: 4, marginTop: 2, position: 'absolute', width: '100%', zIndex: 100, ...Platform.select({ web: { boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.15)' }, default: {} }) },
+  openField: { zIndex: 1000 },
+  option: { borderBottomColor: '#EEF2EF', borderBottomWidth: 1, padding: 13 },
+  footer: { borderTopColor: Theme.colors.border, borderTopWidth: 1, flexDirection: 'row', gap: 10, justifyContent: 'flex-end', padding: 18 },
+  cancel: { backgroundColor: '#F2F4F3', borderRadius: 10, paddingHorizontal: 20, paddingVertical: 12 },
+  cancelText: { color: '#41504A', fontWeight: '700' },
+  submit: { backgroundColor: Theme.colors.primary, borderRadius: 10, minWidth: 120, paddingHorizontal: 20, paddingVertical: 12 },
+  submitText: { color: '#FFFFFF', fontWeight: '800', textAlign: 'center' },
+  error: { color: '#FF3030', fontSize: 11, fontWeight: '700', marginTop: 5 },
+});

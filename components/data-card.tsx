@@ -11,9 +11,10 @@ interface DataCardProps {
   state?: string | null;
   icon?: keyof typeof Ionicons.glyphMap;
   initials?: string;
+  actions?: React.ReactNode;
 }
 
-export default function DataCard({ title, subtitle, fields, state, icon = 'leaf-outline', initials }: DataCardProps) {
+export default function DataCard({ title, subtitle, fields, state, icon = 'leaf-outline', initials, actions }: DataCardProps) {
   return (
     <View style={styles.card}>
       <View style={styles.heading}>
@@ -24,7 +25,7 @@ export default function DataCard({ title, subtitle, fields, state, icon = 'leaf-
           <Text style={styles.title}>{title}</Text>
           {subtitle ? <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text> : null}
         </View>
-        <StatusBadge state={state} />
+        <View style={styles.headingActions}><StatusBadge state={state} />{actions}</View>
       </View>
       <View style={styles.fields}>
         {fields.map((field) => (
@@ -50,4 +51,5 @@ const styles = StyleSheet.create({
   field: { minWidth: '42%', flexGrow: 1, gap: 3 },
   label: { color: Theme.colors.muted, fontSize: 10, fontWeight: '700', textTransform: 'uppercase' },
   value: { color: Theme.colors.text, fontSize: 13 },
+  headingActions: { alignItems: 'flex-end', gap: 8 },
 });

@@ -7,11 +7,14 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string): Promise<T> {
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
   let response: Response;
 
   try {
-    response = await fetch(`${API_BASE_URL}${path}`);
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      headers: { 'Content-Type': 'application/json', ...(options?.headers ?? {}) },
+      ...options,
+    });
   } catch {
     throw new ApiError(
       `No se pudo conectar con el backend en ${API_BASE_URL}. Verifica que Spring Boot esté ejecutándose.`,
@@ -34,11 +37,12 @@ async function request<T>(path: string): Promise<T> {
   }
 
   if (!response.ok) {
-    throw new ApiError(`La API respondió con HTTP ${response.status}.`, response.status);
+    const detail = body.trim() && !body.trimStart().startsWith('<') ? ` ${body.trim().slice(0, 240)}` : '';
+    throw new ApiError(`La API respondió con HTTP ${response.status}.${detail}`, response.status);
   }
 
   try {
-    return JSON.parse(body) as T;
+    return body.trim() ? JSON.parse(body) as T : undefined as T;
   } catch {
     throw new ApiError('La API devolvió un JSON inválido.');
   }
@@ -46,4 +50,16 @@ async function request<T>(path: string): Promise<T> {
 
 export function get<T>(path: string): Promise<T> {
   return request<T>(path);
+}
+
+export function post<T>(path: string, data: unknown): Promise<T> {
+  return request<T>(path, { method: 'POST', body: JSON.stringify(data) });
+}
+
+export function put<T>(path: string, data: unknown): Promise<T> {
+  return request<T>(path, { method: 'PUT', body: JSON.stringify(data) });
+}
+
+export function patch<T>(path: string, data?: unknown): Promise<T> {
+  return request<T>(path, { method: 'PATCH', ...(data === undefined ? {} : { body: JSON.stringify(data) }) });
 }
