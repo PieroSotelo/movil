@@ -1,8 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { Theme } from '../constants/theme';
+import { usePathname, router } from 'expo-router';
 
 const menuItems = [
   { name: 'Inicio', icon: 'home-outline' as const },
@@ -12,9 +11,7 @@ const menuItems = [
 ];
 
 export default function Sidebar() {
-  const navigation = useNavigation<any>();
-  const route = useRoute();
-  const currentRouteName = route.name;
+  const pathname = usePathname();
 
   return (
     <View style={styles.sidebar}>
@@ -28,12 +25,13 @@ export default function Sidebar() {
       
       <View style={styles.navContainer}>
         {menuItems.map(item => {
-          const isActive = currentRouteName === item.name;
+          const route = item.name === 'Inicio' ? '/' : `/${item.name.toLowerCase()}`;
+          const isActive = pathname === route;
           return (
             <TouchableOpacity 
               key={item.name} 
               style={[styles.navItem, isActive && styles.navItemActive]}
-              onPress={() => navigation.navigate(item.name)}
+              onPress={() => router.push(route as '/')}
             >
               <Ionicons 
                 name={item.icon} 

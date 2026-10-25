@@ -7,12 +7,12 @@
 
 import { Platform } from 'react-native';
 
-const PHYSICAL_DEVICE_API_URL = 'http://192.168.1.14:8081';
+const PHYSICAL_DEVICE_API_URL = 'http://34.192.46.144:30001';
 
 const platformApiUrl = Platform.select({
   // Expo Web uses the Metro proxy configured in metro.config.js.
-  web: '',
-  android: 'http://34.192.94.96:30001',
+  web: 'http://34.192.46.144:30001',
+  android: 'http://34.192.46.144:30001',
   ios: PHYSICAL_DEVICE_API_URL,
   default: PHYSICAL_DEVICE_API_URL,
 });

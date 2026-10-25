@@ -2,7 +2,7 @@ const http = require('node:http');
 const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
-const backend = new URL(process.env.EXPO_PUBLIC_API_URL || 'http://34.192.94.96:30001');
+const backend = new URL(process.env.EXPO_PUBLIC_API_URL || 'http://34.192.46.144:30001');
 const defaultEnhanceMiddleware = config.server?.enhanceMiddleware;
 
 config.server = {

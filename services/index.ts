@@ -68,15 +68,15 @@ const resourcePaths = {
 } as const;
 
 export function getProducts(): Promise<Product[]> {
-  return get<Product[]>('/api/products');
+  return get<Product[]>(resourcePaths.products);
 }
 
 export function getPeople(): Promise<Person[]> {
-  return get<Person[]>('/api/person');
+  return get<Person[]>(resourcePaths.people);
 }
 
 export function getSuppliers(): Promise<Supplier[]> {
-  return get<Supplier[]>('/api/suppliers');
+  return get<Supplier[]>(resourcePaths.suppliers);
 }
 
 export function getCategories(): Promise<Category[]> {
