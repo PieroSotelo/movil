@@ -1,10 +1,26 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Theme } from '../constants/theme';
 
 export default function RecordActions({ active, onEdit, onDelete, onRestore }: { active: boolean; onEdit: () => void; onDelete: () => void; onRestore: () => void }) {
-  const confirm = (message: string, action: () => void) => Alert.alert(active ? 'Eliminar registro' : 'Restaurar registro', message, [{ text: 'Cancelar', style: 'cancel' }, { text: active ? 'Eliminar' : 'Restaurar', style: active ? 'destructive' : 'default', onPress: action }]);
+  const confirm = (message: string, action: () => void) => {
+    const title = active ? 'Eliminar registro' : 'Restaurar registro';
+    const actionLabel = active ? 'Eliminar' : 'Restaurar';
+
+    if (Platform.OS === 'web') {
+      if (globalThis.confirm(`${title}\n\n${message}`)) {
+        action();
+      }
+      return;
+    }
+
+    Alert.alert(title, message, [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: actionLabel, style: active ? 'destructive' : 'default', onPress: action },
+    ]);
+  };
+
   return (
     <View style={styles.container}>
       <Pressable onPress={onEdit} accessibilityLabel="Editar"><Ionicons name="create-outline" color={Theme.colors.primaryDark} size={19} /></Pressable>
