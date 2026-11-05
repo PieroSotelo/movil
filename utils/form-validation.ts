@@ -47,15 +47,34 @@ export function validatePerson(values: FormValues, editing: boolean): FormErrors
   return errors;
 }
 
+const supplierNamePattern = /^[\p{L}\s-]+$/u;
+
 export function validateSupplier(values: FormValues): FormErrors {
   const errors: FormErrors = {};
   required(values, 'commercialName', 'El nombre comercial', errors);
   required(values, 'ruc', 'El RUC', errors);
-  if (values.commercialName && !textPattern.test(values.commercialName.trim())) errors.commercialName = 'El nombre contiene caracteres no permitidos.';
-  if (values.ruc && !/^\d{11}$/.test(values.ruc)) errors.ruc = 'El RUC debe tener 11 dígitos.';
-  if (values.phone && !/^\d{9}$/.test(values.phone)) errors.phone = 'El teléfono debe tener 9 dígitos.';
-  if (values.email && !emailPattern.test(values.email)) errors.email = 'Ingrese un correo válido.';
-  if (values.ubigeoCode && !/^\d{6}$/.test(values.ubigeoCode)) errors.ubigeoCode = 'El ubigeo debe tener 6 dígitos.';
-  if (values.address && !textPattern.test(values.address.trim())) errors.address = 'La dirección contiene caracteres no permitidos.';
+  required(values, 'phone', 'El teléfono', errors);
+  required(values, 'email', 'El correo', errors);
+  required(values, 'ubigeoCode', 'El ubigeo', errors);
+  required(values, 'address', 'La dirección', errors);
+
+  if (values.commercialName && !supplierNamePattern.test(values.commercialName.trim())) {
+    errors.commercialName = 'Solo se permiten letras, espacios y guiones (sin puntos, ej: EIRL o SAC).';
+  }
+  if (values.ruc && !/^\d{11}$/.test(values.ruc)) {
+    errors.ruc = 'El RUC debe tener exactamente 11 dígitos.';
+  }
+  if (values.phone && !/^\d{9}$/.test(values.phone)) {
+    errors.phone = 'El teléfono debe tener exactamente 9 dígitos.';
+  }
+  if (values.email && !emailPattern.test(values.email)) {
+    errors.email = 'Ingrese un correo válido.';
+  }
+  if (values.ubigeoCode && !/^\d{6}$/.test(values.ubigeoCode)) {
+    errors.ubigeoCode = 'El ubigeo debe tener exactamente 6 dígitos.';
+  }
+  if (values.address && values.address.trim().length > 200) {
+    errors.address = 'La dirección no puede superar los 200 caracteres.';
+  }
   return errors;
 }
