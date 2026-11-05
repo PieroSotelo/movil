@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { Theme } from '../constants/theme';
 import StatusBadge from './status-badge';
 
@@ -11,15 +11,16 @@ interface DataCardProps {
   state?: string | null;
   icon?: keyof typeof Ionicons.glyphMap;
   initials?: string;
+  imageUri?: string;
   actions?: React.ReactNode;
 }
 
-export default function DataCard({ title, subtitle, fields, state, icon = 'leaf-outline', initials, actions }: DataCardProps) {
+export default function DataCard({ title, subtitle, fields, state, icon = 'leaf-outline', initials, imageUri, actions }: DataCardProps) {
   return (
     <View style={styles.card}>
       <View style={styles.heading}>
         <View style={styles.iconCircle}>
-          {initials ? <Text style={styles.initials}>{initials}</Text> : <Ionicons name={icon} size={20} color={Theme.colors.primary} />}
+          {imageUri ? <Image source={{ uri: imageUri }} style={styles.image} /> : initials ? <Text style={styles.initials}>{initials}</Text> : <Ionicons name={icon} size={20} color={Theme.colors.primary} />}
         </View>
         <View style={styles.headingText}>
           <Text style={styles.title}>{title}</Text>
@@ -44,6 +45,7 @@ const styles = StyleSheet.create({
   heading: { alignItems: 'center', flexDirection: 'row', gap: 11 },
   iconCircle: { alignItems: 'center', backgroundColor: Theme.colors.primarySoft, borderRadius: Theme.radius.full, height: 42, justifyContent: 'center', width: 42 },
   initials: { color: Theme.colors.primaryDark, fontSize: 14, fontWeight: '800' },
+  image: { borderRadius: Theme.radius.full, height: 42, width: 42 },
   headingText: { flex: 1, gap: 3 },
   title: { color: Theme.colors.text, fontSize: 16, fontWeight: '800' },
   subtitle: { color: Theme.colors.muted, fontSize: 12, lineHeight: 17 },

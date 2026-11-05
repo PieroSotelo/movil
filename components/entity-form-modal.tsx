@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Theme } from '../constants/theme';
 
 export interface FormField {
   key: string;
   label: string;
   placeholder?: string;
-  type?: 'text' | 'number' | 'date' | 'select';
+  type?: 'text' | 'number' | 'date' | 'select' | 'image';
   options?: { label: string; value: string }[];
   required?: boolean;
   secureTextEntry?: boolean;
@@ -23,10 +23,11 @@ interface EntityFormModalProps {
   loading?: boolean;
   onClose: () => void;
   onSubmit: (values: Record<string, string>) => void;
+  onImagePick?: (key: string) => Promise<string | null>;
   validate?: (values: Record<string, string>) => FormErrors;
 }
 
-export default function EntityFormModal({ visible, title, fields, initialValues, submitLabel, loading, onClose, onSubmit, validate }: EntityFormModalProps) {
+export default function EntityFormModal({ visible, title, fields, initialValues, submitLabel, loading, onClose, onSubmit, onImagePick, validate }: EntityFormModalProps) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<FormErrors>({});
   const [openSelect, setOpenSelect] = useState<string | null>(null);
@@ -70,7 +71,20 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
               return (
                 <View key={field.key} style={[styles.field, openSelect === field.key && styles.openField]}>
                   <Text style={styles.label}>{field.label}{field.required ? ' *' : ''}</Text>
-                  {field.type === 'select' ? (
+                  {field.type === 'image' ? (
+                    <View style={styles.imagePicker}>
+                      {values[field.key] ? <Image source={{ uri: values[field.key] }} style={styles.imagePreview} /> : <Text style={styles.placeholder}>Ninguna imagen seleccionada</Text>}
+                      <View style={styles.imageActions}>
+                        <Pressable style={styles.imageButton} onPress={async () => {
+                          const uri = await onImagePick?.(field.key);
+                          if (uri) setValue(field.key, uri);
+                        }}>
+                          <Text style={styles.imageButtonText}>{values[field.key] ? 'Cambiar imagen' : 'Seleccionar imagen'}</Text>
+                        </Pressable>
+                        {values[field.key] ? <Pressable onPress={() => setValue(field.key, '')}><Text style={styles.removeImage}>Quitar</Text></Pressable> : null}
+                      </View>
+                    </View>
+                  ) : field.type === 'select' ? (
                     <View>
                       <Pressable style={[styles.input, errors[field.key] && styles.inputError]} onPress={() => setOpenSelect(openSelect === field.key ? null : field.key)}>
                         <Text style={selected ? styles.inputText : styles.placeholder}>{selected?.label ?? field.placeholder ?? 'Seleccionar'}</Text>
@@ -125,6 +139,12 @@ const styles = StyleSheet.create({
   label: { color: '#344453', fontSize: 13, fontWeight: '700', marginBottom: 7 },
   input: { alignItems: 'center', borderColor: '#DCE4DF', borderRadius: 10, borderWidth: 1, color: Theme.colors.text, flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 14, paddingVertical: 12 },
   inputError: { backgroundColor: '#FFF5F5', borderColor: '#FF4D4F' },
+  imagePicker: { borderColor: '#DCE4DF', borderRadius: 10, borderWidth: 1, gap: 12, padding: 12 },
+  imagePreview: { alignSelf: 'flex-start', borderRadius: 8, height: 110, width: 110 },
+  imageActions: { alignItems: 'center', flexDirection: 'row', gap: 14 },
+  imageButton: { backgroundColor: Theme.colors.primarySoft, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  imageButtonText: { color: Theme.colors.primaryDark, fontSize: 13, fontWeight: '700' },
+  removeImage: { color: Theme.colors.danger, fontSize: 13, fontWeight: '700' },
   inputText: { color: Theme.colors.text, flex: 1, fontSize: 14 },
   placeholder: { color: '#9AA7A0', flex: 1, fontSize: 14 },
   chevron: { color: Theme.colors.text, fontSize: 20 },

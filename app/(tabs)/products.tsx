@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Alert, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import DataCard from '@/components/data-card';
 import DataTable, { Column } from '@/components/data-table';
 import EmptyState from '@/components/empty-state';
@@ -19,8 +20,9 @@ import { useResource } from '@/hooks/use-resource';
 import { Category, createProduct, deleteProduct, getCategories, getProducts, getSuppliers, Product, Supplier, restoreProduct, updateProduct } from '@/services';
 import { displayValue, formatDate, formatPrice } from '@/utils/format';
 import { validateProduct } from '@/utils/form-validation';
+import { getProductImages, setProductImage } from '@/utils/product-images';
 
-const blankProduct = { categoryId: '', supplierId: '', name: '', description: '', mediaUnit: 'L', unitPrice: '', quantity: '0', expirationDate: '' };
+const blankProduct = { categoryId: '', supplierId: '', name: '', description: '', mediaUnit: 'L', unitPrice: '', quantity: '0', expirationDate: '', imageUri: '' };
 const toDateInput = (value: string | null) => value ? value.slice(0, 10) : '';
 
 export default function ProductsScreen() {
@@ -32,7 +34,13 @@ export default function ProductsScreen() {
   const [editing, setEditing] = useState<Product | null>(null);
   const [formVisible, setFormVisible] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [productImages, setProductImages] = useState<Record<string, string>>({});
   const { isDesktop } = useBreakpoint();
+  useEffect(() => {
+    getProductImages().then(setProductImages).catch((error: unknown) => {
+      Alert.alert('No se pudieron cargar las imágenes', error instanceof Error ? error.message : 'Intenta nuevamente.');
+    });
+  }, []);
   const items = useMemo(() => resource.data?.filter((item) => {
     const match = `${item.name} ${item.description ?? ''}`.toLowerCase().includes(query.toLowerCase());
     return match && (filter === 'Todos' || (filter === 'Activos' ? item.state === 'A' : item.state !== 'A'));
@@ -47,22 +55,49 @@ export default function ProductsScreen() {
     { key: 'unitPrice', label: 'Precio unitario', type: 'number', placeholder: '0.00', required: true },
     { key: 'quantity', label: 'Cantidad / stock', type: 'number', placeholder: '0', required: true },
     { key: 'expirationDate', label: 'Fecha de vencimiento', type: 'date', placeholder: 'AAAA-MM-DD' },
+    { key: 'imageUri', label: 'Imagen de referencia', type: 'image' },
   ];
 
   const openCreate = () => { setEditing(null); setFormVisible(true); };
   const openEdit = (item: Product) => { setEditing(item); setFormVisible(true); };
+  const pickImage = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert('Permiso requerido', 'Permite el acceso a tus imágenes para seleccionar una imagen de referencia.');
+      return null;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      quality: 0.7,
+    });
+    if (result.canceled || !result.assets[0]?.uri) return null;
+
+    const uri = result.assets[0].uri;
+    if (Platform.OS !== 'web') return uri;
+
+    const blob = await fetch(uri).then((response) => response.blob());
+    return new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('No se pudo preparar la imagen para guardarla localmente.'));
+      reader.readAsDataURL(blob);
+    });
+  };
   const submit = async (values: Record<string, string>) => {
     setSaving(true);
     try {
       const payload = { categoryId: values.categoryId, supplierId: values.supplierId, name: values.name, description: values.description || null, mediaUnit: values.mediaUnit || null, unitPrice: Number(values.unitPrice) || 0, quantity: Number(values.quantity) || 0, expirationDate: values.expirationDate ? `${values.expirationDate}T00:00:00` : null };
-      if (editing) await updateProduct(editing.id, payload);
-      else await createProduct(payload);
+      const saved = editing ? await updateProduct(editing.id, payload) : await createProduct(payload);
+      await setProductImage(saved.id, values.imageUri || null);
+      setProductImages(await getProductImages());
       setFormVisible(false);
       resource.reload();
     } catch (error) { Alert.alert('No se pudo guardar', error instanceof Error ? error.message : 'Intenta nuevamente.'); }
     finally { setSaving(false); }
   };
-  const remove = async (id: string) => { try { await deleteProduct(id); resource.reload(); } catch (error) { Alert.alert('No se pudo eliminar', error instanceof Error ? error.message : 'Intenta nuevamente.'); } };
+  const remove = async (id: string) => { try { await deleteProduct(id); await setProductImage(id, null); setProductImages(await getProductImages()); resource.reload(); } catch (error) { Alert.alert('No se pudo eliminar', error instanceof Error ? error.message : 'Intenta nuevamente.'); } };
   const restore = async (id: string) => { try { await restoreProduct(id); resource.reload(); } catch (error) { Alert.alert('No se pudo restaurar', error instanceof Error ? error.message : 'Intenta nuevamente.'); } };
   const actions = (item: Product) => <RecordActions active={item.state === 'A'} onEdit={() => openEdit(item)} onDelete={() => remove(item.id)} onRestore={() => restore(item.id)} />;
   const columns: Column[] = [
@@ -83,9 +118,9 @@ export default function ProductsScreen() {
       {resource.loading ? <LoadingState label="Cargando productos..." /> : null}
       {!resource.loading && resource.error ? <ErrorState message={resource.error.message} onRetry={resource.reload} /> : null}
       {!resource.loading && !resource.error && !items?.length ? <EmptyState label="No hay productos que coincidan." /> : null}
-      {!resource.loading && !resource.error && items?.length ? isDesktop ? <DataTable columns={columns} data={items} renderActions={actions} /> : <View style={styles.list}>{items.map((item) => <DataCard key={item.id} title={item.name} subtitle={item.description ?? undefined} state={item.state} actions={actions(item)} fields={[{ label: 'Precio', value: formatPrice(item.unitPrice) }, { label: 'Stock', value: `${displayValue(item.quantity)} ${displayValue(item.mediaUnit)}` }, { label: 'Vencimiento', value: formatDate(item.expirationDate) }]} />)}</View> : null}
+      {!resource.loading && !resource.error && items?.length ? isDesktop ? <DataTable columns={columns} data={items} renderActions={actions} /> : <View style={styles.list}>{items.map((item) => <DataCard key={item.id} title={item.name} subtitle={item.description ?? undefined} imageUri={productImages[item.id]} state={item.state} actions={actions(item)} fields={[{ label: 'Precio', value: formatPrice(item.unitPrice) }, { label: 'Stock', value: `${displayValue(item.quantity)} ${displayValue(item.mediaUnit)}` }, { label: 'Vencimiento', value: formatDate(item.expirationDate) }]} />)}</View> : null}
     </ScrollView>
-    <EntityFormModal visible={formVisible} title={editing ? 'Editar producto' : 'Crear nuevo producto'} fields={fields} initialValues={editing ? { ...editing, expirationDate: toDateInput(editing.expirationDate) } : blankProduct} submitLabel={editing ? 'Guardar cambios' : 'Crear producto'} loading={saving} validate={validateProduct} onClose={() => setFormVisible(false)} onSubmit={submit} />
+    <EntityFormModal visible={formVisible} title={editing ? 'Editar producto' : 'Crear nuevo producto'} fields={fields} initialValues={editing ? { ...editing, expirationDate: toDateInput(editing.expirationDate), imageUri: productImages[editing.id] ?? '' } : blankProduct} submitLabel={editing ? 'Guardar cambios' : 'Crear producto'} loading={saving} validate={validateProduct} onClose={() => setFormVisible(false)} onImagePick={pickImage} onSubmit={submit} />
   </ScreenContainer>;
 }
 
