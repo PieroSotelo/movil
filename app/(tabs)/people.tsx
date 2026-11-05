@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { Alert, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import DataCard from '@/components/data-card';
 import DataTable, { Column } from '@/components/data-table';
 import EmptyState from '@/components/empty-state';
@@ -21,14 +22,43 @@ import { validatePerson } from '@/utils/form-validation';
 
 const blank = { ubigeoCode: '', name: '', lastName: '', documentType: 'DNI', documentNumber: '', phone: '', email: '', role: 'CLI', street: '', password: '' };
 
+type PersonNotificationType = 'created' | 'updated' | 'deactivated';
+
+interface PersonNotification {
+  id: string;
+  type: PersonNotificationType;
+  title: string;
+  message: string;
+  createdAt: Date;
+  read: boolean;
+}
+
 export default function PeopleScreen() {
   const resource = useResource(getPeople);
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<Person | null>(null);
   const [visible, setVisible] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [notification, setNotification] = useState<PersonNotification | null>(null);
+  const [notifications, setNotifications] = useState<PersonNotification[]>([]);
+  const [notificationsVisible, setNotificationsVisible] = useState(false);
+  const notificationSequence = useRef(0);
   const { isDesktop } = useBreakpoint();
+  const unreadCount = notifications.filter((item) => !item.read).length;
   const items = useMemo(() => resource.data?.filter((item) => `${item.name} ${item.lastName ?? ''} ${item.documentNumber ?? ''}`.toLowerCase().includes(query.toLowerCase())), [resource.data, query]);
+  const openNotifications = () => {
+    setNotificationsVisible(true);
+    setNotifications((current) => current.map((item) => ({ ...item, read: true })));
+  };
+  const notificationButton = <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={unreadCount ? `Notificaciones, ${unreadCount} sin leer` : 'Notificaciones'}
+    onPress={openNotifications}
+    style={styles.notificationButton}
+  >
+    <Ionicons name="notifications-outline" size={21} color={Theme.colors.primaryDark} />
+    {unreadCount > 0 ? <View style={styles.notificationCount}><Text style={styles.notificationCountText}>{unreadCount > 9 ? '9+' : unreadCount}</Text></View> : null}
+  </Pressable>;
   const fields: FormField[] = [
     { key: 'ubigeoCode', label: 'Ubigeo (6 dígitos)', placeholder: 'Ej: 150101', required: true },
     { key: 'role', label: 'Rol', type: 'select', options: [{ value: 'CLI', label: 'CLI (Cliente)' }, { value: 'ADM', label: 'ADM (Administrador)' }], required: true },
@@ -41,20 +71,50 @@ export default function PeopleScreen() {
     { key: 'street', label: 'Dirección', placeholder: 'Ej: Av. Las Flores 123' },
     { key: 'password', label: 'Contraseña', placeholder: 'Mínimo 6 caracteres', secureTextEntry: true },
   ];
-  const openEdit = (item: Person) => { setEditing(item); setVisible(true); };
+  const openEdit = (item: Person) => { setNotification(null); setEditing(item); setVisible(true); };
+  const addNotification = (type: PersonNotificationType, title: string, message: string) => {
+    notificationSequence.current += 1;
+    const newNotification: PersonNotification = {
+      id: `${notificationSequence.current}`,
+      type,
+      title,
+      message,
+      createdAt: new Date(),
+      read: false,
+    };
+    setNotification(newNotification);
+    setNotifications((current) => [newNotification, ...current].slice(0, 20));
+  };
   const submit = async (values: Record<string, string>) => {
     setSaving(true);
     try {
       const payload = { ubigeoCode: values.ubigeoCode, name: values.name, lastName: values.lastName, documentType: values.documentType, documentNumber: values.documentNumber, phone: values.phone || null, email: values.email || null, role: values.role, street: values.street || null, password: values.password || null };
       if (editing) await updatePerson(editing.id, payload);
       else await createPerson(payload);
+      addNotification(
+        editing ? 'updated' : 'created',
+        editing ? 'Persona actualizada' : 'Persona registrada',
+        editing
+          ? `Los datos de ${values.name} ${values.lastName} se actualizaron correctamente.`
+          : `${values.name} ${values.lastName} se registró correctamente.`,
+      );
       setVisible(false); resource.reload();
     } catch (error) { Alert.alert('No se pudo guardar', error instanceof Error ? error.message : 'Intenta nuevamente.'); }
     finally { setSaving(false); }
   };
-  const remove = async (id: string) => { try { await deletePerson(id); resource.reload(); } catch (error) { Alert.alert('No se pudo eliminar', error instanceof Error ? error.message : 'Intenta nuevamente.'); } };
+  const remove = async (person: Person) => {
+    try {
+      await deletePerson(person.id);
+      addNotification(
+        'deactivated',
+        'Persona desactivada',
+        `${person.name} ${person.lastName ?? ''} ahora está inactiva.`,
+      );
+      resource.reload();
+    } catch (error) { Alert.alert('No se pudo eliminar', error instanceof Error ? error.message : 'Intenta nuevamente.'); }
+  };
   const restore = async (id: string) => { try { await restorePerson(id); resource.reload(); } catch (error) { Alert.alert('No se pudo restaurar', error instanceof Error ? error.message : 'Intenta nuevamente.'); } };
-  const actions = (item: Person) => <RecordActions active={item.state === 'A'} onEdit={() => openEdit(item)} onDelete={() => remove(item.id)} onRestore={() => restore(item.id)} />;
+  const actions = (item: Person) => <RecordActions active={item.state === 'A'} onEdit={() => openEdit(item)} onDelete={() => remove(item)} onRestore={() => restore(item.id)} />;
   const columns: Column[] = [
     { key: 'name', title: 'Nombre completo', render: (item) => <Text style={styles.strong}>{item.name} {item.lastName}</Text> },
     { key: 'document', title: 'Documento', render: (item) => `${item.documentType ?? '-'} - ${item.documentNumber ?? '-'}` },
@@ -62,17 +122,110 @@ export default function PeopleScreen() {
     { key: 'state', title: 'Estado', render: (item) => <StatusBadge state={item.state} /> },
   ];
   return <ScreenContainer>
-    <TopBar title="Personas" subtitle="Personas registradas en el sistema" rightElement={<View style={styles.toolbar}><View style={styles.search}><SearchBar value={query} onChangeText={setQuery} placeholder="Buscar..." /></View><Pressable style={styles.addButton} onPress={() => { setEditing(null); setVisible(true); }}><Text style={styles.addText}>+ Nueva persona</Text></Pressable></View>} />
+    <TopBar title="Personas" subtitle="Personas registradas en el sistema" rightElement={<View style={styles.toolbar}><View style={styles.search}><SearchBar value={query} onChangeText={setQuery} placeholder="Buscar..." /></View>{notificationButton}<Pressable style={styles.addButton} onPress={() => { setNotification(null); setEditing(null); setVisible(true); }}><Text style={styles.addText}>+ Nueva persona</Text></Pressable></View>} />
     <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]} refreshControl={<RefreshControl refreshing={resource.loading} onRefresh={resource.reload} tintColor={Theme.colors.primary} />}>
-      {!isDesktop && <SectionHeader title="Personas" subtitle="Personas registradas en el sistema" actionLabel="+ Nueva persona" onAction={() => { setEditing(null); setVisible(true); }} />}
+      {!isDesktop && <SectionHeader title="Personas" subtitle="Personas registradas en el sistema" rightElement={notificationButton} actionLabel="+ Nueva persona" onAction={() => { setNotification(null); setEditing(null); setVisible(true); }} />}
       {!isDesktop && <SearchBar value={query} onChangeText={setQuery} placeholder="Buscar por nombre o documento" />}
+      {notification ? <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notification}>
+        <View style={styles.successIcon}><Ionicons name={notification.type === 'deactivated' ? 'person-remove-outline' : 'checkmark'} size={18} color="#FFFFFF" /></View>
+        <View style={styles.notificationCopy}>
+          <Text style={styles.notificationTitle}>{notification.title}</Text>
+          <Text style={styles.notificationText}>{notification.message}</Text>
+        </View>
+        <Pressable onPress={() => setNotification(null)} accessibilityRole="button" accessibilityLabel="Cerrar aviso" hitSlop={8} style={styles.dismissButton}>
+          <Ionicons name="close" size={20} color="#1C6635" />
+        </Pressable>
+      </View> : null}
       {resource.loading ? <LoadingState label="Cargando personas..." /> : null}
       {!resource.loading && resource.error ? <ErrorState message={resource.error.message} onRetry={resource.reload} /> : null}
       {!resource.loading && !resource.error && !items?.length ? <EmptyState label="No hay personas que coincidan." /> : null}
       {!resource.loading && !resource.error && items?.length ? isDesktop ? <DataTable columns={columns} data={items} renderActions={actions} /> : <View style={styles.list}>{items.map((item) => { const name = `${item.name} ${item.lastName ?? ''}`.trim(); return <DataCard key={item.id} title={name} initials={name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()} state={item.state} actions={actions(item)} fields={[{ label: 'Documento', value: `${displayValue(item.documentType)} ${displayValue(item.documentNumber)}` }, { label: 'Teléfono', value: displayValue(item.phone) }, { label: 'Correo', value: displayValue(item.email) }, { label: 'Rol', value: displayValue(item.role) }]} />; })}</View> : null}
     </ScrollView>
     <EntityFormModal visible={visible} title={editing ? 'Editar persona' : 'Registrar persona'} fields={fields} initialValues={editing ? Object.fromEntries(Object.entries(editing)) : blank} submitLabel={editing ? 'Guardar cambios' : 'Guardar'} loading={saving} validate={(values) => validatePerson(values, Boolean(editing))} onClose={() => setVisible(false)} onSubmit={submit} />
+    <Modal visible={notificationsVisible} transparent animationType="fade" onRequestClose={() => setNotificationsVisible(false)}>
+      <View style={styles.modalBackdrop}>
+        <View style={styles.notificationPanel}>
+          <View style={styles.panelHeader}>
+            <View style={styles.panelHeading}>
+              <View style={styles.panelIcon}><Ionicons name="notifications" size={20} color={Theme.colors.primary} /></View>
+              <View>
+                <Text style={styles.panelTitle}>Notificaciones</Text>
+                <Text style={styles.panelSubtitle}>{notifications.length ? `${notifications.length} ${notifications.length === 1 ? 'aviso' : 'avisos'} recientes` : 'Mantente al día con tus registros'}</Text>
+              </View>
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Cerrar notificaciones" onPress={() => setNotificationsVisible(false)} hitSlop={8} style={styles.closePanelButton}>
+              <Ionicons name="close" size={22} color={Theme.colors.muted} />
+            </Pressable>
+          </View>
+          {notifications.length ? <ScrollView style={styles.notificationList} contentContainerStyle={styles.notificationListContent}>
+            {notifications.map((item) => <View key={item.id} style={[styles.notificationItem, !item.read && styles.unreadNotification]}>
+              <View style={styles.itemIcon}><Ionicons name={item.type === 'deactivated' ? 'person-remove-outline' : item.type === 'created' ? 'person-add-outline' : 'create-outline'} size={19} color={Theme.colors.primary} /></View>
+              <View style={styles.itemCopy}>
+                <Text style={styles.itemTitle}>{item.title}</Text>
+                <Text style={styles.itemMessage}>{item.message}</Text>
+                <Text style={styles.itemTime}>{item.createdAt.toLocaleString()}</Text>
+              </View>
+              {!item.read ? <View accessibilityLabel="No leída" style={styles.unreadDot} /> : null}
+            </View>)}
+          </ScrollView> : <View style={styles.emptyNotifications}>
+            <View style={styles.emptyIcon}><Ionicons name="notifications-off-outline" size={27} color={Theme.colors.muted} /></View>
+            <Text style={styles.emptyTitle}>Aún no hay notificaciones</Text>
+            <Text style={styles.emptyMessage}>Aquí aparecerán los avisos cuando registres, actualices o desactives una persona.</Text>
+          </View>}
+          {notifications.length ? <Pressable
+            accessibilityRole="button"
+            style={styles.clearButton}
+            onPress={() => { setNotifications([]); setNotification(null); }}
+          >
+            <Ionicons name="trash-outline" size={16} color={Theme.colors.danger} />
+            <Text style={styles.clearButtonText}>Borrar historial</Text>
+          </Pressable> : null}
+        </View>
+      </View>
+    </Modal>
   </ScreenContainer>;
 }
 
-const styles = StyleSheet.create({ content: { alignSelf: 'center', gap: 15, maxWidth: 480, padding: 20, width: '100%' }, contentDesktop: { maxWidth: 1200, padding: 32 }, list: { gap: 12 }, toolbar: { alignItems: 'center', flexDirection: 'row', gap: 16 }, search: { width: 260 }, addButton: { backgroundColor: Theme.colors.primary, borderRadius: 10, paddingHorizontal: 15, paddingVertical: 11 }, addText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' }, strong: { color: '#0F3D2E', fontSize: 14, fontWeight: '700' } });
+const styles = StyleSheet.create({
+  content: { alignSelf: 'center', gap: 15, maxWidth: 480, padding: 20, width: '100%' },
+  contentDesktop: { maxWidth: 1200, padding: 32 },
+  list: { gap: 12 },
+  toolbar: { alignItems: 'center', flexDirection: 'row', gap: 16 },
+  search: { width: 260 },
+  addButton: { backgroundColor: Theme.colors.primary, borderRadius: 10, paddingHorizontal: 15, paddingVertical: 11 },
+  addText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
+  notificationButton: { alignItems: 'center', backgroundColor: Theme.colors.primarySoft, borderRadius: 14, height: 44, justifyContent: 'center', width: 44 },
+  notificationCount: { alignItems: 'center', backgroundColor: Theme.colors.danger, borderColor: '#FFFFFF', borderRadius: 10, borderWidth: 1.5, height: 19, justifyContent: 'center', minWidth: 19, paddingHorizontal: 4, position: 'absolute', right: -3, top: -4 },
+  notificationCountText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
+  notification: { alignItems: 'flex-start', backgroundColor: '#E8F5EC', borderColor: '#A8D5B5', borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 12, padding: 14 },
+  successIcon: { alignItems: 'center', backgroundColor: Theme.colors.primary, borderRadius: 18, height: 34, justifyContent: 'center', marginTop: 1, width: 34 },
+  notificationCopy: { flex: 1, gap: 3 },
+  notificationTitle: { color: '#1C6635', fontSize: 14, fontWeight: '800' },
+  notificationText: { color: '#1C6635', flex: 1, fontSize: 13, lineHeight: 19 },
+  dismissButton: { padding: 2 },
+  modalBackdrop: { alignItems: 'center', backgroundColor: 'rgba(12, 27, 18, 0.42)', flex: 1, justifyContent: 'center', padding: 20 },
+  notificationPanel: { backgroundColor: Theme.colors.surface, borderRadius: 20, maxHeight: '80%', maxWidth: 480, overflow: 'hidden', width: '100%' },
+  panelHeader: { alignItems: 'center', borderBottomColor: Theme.colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 18 },
+  panelHeading: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+  panelIcon: { alignItems: 'center', backgroundColor: Theme.colors.primarySoft, borderRadius: 22, height: 42, justifyContent: 'center', width: 42 },
+  panelTitle: { color: Theme.colors.text, fontSize: 17, fontWeight: '800' },
+  panelSubtitle: { color: Theme.colors.muted, fontSize: 12, marginTop: 3 },
+  closePanelButton: { padding: 4 },
+  notificationList: { maxHeight: 420 },
+  notificationListContent: { padding: 14 },
+  notificationItem: { alignItems: 'flex-start', backgroundColor: '#FFFFFF', borderColor: Theme.colors.border, borderRadius: 14, borderWidth: 1, flexDirection: 'row', gap: 11, marginBottom: 10, padding: 13 },
+  unreadNotification: { backgroundColor: '#F3FAF4', borderColor: '#CDE8D2' },
+  itemIcon: { alignItems: 'center', backgroundColor: Theme.colors.primarySoft, borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
+  itemCopy: { flex: 1, gap: 4 },
+  itemTitle: { color: Theme.colors.text, fontSize: 13, fontWeight: '800' },
+  itemMessage: { color: Theme.colors.muted, fontSize: 12, lineHeight: 18 },
+  itemTime: { color: Theme.colors.muted, fontSize: 10, marginTop: 3 },
+  unreadDot: { backgroundColor: Theme.colors.primary, borderRadius: 4, height: 8, marginTop: 4, width: 8 },
+  emptyNotifications: { alignItems: 'center', gap: 8, paddingHorizontal: 28, paddingVertical: 34 },
+  emptyIcon: { alignItems: 'center', backgroundColor: '#F1F5F2', borderRadius: 28, height: 56, justifyContent: 'center', marginBottom: 4, width: 56 },
+  emptyTitle: { color: Theme.colors.text, fontSize: 14, fontWeight: '800', textAlign: 'center' },
+  emptyMessage: { color: Theme.colors.muted, fontSize: 12, lineHeight: 18, textAlign: 'center' },
+  clearButton: { alignItems: 'center', borderTopColor: Theme.colors.border, borderTopWidth: 1, flexDirection: 'row', gap: 7, justifyContent: 'center', padding: 15 },
+  clearButtonText: { color: Theme.colors.danger, fontSize: 12, fontWeight: '700' },
+  strong: { color: '#0F3D2E', fontSize: 14, fontWeight: '700' },
+});
