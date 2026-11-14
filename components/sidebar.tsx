@@ -4,10 +4,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { usePathname, router } from 'expo-router';
 
 const menuItems = [
-  { name: 'Inicio', icon: 'home-outline' as const },
-  { name: 'Productos', icon: 'leaf-outline' as const },
-  { name: 'Proveedores', icon: 'storefront-outline' as const },
-  { name: 'Personas', icon: 'people-outline' as const },
+  { name: 'Inicio', route: '/', icon: 'home-outline' as const },
+  { name: 'Productos', route: '/products', icon: 'leaf-outline' as const },
+  { name: 'Proveedores', route: '/suppliers', icon: 'storefront-outline' as const },
+  { name: 'Personas', route: '/people', icon: 'people-outline' as const },
+  { name: 'Reportes', route: '/reportes', icon: 'document-text-outline' as const },
 ];
 
 export default function Sidebar() {
@@ -25,13 +26,12 @@ export default function Sidebar() {
       
       <View style={styles.navContainer}>
         {menuItems.map(item => {
-          const route = item.name === 'Inicio' ? '/' : `/${item.name.toLowerCase()}`;
-          const isActive = pathname === route;
+          const isActive = pathname === item.route;
           return (
             <TouchableOpacity 
               key={item.name} 
               style={[styles.navItem, isActive && styles.navItemActive]}
-              onPress={() => router.push(route as '/')}
+              onPress={() => router.push(item.route as '/')}
             >
               <Ionicons 
                 name={item.icon} 

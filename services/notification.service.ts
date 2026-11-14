@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 // Configurar el manejador para presentar notificaciones cuando la app está en primer plano
@@ -24,7 +25,7 @@ export const NotificationService = {
       try {
         await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
           name: 'Alertas de Proveedores',
-          importance: Notifications.AndroidImportance.MAX,
+          importance: AndroidImportance.MAX,
           vibrationPattern: [0, 250, 250, 250],
           lightColor: '#0F3D2E',
           sound: 'default',
@@ -42,7 +43,7 @@ export const NotificationService = {
     if (Platform.OS === 'web') return false;
     try {
       const settings = await Notifications.getPermissionsAsync();
-      if (settings.granted || settings.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL) {
+      if (settings.granted || settings.ios?.status === IosAuthorizationStatus.PROVISIONAL) {
         return true;
       }
       const requested = await Notifications.requestPermissionsAsync({

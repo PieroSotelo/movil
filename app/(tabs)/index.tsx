@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import DataCard from '@/components/data-card';
 import EmptyState from '@/components/empty-state';
 import ErrorState from '@/components/error-state';
@@ -29,12 +29,6 @@ export default function HomeScreen() {
       <TopBar title="Inicio" subtitle="Panel de Control Agrícola" />
       <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]} refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={Theme.colors.primary} />}>
         
-        {!isDesktop && (
-          <View style={styles.header}>
-            <View><Text style={styles.greeting}>Hola, bienvenido</Text><Text style={styles.brand}>Los Queens Agro S.A.C.</Text></View>
-            <View style={styles.avatar}><Ionicons name="leaf" size={22} color={Theme.colors.primaryDark} /></View>
-          </View>
-        )}
 
         <View style={isDesktop ? styles.heroDesktop : undefined}>
           <HeroBanner />
@@ -44,7 +38,22 @@ export default function HomeScreen() {
           <StatCard label="Productos" value={products.data?.length} icon="leaf-outline" onPress={() => router.push('/products')} />
           <StatCard label="Proveedores" value={suppliers.data?.length} icon="storefront-outline" onPress={() => router.push('/suppliers')} />
           <StatCard label="Personas" value={people.data?.length} icon="people-outline" onPress={() => router.push('/people')} />
+          <StatCard label="Reportes" value={(products.data?.length ?? 0) + (suppliers.data?.length ?? 0) + (people.data?.length ?? 0)} icon="document-text-outline" onPress={() => router.push('/reportes')} />
         </View>
+
+        {/* Banner de acceso rápido al módulo de reportes */}
+        <Pressable style={styles.reportBanner} onPress={() => router.push('/reportes')}>
+          <View style={styles.reportBannerIcon}>
+            <Ionicons name="document-text" size={24} color="#FFFFFF" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.reportBannerTitle}>Módulo de Reportes Ejecutivos</Text>
+            <Text style={styles.reportBannerSubtitle}>
+              Exporta reportes en PDF, Excel (.xlsx) y CSV con indicadores y estadísticas en tiempo real.
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color="#0F3D2E" />
+        </Pressable>
 
         <View style={[styles.sectionsContainer, isDesktop && styles.sectionsContainerDesktop]}>
           <View style={isDesktop ? styles.sectionDesktop : undefined}>
@@ -83,4 +92,33 @@ const styles = StyleSheet.create({
   sectionDesktop: { flex: 1 },
   heroDesktop: { height: 160, overflow: 'hidden', borderRadius: 12 },
   list: { gap: 10 },
+  reportBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E8F5EC',
+    borderWidth: 1.5,
+    borderColor: '#A8D5B5',
+    borderRadius: 14,
+    padding: 14,
+    gap: 12,
+  },
+  reportBannerIcon: {
+    backgroundColor: '#0F3D2E',
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reportBannerTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#0F3D2E',
+  },
+  reportBannerSubtitle: {
+    fontSize: 11,
+    color: '#2D6A4F',
+    marginTop: 2,
+    lineHeight: 15,
+  },
 });

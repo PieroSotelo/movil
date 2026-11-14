@@ -17,6 +17,7 @@ export function useResource<T>(loader: () => Promise<T>) {
   }, [loader]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     reload();
   }, [reload]);
 

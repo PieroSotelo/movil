@@ -1,4 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import DataCard from '@/components/data-card';
@@ -110,8 +112,9 @@ export default function ProductsScreen() {
   ];
 
   return <ScreenContainer>
-    <TopBar title="Productos" subtitle="Catálogo agrícola disponible" rightElement={<View style={styles.toolbar}><View style={styles.search}><SearchBar value={query} onChangeText={setQuery} placeholder="Buscar..." /></View><FilterChips value={filter} onChange={setFilter} /><Pressable style={styles.addButton} onPress={openCreate}><Text style={styles.addText}>+ Nuevo producto</Text></Pressable></View>} />
+    <TopBar title="Productos" subtitle="Catálogo agrícola disponible" rightElement={<View style={styles.toolbar}><View style={styles.search}><SearchBar value={query} onChangeText={setQuery} placeholder="Buscar..." /></View><FilterChips value={filter} onChange={setFilter} /><Pressable style={styles.reportButton} onPress={() => router.push('/reportes')}><Ionicons name="document-text-outline" size={16} color="#0F3D2E" /><Text style={styles.reportText}>Reportes</Text></Pressable><Pressable style={styles.addButton} onPress={openCreate}><Text style={styles.addText}>+ Nuevo producto</Text></Pressable></View>} />
     <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]} refreshControl={<RefreshControl refreshing={resource.loading} onRefresh={resource.reload} tintColor={Theme.colors.primary} />}>
+      {!isDesktop && <View style={styles.mobileActions}><Pressable style={styles.reportButtonMobile} onPress={() => router.push('/reportes')}><Ionicons name="document-text-outline" size={15} color="#0F3D2E" /><Text style={styles.reportText}>Ver Reportes</Text></Pressable></View>}
       {!isDesktop && <SectionHeader title="Productos" subtitle="Catálogo agrícola disponible" actionLabel="+ Nuevo producto" onAction={openCreate} />}
       {!isDesktop && <SearchBar value={query} onChangeText={setQuery} placeholder="Buscar por nombre o descripción" />}
       {!isDesktop && <FilterChips value={filter} onChange={setFilter} />}
@@ -132,6 +135,35 @@ const styles = StyleSheet.create({
   search: { width: 260 },
   addButton: { backgroundColor: Theme.colors.primary, borderRadius: 10, paddingHorizontal: 15, paddingVertical: 11 },
   addText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
+  reportButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#E8F5EC',
+    borderColor: '#A8D5B5',
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+  },
+  reportButtonMobile: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#E8F5EC',
+    borderColor: '#A8D5B5',
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  mobileActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginBottom: -5,
+  },
+  reportText: { color: '#0F3D2E', fontSize: 12, fontWeight: '700' },
   strong: { color: '#0F3D2E', fontSize: 14, fontWeight: '700' },
   cell: { color: '#334D43', fontSize: 14, fontWeight: '500' },
 });

@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Alert, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DataCard from '@/components/data-card';
 import DataTable, { Column } from '@/components/data-table';
@@ -122,8 +123,9 @@ export default function PeopleScreen() {
     { key: 'state', title: 'Estado', render: (item) => <StatusBadge state={item.state} /> },
   ];
   return <ScreenContainer>
-    <TopBar title="Personas" subtitle="Personas registradas en el sistema" rightElement={<View style={styles.toolbar}><View style={styles.search}><SearchBar value={query} onChangeText={setQuery} placeholder="Buscar..." /></View>{notificationButton}<Pressable style={styles.addButton} onPress={() => { setNotification(null); setEditing(null); setVisible(true); }}><Text style={styles.addText}>+ Nueva persona</Text></Pressable></View>} />
+    <TopBar title="Personas" subtitle="Personas registradas en el sistema" rightElement={<View style={styles.toolbar}><View style={styles.search}><SearchBar value={query} onChangeText={setQuery} placeholder="Buscar..." /></View>{notificationButton}<Pressable style={styles.reportButton} onPress={() => router.push('/reportes')}><Ionicons name="document-text-outline" size={16} color="#0F3D2E" /><Text style={styles.reportText}>Reportes</Text></Pressable><Pressable style={styles.addButton} onPress={() => { setNotification(null); setEditing(null); setVisible(true); }}><Text style={styles.addText}>+ Nueva persona</Text></Pressable></View>} />
     <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]} refreshControl={<RefreshControl refreshing={resource.loading} onRefresh={resource.reload} tintColor={Theme.colors.primary} />}>
+      {!isDesktop && <View style={styles.mobileActions}><Pressable style={styles.reportButtonMobile} onPress={() => router.push('/reportes')}><Ionicons name="document-text-outline" size={15} color="#0F3D2E" /><Text style={styles.reportText}>Ver Reportes</Text></Pressable></View>}
       {!isDesktop && <SectionHeader title="Personas" subtitle="Personas registradas en el sistema" rightElement={notificationButton} actionLabel="+ Nueva persona" onAction={() => { setNotification(null); setEditing(null); setVisible(true); }} />}
       {!isDesktop && <SearchBar value={query} onChangeText={setQuery} placeholder="Buscar por nombre o documento" />}
       {notification ? <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notification}>
@@ -194,6 +196,35 @@ const styles = StyleSheet.create({
   search: { width: 260 },
   addButton: { backgroundColor: Theme.colors.primary, borderRadius: 10, paddingHorizontal: 15, paddingVertical: 11 },
   addText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
+  reportButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#E8F5EC',
+    borderColor: '#A8D5B5',
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+  },
+  reportButtonMobile: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#E8F5EC',
+    borderColor: '#A8D5B5',
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  mobileActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginBottom: -5,
+  },
+  reportText: { color: '#0F3D2E', fontSize: 12, fontWeight: '700' },
   notificationButton: { alignItems: 'center', backgroundColor: Theme.colors.primarySoft, borderRadius: 14, height: 44, justifyContent: 'center', width: 44 },
   notificationCount: { alignItems: 'center', backgroundColor: Theme.colors.danger, borderColor: '#FFFFFF', borderRadius: 10, borderWidth: 1.5, height: 19, justifyContent: 'center', minWidth: 19, paddingHorizontal: 4, position: 'absolute', right: -3, top: -4 },
   notificationCountText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },

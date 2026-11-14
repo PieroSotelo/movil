@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Image,
@@ -282,6 +283,13 @@ export default function SuppliersScreen() {
               <SearchBar value={query} onChangeText={setQuery} placeholder="Buscar por nombre o RUC..." />
             </View>
             <Pressable
+              style={styles.reportButton}
+              onPress={() => router.push('/reportes')}
+            >
+              <Ionicons name="document-text-outline" size={16} color="#0F3D2E" />
+              <Text style={styles.reportText}>Reportes</Text>
+            </Pressable>
+            <Pressable
               style={styles.addButton}
               onPress={() => {
                 setEditing(null);
@@ -319,6 +327,17 @@ export default function SuppliersScreen() {
         )}
 
         {/* Encabezado y búsqueda móvil */}
+        {!isDesktop && (
+          <View style={styles.mobileActions}>
+            <Pressable
+              style={styles.reportButtonMobile}
+              onPress={() => router.push('/reportes')}
+            >
+              <Ionicons name="document-text-outline" size={15} color="#0F3D2E" />
+              <Text style={styles.reportText}>Ver Reportes</Text>
+            </Pressable>
+          </View>
+        )}
         {!isDesktop && (
           <SectionHeader
             title="Proveedores"
@@ -440,6 +459,39 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '800',
+  },
+  reportButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#E8F5EC',
+    borderColor: '#A8D5B5',
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+  },
+  reportButtonMobile: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#E8F5EC',
+    borderColor: '#A8D5B5',
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  mobileActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginBottom: -5,
+  },
+  reportText: {
+    color: '#0F3D2E',
+    fontSize: 12,
+    fontWeight: '700',
   },
   offlineBanner: {
     flexDirection: 'row',

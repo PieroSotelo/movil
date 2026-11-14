@@ -5,22 +5,19 @@
  * espaciados, radios de borde y shadows reutilizables.
  */
 
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-const PHYSICAL_DEVICE_API_URL = 'http://54.165.26.236:30001';
+const getHostUrl = (): string => {
+  if (Platform.OS === 'web') return '';
+  const hostUri = Constants.expoConfig?.hostUri;
+  if (hostUri) {
+    return `http://${hostUri}`;
+  }
+  return 'http://192.168.1.4:8082';
+};
 
-const platformApiUrl = Platform.select({
-  // Expo Web uses the Metro proxy configured in metro.config.js.
-  web: 'http://54.165.26.236:30001',
-  android: 'http://54.165.26.236:30001',
-  ios: PHYSICAL_DEVICE_API_URL,
-  default: PHYSICAL_DEVICE_API_URL,
-});
-
-const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
-
-export const API_BASE_URL =
-  configuredApiUrl || (Platform.OS === 'web' ? '' : platformApiUrl || PHYSICAL_DEVICE_API_URL);
+export const API_BASE_URL = getHostUrl();
 
 // ── Datos de la empresa ─────────────────────────────────────
 export const APP_NAME = 'Los Queens Agro';
