@@ -1,3 +1,4 @@
+import * as FileSystem from 'expo-file-system/legacy';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
@@ -77,49 +78,112 @@ function getBaseStyles(): string {
 
 async function emitPdf(html: string, fileName: string): Promise<void> {
   if (Platform.OS === 'web') {
-    // En Web, creamos un iframe aislado para renderizar ÚNICAMENTE el HTML del reporte.
-    // Esto previene que se imprima la interfaz gráfica de la aplicación (sidebar, botones, tabs)
-    // y asegura que el PDF generado contenga exclusivamente los datos del reporte seleccionado.
+    // En Web: Generación y descarga directa del archivo PDF sin cuadro de impresión
+    let iframe: HTMLIFrameElement | null = null;
     try {
-      const iframe = document.createElement('iframe');
+      const html2canvasModule = await import('html2canvas');
+      const html2canvas = (html2canvasModule as any).default || html2canvasModule;
+      const jspdfModule = await import('jspdf');
+      const jsPDF = jspdfModule.jsPDF || (jspdfModule as any).default;
+
+      iframe = document.createElement('iframe');
       iframe.style.position = 'fixed';
-      iframe.style.right = '0';
-      iframe.style.bottom = '0';
-      iframe.style.width = '0';
-      iframe.style.height = '0';
-      iframe.style.border = '0';
-      iframe.style.opacity = '0';
-      iframe.title = fileName;
+      iframe.style.left = '0';
+      iframe.style.top = '0';
+      iframe.style.width = '794px'; // 210mm a 96 DPI (A4 estándar)
+      iframe.style.height = '1123px'; // 297mm a 96 DPI
+      iframe.style.border = 'none';
+      iframe.style.zIndex = '-99999';
+      iframe.style.opacity = '0.01';
+      iframe.style.pointerEvents = 'none';
       document.body.appendChild(iframe);
 
       const frameDoc = iframe.contentWindow?.document || iframe.contentDocument;
-      if (frameDoc && iframe.contentWindow) {
-        frameDoc.open();
-        frameDoc.write(html);
-        frameDoc.close();
-
-        // Esperar a que el navegador procese el CSS y el contenido
-        await new Promise((resolve) => setTimeout(resolve, 350));
-        iframe.contentWindow.focus();
-        iframe.contentWindow.print();
-
-        setTimeout(() => {
-          try {
-            document.body.removeChild(iframe);
-          } catch {
-            // Ya removido
-          }
-        }, 3000);
-        return;
+      if (!frameDoc || !iframe.contentWindow) {
+        throw new Error('No se pudo inicializar el entorno de exportación');
       }
+
+      frameDoc.open();
+      frameDoc.write(html);
+      frameDoc.close();
+
+      // Esperar a que el navegador aplique fuentes y estilos en el iframe
+      await new Promise((resolve) => setTimeout(resolve, 400));
+
+      const scrollHeight = frameDoc.body?.scrollHeight || frameDoc.documentElement?.scrollHeight || 1123;
+      iframe.style.height = `${Math.max(scrollHeight, 1123)}px`;
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      const canvas = await html2canvas(frameDoc.body, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#FFFFFF',
+        windowWidth: 794,
+        height: Math.max(scrollHeight, 1123),
+      });
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.98);
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+      });
+
+      const imgWidth = 210;
+      const pageHeight = 297;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft > 5) {
+        position -= pageHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      pdf.save(`${fileName}.pdf`);
+      return;
     } catch (e) {
-      console.warn('Error al imprimir vía iframe aislado en web:', e);
+      console.error('Error al generar PDF en web:', e);
+      throw e;
+    } finally {
+      if (iframe && iframe.parentNode) {
+        try {
+          iframe.parentNode.removeChild(iframe);
+        } catch {}
+      }
     }
   }
 
-  const { uri } = await Print.printToFileAsync({ html });
+  // En Móvil (Android / iOS):
+  // Se genera el PDF con base64 para guardarlo en FileSystem.cacheDirectory.
+  // Esto previene el error "Not allowed to read file under given URL" en ExpoSharing.
+  const { uri, base64 } = await Print.printToFileAsync({ html, base64: true });
+  const targetUri = `${FileSystem.cacheDirectory}${fileName}.pdf`;
+
+  if (base64) {
+    await FileSystem.writeAsStringAsync(targetUri, base64, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+  } else {
+    try {
+      const info = await FileSystem.getInfoAsync(targetUri);
+      if (info.exists) {
+        await FileSystem.deleteAsync(targetUri, { idempotent: true });
+      }
+    } catch {}
+    await FileSystem.copyAsync({ from: uri, to: targetUri });
+  }
+
   if (await Sharing.isAvailableAsync()) {
-    await Sharing.shareAsync(uri, {
+    await Sharing.shareAsync(targetUri, {
       mimeType: 'application/pdf',
       dialogTitle: `Exportar ${fileName}`,
       UTI: 'com.adobe.pdf',

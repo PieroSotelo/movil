@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Theme } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 
@@ -35,7 +35,7 @@ export const ReporteGeneralCard: React.FC<Props> = ({
 
   return (
     <View style={styles.container}>
-      {isDesktop && (
+      {isDesktop && Platform.OS === 'web' && (
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             <Text style={styles.titulo}>{nombreSistema}</Text>
@@ -137,4 +137,3 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 });
-

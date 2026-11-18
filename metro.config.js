@@ -13,6 +13,16 @@ config.server = {
       : middleware;
 
     return (request, response, next) => {
+      response.setHeader('Access-Control-Allow-Origin', '*');
+      response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+      response.setHeader('Access-Control-Allow-Headers', '*');
+
+      if (request.method === 'OPTIONS') {
+        response.writeHead(200);
+        response.end();
+        return;
+      }
+
       if (!request.url?.startsWith('/api/')) {
         return enhancedMiddleware(request, response, next);
       }

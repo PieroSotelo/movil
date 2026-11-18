@@ -10,22 +10,37 @@ import { Platform } from 'react-native';
 
 const getHostUrl = (): string => {
   if (Platform.OS === 'web') return '';
+
+  // 1. hostUri de expoConfig (ej. '192.168.1.6:8082' en Expo Go)
   const hostUri = Constants.expoConfig?.hostUri;
   if (hostUri) {
-    return `http://${hostUri}`;
+    const host = hostUri.split(':')[0];
+    return `http://${host}:8082`;
   }
-  return 'http://192.168.1.4:8082';
+
+  // 2. debuggerHost de Expo Go (Expo SDK 50+)
+  const debuggerHost =
+    (Constants as any).expoGoConfig?.debuggerHost ||
+    (Constants as any).manifest2?.extra?.expoGo?.debuggerHost ||
+    (Constants as any).manifest?.debuggerHost;
+  if (debuggerHost) {
+    const host = String(debuggerHost).split(':')[0];
+    return `http://${host}:8082`;
+  }
+
+  // 3. Fallback a la IP de la máquina de desarrollo
+  return 'http://192.168.1.6:8082';
 };
 
 export const API_BASE_URL = getHostUrl();
 
-// ── Datos de la empresa ─────────────────────────────────────
+// ── Datos de la empresa ──────────────────────────────────────────────
 export const APP_NAME = 'Los Queens Agro';
 export const APP_SUFFIX = 'S.A.C.';
 export const APP_SLOGAN = 'Soluciones confiables para el campo';
 export const APP_TAGLINE = 'Cuidamos el crecimiento de tus cultivos';
 
-// ── Espaciado ───────────────────────────────────────────────
+// ── Espaciado ────────────────────────────────────────────────────────
 export const Spacing = {
   xs: 4,
   sm: 8,
@@ -38,7 +53,7 @@ export const Spacing = {
   '5xl': 48,
 } as const;
 
-// ── Radios de borde ─────────────────────────────────────────
+// ── Radios de borde ──────────────────────────────────────────────────
 export const BorderRadius = {
   sm: 8,
   md: 12,
@@ -48,7 +63,7 @@ export const BorderRadius = {
   full: 999,
 } as const;
 
-// ── Sombras ─────────────────────────────────────────────────
+// ── Sombras ──────────────────────────────────────────────────────────
 export const Shadows = {
   sm: Platform.select({
     ios: {

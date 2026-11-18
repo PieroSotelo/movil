@@ -208,126 +208,320 @@ export default function ReportesScreen() {
           </View>
         )}
 
-        {/* SELECTOR DE ENTIDAD / PESTAÑAS */}
-        <View style={styles.tabSelector}>
-          <Pressable
-            style={[styles.tabButton, pestaña === 'productos' && styles.tabButtonActive]}
-            onPress={() => setPestaña('productos')}
-          >
-            <Ionicons
-              name="leaf"
-              size={15}
-              color={pestaña === 'productos' ? '#FFFFFF' : '#475569'}
-            />
-            <Text
-              style={[styles.tabText, pestaña === 'productos' && styles.tabTextActive]}
-            >
-              Productos
-            </Text>
-          </Pressable>
-
-          <Pressable
-            style={[styles.tabButton, pestaña === 'proveedores' && styles.tabButtonActive]}
-            onPress={() => setPestaña('proveedores')}
-          >
-            <Ionicons
-              name="storefront"
-              size={15}
-              color={pestaña === 'proveedores' ? '#FFFFFF' : '#475569'}
-            />
-            <Text
-              style={[styles.tabText, pestaña === 'proveedores' && styles.tabTextActive]}
-            >
-              Proveedores
-            </Text>
-          </Pressable>
-
-          <Pressable
-            style={[styles.tabButton, pestaña === 'personas' && styles.tabButtonActive]}
-            onPress={() => setPestaña('personas')}
-          >
-            <Ionicons
-              name="people"
-              size={15}
-              color={pestaña === 'personas' ? '#FFFFFF' : '#475569'}
-            />
-            <Text
-              style={[styles.tabText, pestaña === 'personas' && styles.tabTextActive]}
-            >
-              Personas
-            </Text>
-          </Pressable>
-
-          <Pressable
-            style={[styles.tabButton, pestaña === 'consolidado' && styles.tabButtonActive]}
-            onPress={() => setPestaña('consolidado')}
-          >
-            <Ionicons
-              name="bar-chart"
-              size={15}
-              color={pestaña === 'consolidado' ? '#FFFFFF' : '#475569'}
-            />
-            <Text
-              style={[styles.tabText, pestaña === 'consolidado' && styles.tabTextActive]}
-            >
-              Global
-            </Text>
-          </Pressable>
-        </View>
-
-        {/* BARRA DE BOTONES DE EXPORTACIÓN */}
-        <View style={styles.exportSection}>
-          <Text style={styles.exportTitle}>Exportar Reporte ({pestaña.toUpperCase()}):</Text>
-          <View style={styles.exportRow}>
-            {/* Botón PDF */}
+                {/* ENCABEZADO SUPERIOR EN MÓVIL */}
+        {!isDesktop && (
+          <View style={styles.mobileHeaderCard}>
+            <View style={styles.mobileHeaderInfo}>
+              <Text style={styles.mobileHeaderTitle}>Módulo de Reportes</Text>
+              <Text style={styles.mobileHeaderSubtitle}>
+                Analítica ejecutiva y exportación
+              </Text>
+            </View>
             <TouchableOpacity
-              style={[styles.exportBtn, { backgroundColor: '#DC2626' }]}
-              onPress={() => manejarExportacion('PDF')}
-              disabled={exportando !== null}
+              style={styles.mobileRefreshBtn}
+              onPress={cargarDatos}
+              accessibilityLabel="Actualizar reportes"
+              activeOpacity={0.7}
             >
-              {exportando === 'PDF' ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                <View style={styles.exportBtnContent}>
-                  <Ionicons name="document-text" size={16} color="#FFFFFF" />
-                  <Text style={styles.exportBtnText}>PDF</Text>
-                </View>
-              )}
-            </TouchableOpacity>
-
-            {/* Botón Excel */}
-            <TouchableOpacity
-              style={[styles.exportBtn, { backgroundColor: '#16A34A' }]}
-              onPress={() => manejarExportacion('EXCEL')}
-              disabled={exportando !== null}
-            >
-              {exportando === 'EXCEL' ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                <View style={styles.exportBtnContent}>
-                  <Ionicons name="grid" size={16} color="#FFFFFF" />
-                  <Text style={styles.exportBtnText}>Excel</Text>
-                </View>
-              )}
-            </TouchableOpacity>
-
-            {/* Botón CSV */}
-            <TouchableOpacity
-              style={[styles.exportBtn, { backgroundColor: '#2563EB' }]}
-              onPress={() => manejarExportacion('CSV')}
-              disabled={exportando !== null}
-            >
-              {exportando === 'CSV' ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                <View style={styles.exportBtnContent}>
-                  <Ionicons name="code-download" size={16} color="#FFFFFF" />
-                  <Text style={styles.exportBtnText}>CSV</Text>
-                </View>
-              )}
+              <Ionicons name="refresh" size={17} color="#0F3D2E" />
             </TouchableOpacity>
           </View>
-        </View>
+        )}
+
+        {/* SELECTOR DE ENTIDAD / PESTAÑAS */}
+        {isDesktop ? (
+          <View style={styles.tabSelector}>
+            <Pressable
+              style={[styles.tabButton, pestaña === 'productos' && styles.tabButtonActive]}
+              onPress={() => setPestaña('productos')}
+            >
+              <Ionicons
+                name="leaf"
+                size={15}
+                color={pestaña === 'productos' ? '#FFFFFF' : '#475569'}
+              />
+              <Text
+                style={[styles.tabText, pestaña === 'productos' && styles.tabTextActive]}
+              >
+                Productos
+              </Text>
+            </Pressable>
+
+            <Pressable
+              style={[styles.tabButton, pestaña === 'proveedores' && styles.tabButtonActive]}
+              onPress={() => setPestaña('proveedores')}
+            >
+              <Ionicons
+                name="storefront"
+                size={15}
+                color={pestaña === 'proveedores' ? '#FFFFFF' : '#475569'}
+              />
+              <Text
+                style={[styles.tabText, pestaña === 'proveedores' && styles.tabTextActive]}
+              >
+                Proveedores
+              </Text>
+            </Pressable>
+
+            <Pressable
+              style={[styles.tabButton, pestaña === 'personas' && styles.tabButtonActive]}
+              onPress={() => setPestaña('personas')}
+            >
+              <Ionicons
+                name="people"
+                size={15}
+                color={pestaña === 'personas' ? '#FFFFFF' : '#475569'}
+              />
+              <Text
+                style={[styles.tabText, pestaña === 'personas' && styles.tabTextActive]}
+              >
+                Personas
+              </Text>
+            </Pressable>
+
+            <Pressable
+              style={[styles.tabButton, pestaña === 'consolidado' && styles.tabButtonActive]}
+              onPress={() => setPestaña('consolidado')}
+            >
+              <Ionicons
+                name="bar-chart"
+                size={15}
+                color={pestaña === 'consolidado' ? '#FFFFFF' : '#475569'}
+              />
+              <Text
+                style={[styles.tabText, pestaña === 'consolidado' && styles.tabTextActive]}
+              >
+                Global
+              </Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.tabGridMobile}>
+            <View style={styles.tabRowMobile}>
+              <Pressable
+                style={[
+                  styles.tabButtonMobile,
+                  pestaña === 'productos' && styles.tabButtonActiveMobile,
+                ]}
+                onPress={() => setPestaña('productos')}
+              >
+                <Ionicons
+                  name="leaf"
+                  size={16}
+                  color={pestaña === 'productos' ? '#FFFFFF' : '#0F3D2E'}
+                />
+                <Text
+                  style={[
+                    styles.tabTextMobile,
+                    pestaña === 'productos' && styles.tabTextActiveMobile,
+                  ]}
+                >
+                  Productos
+                </Text>
+              </Pressable>
+
+              <Pressable
+                style={[
+                  styles.tabButtonMobile,
+                  pestaña === 'proveedores' && styles.tabButtonActiveMobile,
+                ]}
+                onPress={() => setPestaña('proveedores')}
+              >
+                <Ionicons
+                  name="storefront"
+                  size={16}
+                  color={pestaña === 'proveedores' ? '#FFFFFF' : '#0F3D2E'}
+                />
+                <Text
+                  style={[
+                    styles.tabTextMobile,
+                    pestaña === 'proveedores' && styles.tabTextActiveMobile,
+                  ]}
+                >
+                  Proveedores
+                </Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.tabRowMobile}>
+              <Pressable
+                style={[
+                  styles.tabButtonMobile,
+                  pestaña === 'personas' && styles.tabButtonActiveMobile,
+                ]}
+                onPress={() => setPestaña('personas')}
+              >
+                <Ionicons
+                  name="people"
+                  size={16}
+                  color={pestaña === 'personas' ? '#FFFFFF' : '#0F3D2E'}
+                />
+                <Text
+                  style={[
+                    styles.tabTextMobile,
+                    pestaña === 'personas' && styles.tabTextActiveMobile,
+                  ]}
+                >
+                  Personas
+                </Text>
+              </Pressable>
+
+              <Pressable
+                style={[
+                  styles.tabButtonMobile,
+                  pestaña === 'consolidado' && styles.tabButtonActiveMobile,
+                ]}
+                onPress={() => setPestaña('consolidado')}
+              >
+                <Ionicons
+                  name="bar-chart"
+                  size={16}
+                  color={pestaña === 'consolidado' ? '#FFFFFF' : '#0F3D2E'}
+                />
+                <Text
+                  style={[
+                    styles.tabTextMobile,
+                    pestaña === 'consolidado' && styles.tabTextActiveMobile,
+                  ]}
+                >
+                  Global
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+
+        {/* BARRA DE BOTONES DE EXPORTACIÓN */}
+        {isDesktop ? (
+          <View style={styles.exportSection}>
+            <Text style={styles.exportTitle}>Exportar Reporte ({pestaña.toUpperCase()}):</Text>
+            <View style={styles.exportRow}>
+              {/* Botón PDF */}
+              <TouchableOpacity
+                style={[styles.exportBtn, { backgroundColor: '#DC2626' }]}
+                onPress={() => manejarExportacion('PDF')}
+                disabled={exportando !== null}
+              >
+                {exportando === 'PDF' ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <View style={styles.exportBtnContent}>
+                    <Ionicons name="document-text" size={16} color="#FFFFFF" />
+                    <Text style={styles.exportBtnText}>PDF</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+
+              {/* Botón Excel */}
+              <TouchableOpacity
+                style={[styles.exportBtn, { backgroundColor: '#16A34A' }]}
+                onPress={() => manejarExportacion('EXCEL')}
+                disabled={exportando !== null}
+              >
+                {exportando === 'EXCEL' ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <View style={styles.exportBtnContent}>
+                    <Ionicons name="grid" size={16} color="#FFFFFF" />
+                    <Text style={styles.exportBtnText}>Excel</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+
+              {/* Botón CSV */}
+              <TouchableOpacity
+                style={[styles.exportBtn, { backgroundColor: '#2563EB' }]}
+                onPress={() => manejarExportacion('CSV')}
+                disabled={exportando !== null}
+              >
+                {exportando === 'CSV' ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <View style={styles.exportBtnContent}>
+                    <Ionicons name="code-download" size={16} color="#FFFFFF" />
+                    <Text style={styles.exportBtnText}>CSV</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        ) : (
+          <View style={styles.mobileExportCard}>
+            <View style={styles.mobileExportHeader}>
+              <View style={styles.mobileExportIconCircle}>
+                <Ionicons name="download-outline" size={16} color="#0F3D2E" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.mobileExportTitle}>Exportar Reporte</Text>
+                <Text style={styles.mobileExportSubtitle}>
+                  {pestaña === 'productos'
+                    ? 'Catálogo e Inventario'
+                    : pestaña === 'proveedores'
+                    ? 'Proveedores Homologados'
+                    : pestaña === 'personas'
+                    ? 'Personal y Usuarios'
+                    : 'Resumen Consolidado'}
+                </Text>
+              </View>
+              <View style={styles.mobileExportBadge}>
+                <Text style={styles.mobileExportBadgeText}>{pestaña.toUpperCase()}</Text>
+              </View>
+            </View>
+
+            <View style={styles.mobileExportButtonsRow}>
+              {/* Botón PDF */}
+              <TouchableOpacity
+                style={[styles.mobileExportBtn, styles.mobileExportBtnPdf]}
+                onPress={() => manejarExportacion('PDF')}
+                disabled={exportando !== null}
+                activeOpacity={0.8}
+              >
+                {exportando === 'PDF' ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <>
+                    <Ionicons name="document-text" size={16} color="#FFFFFF" />
+                    <Text style={styles.mobileExportBtnText}>PDF</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+
+              {/* Botón Excel */}
+              <TouchableOpacity
+                style={[styles.mobileExportBtn, styles.mobileExportBtnExcel]}
+                onPress={() => manejarExportacion('EXCEL')}
+                disabled={exportando !== null}
+                activeOpacity={0.8}
+              >
+                {exportando === 'EXCEL' ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <>
+                    <Ionicons name="grid" size={16} color="#FFFFFF" />
+                    <Text style={styles.mobileExportBtnText}>Excel</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+
+              {/* Botón CSV */}
+              <TouchableOpacity
+                style={[styles.mobileExportBtn, styles.mobileExportBtnCsv]}
+                onPress={() => manejarExportacion('CSV')}
+                disabled={exportando !== null}
+                activeOpacity={0.8}
+              >
+                {exportando === 'CSV' ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <>
+                    <Ionicons name="code-download" size={16} color="#FFFFFF" />
+                    <Text style={styles.mobileExportBtnText}>CSV</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
 
         {/* CONTENIDO SEGÚN LA PESTAÑA */}
         {pestaña === 'productos' && (
@@ -670,6 +864,167 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '700',
     fontSize: 12,
+  },
+  mobileHeaderCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    shadowColor: '#0F3D2E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+    marginBottom: 2,
+  },
+  mobileHeaderInfo: {
+    flex: 1,
+    paddingRight: 10,
+  },
+  mobileHeaderTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#0F3D2E',
+    letterSpacing: -0.3,
+  },
+  mobileHeaderSubtitle: {
+    fontSize: 12,
+    color: '#64748B',
+    marginTop: 2,
+    fontWeight: '500',
+  },
+  mobileRefreshBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: '#E8F5EC',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#C7E4D0',
+  },
+  tabGridMobile: {
+    gap: 8,
+  },
+  tabRowMobile: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  tabButtonMobile: {
+    flex: 1,
+    height: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#E2E8F0',
+  },
+  tabButtonActiveMobile: {
+    backgroundColor: '#0F3D2E',
+    borderColor: '#0F3D2E',
+    shadowColor: '#0F3D2E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  tabTextMobile: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#475569',
+  },
+  tabTextActiveMobile: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+  },
+  mobileExportCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    shadowColor: '#0F3D2E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+    gap: 12,
+  },
+  mobileExportHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  mobileExportIconCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: '#E8F5EC',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mobileExportTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  mobileExportSubtitle: {
+    fontSize: 11,
+    color: '#64748B',
+    marginTop: 1,
+  },
+  mobileExportBadge: {
+    backgroundColor: '#EDF2EE',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  mobileExportBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#0F3D2E',
+  },
+  mobileExportButtonsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  mobileExportBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    elevation: 2,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 3,
+  },
+  mobileExportBtnPdf: {
+    backgroundColor: '#DC2626',
+    shadowColor: '#DC2626',
+  },
+  mobileExportBtnExcel: {
+    backgroundColor: '#16A34A',
+    shadowColor: '#16A34A',
+  },
+  mobileExportBtnCsv: {
+    backgroundColor: '#2563EB',
+    shadowColor: '#2563EB',
+  },
+  mobileExportBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 12.5,
   },
 });
 
