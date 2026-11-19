@@ -1,22 +1,33 @@
-import { Platform } from 'react-native';
+import { Colors } from './colors';
+import { BorderRadius, Shadows, Spacing } from './config';
 
 export const Theme = {
   colors: {
-    background: '#F4FAF4',
-    surface: '#FFFFFF',
-    primary: '#2E9E4F',
-    primaryDark: '#14532D',
-    primarySoft: '#E4F4E7',
-    gold: '#D5A43A',
-    text: '#163322',
-    muted: '#718178',
-    border: '#E4EEE5',
-    danger: '#C95252',
-    dangerSoft: '#FCECEC',
+    ...Colors,
+    background: Colors.background,
+    surface: Colors.surface,
+    primary: Colors.primary,
+    primaryDark: Colors.primaryDark,
+    primarySoft: '#E6EFEA',
+    gold: Colors.gold,
+    text: Colors.text,
+    muted: Colors.muted,
+    border: Colors.border,
+    danger: Colors.danger,
+    dangerSoft: Colors.dangerSoft,
   },
-  radius: { sm: 10, md: 14, lg: 20, full: 999 },
-  shadow: Platform.select({
-    web: { boxShadow: '0px 5px 18px rgba(20, 83, 45, 0.08)' },
-    default: { elevation: 3, shadowColor: '#14532D', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
-  }),
+  radius: {
+    sm: BorderRadius.sm,
+    md: BorderRadius.md,
+    lg: BorderRadius.lg,
+    xl: BorderRadius.xl,
+    full: BorderRadius.full,
+  },
+  spacing: Spacing,
+  shadow: Shadows.md,
+  shadows: Shadows,
 } as const;
+
+export type ThemeType = typeof Theme;
+export { Colors } from './colors';
+export { API_BASE_URL, API_TIMEOUT_MS, APP_NAME, BorderRadius, Shadows, Spacing } from './config';

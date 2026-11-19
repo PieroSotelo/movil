@@ -34,6 +34,9 @@ const getHostUrl = (): string => {
 
 export const API_BASE_URL = getHostUrl();
 
+// ── Tiempo de espera máximo (Timeout) ────────────────────────────────
+export const API_TIMEOUT_MS = 10000;
+
 // ── Datos de la empresa ──────────────────────────────────────────────
 export const APP_NAME = 'Los Queens Agro';
 export const APP_SUFFIX = 'S.A.C.';

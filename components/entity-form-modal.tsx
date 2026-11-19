@@ -63,7 +63,13 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
         <View style={styles.modal}>
           <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
-            <Pressable onPress={onClose} accessibilityLabel="Cerrar formulario"><Text style={styles.close}>×</Text></Pressable>
+            <Pressable
+              onPress={onClose}
+              accessibilityLabel="Cerrar formulario"
+              accessibilityRole="button"
+            >
+              <Text style={styles.close}>×</Text>
+            </Pressable>
           </View>
           <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
             {fields.map((field) => {
@@ -75,25 +81,49 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
                     <View style={styles.imagePicker}>
                       {values[field.key] ? <Image source={{ uri: values[field.key] }} style={styles.imagePreview} /> : <Text style={styles.placeholder}>Ninguna imagen seleccionada</Text>}
                       <View style={styles.imageActions}>
-                        <Pressable style={styles.imageButton} onPress={async () => {
-                          const uri = await onImagePick?.(field.key);
-                          if (uri) setValue(field.key, uri);
-                        }}>
+                        <Pressable
+                          style={styles.imageButton}
+                          accessibilityRole="button"
+                          accessibilityLabel={values[field.key] ? 'Cambiar imagen' : 'Seleccionar imagen'}
+                          onPress={async () => {
+                            const uri = await onImagePick?.(field.key);
+                            if (uri) setValue(field.key, uri);
+                          }}
+                        >
                           <Text style={styles.imageButtonText}>{values[field.key] ? 'Cambiar imagen' : 'Seleccionar imagen'}</Text>
                         </Pressable>
-                        {values[field.key] ? <Pressable onPress={() => setValue(field.key, '')}><Text style={styles.removeImage}>Quitar</Text></Pressable> : null}
+                        {values[field.key] ? (
+                          <Pressable
+                            onPress={() => setValue(field.key, '')}
+                            accessibilityRole="button"
+                            accessibilityLabel="Quitar imagen"
+                          >
+                            <Text style={styles.removeImage}>Quitar</Text>
+                          </Pressable>
+                        ) : null}
                       </View>
                     </View>
                   ) : field.type === 'select' ? (
                     <View>
-                      <Pressable style={[styles.input, errors[field.key] && styles.inputError]} onPress={() => setOpenSelect(openSelect === field.key ? null : field.key)}>
+                      <Pressable
+                        style={[styles.input, errors[field.key] && styles.inputError]}
+                        accessibilityRole="button"
+                        accessibilityLabel={field.label}
+                        onPress={() => setOpenSelect(openSelect === field.key ? null : field.key)}
+                      >
                         <Text style={selected ? styles.inputText : styles.placeholder}>{selected?.label ?? field.placeholder ?? 'Seleccionar'}</Text>
                         <Text style={styles.chevron}>⌄</Text>
                       </Pressable>
                       {openSelect === field.key ? (
                         <View style={styles.options}>
                           {field.options?.map((option) => (
-                            <Pressable key={option.value} style={styles.option} onPress={() => { setValue(field.key, option.value); setOpenSelect(null); }}>
+                            <Pressable
+                              key={option.value}
+                              style={styles.option}
+                              accessibilityRole="button"
+                              accessibilityLabel={option.label}
+                              onPress={() => { setValue(field.key, option.value); setOpenSelect(null); }}
+                            >
                               <Text style={styles.inputText}>{option.label}</Text>
                             </Pressable>
                           ))}
@@ -107,6 +137,8 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
                       onChangeText={(value) => setValue(field.key, value)}
                       placeholder={field.placeholder}
                       placeholderTextColor="#9AA7A0"
+                      accessibilityLabel={field.label}
+                      accessibilityRole="none"
                       keyboardType={field.type === 'number' ? 'numeric' : 'default'}
                       secureTextEntry={field.secureTextEntry}
                     />
@@ -117,8 +149,22 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
             })}
           </ScrollView>
           <View style={styles.footer}>
-            <Pressable style={styles.cancel} onPress={onClose} disabled={loading}><Text style={styles.cancelText}>Cancelar</Text></Pressable>
-            <Pressable style={styles.submit} onPress={submit} disabled={loading}>
+            <Pressable
+              style={styles.cancel}
+              onPress={onClose}
+              disabled={loading}
+              accessibilityRole="button"
+              accessibilityLabel="Cancelar"
+            >
+              <Text style={styles.cancelText}>Cancelar</Text>
+            </Pressable>
+            <Pressable
+              style={styles.submit}
+              onPress={submit}
+              disabled={loading}
+              accessibilityRole="button"
+              accessibilityLabel={submitLabel}
+            >
               {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{submitLabel}</Text>}
             </Pressable>
           </View>
@@ -129,13 +175,13 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
 }
 
 const styles = StyleSheet.create({
-  overlay: { alignItems: 'center', backgroundColor: 'rgba(15, 28, 20, 0.55)', flex: 1, justifyContent: 'center', padding: 20 },
+  overlay: { alignItems: 'center', backgroundColor: 'rgba(15, 28, 20, 0.55)', flex: 1, justifyContent: 'center', padding: 14 },
   modal: { backgroundColor: Theme.colors.surface, borderRadius: 18, maxHeight: '92%', maxWidth: 760, overflow: 'hidden', width: '100%' },
-  header: { alignItems: 'center', borderBottomColor: Theme.colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 22 },
+  header: { alignItems: 'center', borderBottomColor: Theme.colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 20 },
   title: { color: Theme.colors.text, fontSize: 20, fontWeight: '800' },
   close: { color: '#98A49E', fontSize: 30, lineHeight: 30 },
-  form: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, padding: 22 },
-  field: { flexGrow: 1, minWidth: 260, zIndex: 1 },
+  form: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, padding: 18 },
+  field: { flexGrow: 1, flexBasis: '100%', minWidth: 160, zIndex: 1 },
   label: { color: '#344453', fontSize: 13, fontWeight: '700', marginBottom: 7 },
   input: { alignItems: 'center', borderColor: '#DCE4DF', borderRadius: 10, borderWidth: 1, color: Theme.colors.text, flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 14, paddingVertical: 12 },
   inputError: { backgroundColor: '#FFF5F5', borderColor: '#FF4D4F' },

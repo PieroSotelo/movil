@@ -1,3 +1,44 @@
-import Container from '../screen-container';
+/**
+ * ScreenContainer — Contenedor base para todas las pantallas.
+ *
+ * Ubicado en components/common según estándares arquitectónicos.
+ * Proporciona SafeAreaView + StatusBar consistente en toda la app.
+ */
 
-export const ScreenContainer = Container;
+import React from 'react';
+import { SafeAreaView, StyleSheet, ViewStyle } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+
+import { Theme } from '../../constants/theme';
+import AppShell from '../app-shell';
+
+export interface ScreenContainerProps {
+  children: React.ReactNode;
+  backgroundColor?: string;
+  statusBarStyle?: 'light-content' | 'dark-content';
+  style?: ViewStyle;
+}
+
+export function ScreenContainer({
+  children,
+  backgroundColor = Theme.colors.background,
+  statusBarStyle = 'dark-content',
+  style,
+}: ScreenContainerProps) {
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor }, style]}>
+      <StatusBar style={statusBarStyle === 'light-content' ? 'light' : 'dark'} />
+      <AppShell>
+        {children}
+      </AppShell>
+    </SafeAreaView>
+  );
+}
+
+export default ScreenContainer;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+});

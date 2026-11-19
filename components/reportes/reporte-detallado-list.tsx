@@ -10,9 +10,11 @@ import {
 import { Theme } from '@/constants/theme';
 import { Category, Person, Product, Supplier } from '@/services';
 
-export type ReporteEntidadTipo = 'productos' | 'proveedores' | 'personas';
+export type DetailedReportEntityType = 'products' | 'suppliers' | 'people' | 'productos' | 'proveedores' | 'personas';
+export type ReporteEntidadTipo = DetailedReportEntityType;
 
-interface Props {
+export interface DetailedReportListProps {
+  type?: DetailedReportEntityType;
   tipo: ReporteEntidadTipo;
   productos?: Product[];
   proveedores?: Supplier[];
@@ -20,8 +22,10 @@ interface Props {
   categorias?: Category[];
 }
 
-export const ReporteDetalladoList: React.FC<Props> = ({
-  tipo,
+export const ReporteDetalladoList: React.FC<DetailedReportListProps> = ({
+  type,
+
+  tipo = (type || 'productos') as ReporteEntidadTipo,
   productos = [],
   proveedores = [],
   personas = [],
@@ -103,8 +107,8 @@ export const ReporteDetalladoList: React.FC<Props> = ({
 
       let matchChip = true;
       const rol = (item.role || '').toUpperCase();
-      if (filtroChip === 'Clientes') matchChip = rol === 'CLI';
-      else if (filtroChip === 'Administradores') matchChip = rol === 'ADM';
+      if (filtroChip === 'Clientes') matchChip = rol === 'CLI' || !rol.startsWith('ADM');
+      else if (filtroChip === 'Administradores') matchChip = rol.startsWith('ADM');
       else if (filtroChip === 'Activos') matchChip = item.state === 'A';
       else if (filtroChip === 'Inactivos') matchChip = item.state !== 'A';
 
@@ -305,7 +309,7 @@ export const ReporteDetalladoList: React.FC<Props> = ({
           ) : (
             personasFiltradas.map((item, index) => {
               const isActivo = item.state === 'A';
-              const isAdm = (item.role || '').toUpperCase() === 'ADM';
+              const isAdm = (item.role || '').toUpperCase().startsWith('ADM');
 
               return (
                 <View
@@ -517,4 +521,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 });
+
+export default ReporteDetalladoList;
 

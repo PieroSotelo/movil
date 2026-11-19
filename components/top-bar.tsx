@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { useBreakpoint } from '../hooks/use-breakpoint';
+import { useBreakpoint } from '../hooks/useBreakpoint';
 
 interface TopBarProps {
   title: string;

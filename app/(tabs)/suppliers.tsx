@@ -18,15 +18,15 @@ import LoadingState from '@/components/loading-state';
 import RecordActions from '@/components/record-actions';
 import SearchBar from '@/components/search-bar';
 import SectionHeader from '@/components/section-header';
-import ScreenContainer from '@/components/screen-container';
+import { ScreenContainer } from '@/components/common';
 import StatusBadge from '@/components/status-badge';
 import TopBar from '@/components/top-bar';
-import ToastFeedback, { ToastType } from '@/components/common/toast-feedback';
+import { ToastFeedback, type ToastType } from '@/components/common/toast-feedback';
 import SupplierAuditModal from '@/components/supplier/supplier-audit-modal';
 import SupplierCard from '@/components/supplier/supplier-card';
 import SupplierFormModal from '@/components/supplier/supplier-form-modal';
 import { Theme } from '@/constants/theme';
-import { useBreakpoint } from '@/hooks/use-breakpoint';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 import {
   createSupplier,
   deleteSupplier,

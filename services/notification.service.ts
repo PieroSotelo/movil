@@ -60,14 +60,37 @@ export const NotificationService = {
   },
 
   /**
+   * Registra los listeners de recepción y respuesta a notificaciones locales.
+   * Devuelve una función de limpieza para desmontar suscripciones en el ciclo de vida de React.
+   */
+  registerNotificationListeners(onNavigate?: (destination: string) => void): () => void {
+    const receivedSubscription = Notifications.addNotificationReceivedListener((_notification) => {
+      // Manejo de notificación recibida en primer plano
+    });
+
+    const responseSubscription = Notifications.addNotificationResponseReceivedListener((response) => {
+      const data = response.notification.request.content.data;
+      if (data && typeof data === 'object') {
+        if ('destination' in data && typeof data.destination === 'string') {
+          onNavigate?.(data.destination);
+        } else if ('ruc' in data) {
+          onNavigate?.('/suppliers');
+        }
+      }
+    });
+
+    return () => {
+      receivedSubscription.remove();
+      responseSubscription.remove();
+    };
+  },
+
+  /**
    * Dispara una notificación local inmediata al registrar o actualizar un proveedor.
    */
   async notifySupplierSaved(supplierName: string, ruc: string, isUpdate: boolean): Promise<string | null> {
     try {
-      const hasPermission = await this.requestPermissions();
-      if (!hasPermission && Platform.OS !== 'web') {
-        // Aún se puede intentar en simulador o ignorar
-      }
+      await this.requestPermissions();
       await this.init();
 
       const id = await Notifications.scheduleNotificationAsync({
@@ -75,7 +98,7 @@ export const NotificationService = {
           title: isUpdate ? 'Proveedor Actualizado' : 'Nuevo Proveedor Registrado',
           body: `${supplierName} (RUC: ${ruc}) ha sido registrado exitosamente en el catálogo de Los Queens Agro.`,
           sound: 'default',
-          data: { ruc, timestamp: Date.now() },
+          data: { ruc, destination: '/suppliers', timestamp: Date.now() },
           ...(Platform.OS === 'android' ? { channelId: CHANNEL_ID } : {}),
         },
         trigger: null, // Disparo inmediato
@@ -106,7 +129,7 @@ export const NotificationService = {
             ? `Nota: ${note} (RUC: ${ruc})`
             : `Recordatorio de homologación y revisión de documentos para el proveedor con RUC: ${ruc}.`,
           sound: 'default',
-          data: { ruc, action: 'audit' },
+          data: { ruc, destination: '/suppliers', action: 'audit' },
           ...(Platform.OS === 'android' ? { channelId: CHANNEL_ID } : {}),
         },
         trigger: {
@@ -120,3 +143,5 @@ export const NotificationService = {
     }
   },
 };
+
+export default NotificationService;

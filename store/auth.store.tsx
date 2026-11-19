@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { getStoredValue, removeStoredValue, setStoredValue } from '@/utils/storage';
+import { AuthService } from '@/services/auth.service';
 import type { AuthUser } from '@/types';
 
 interface AuthStore {
@@ -16,19 +16,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getStoredValue<AuthUser>('auth_user').then(setUser).finally(() => setLoading(false));
+    AuthService.getCurrentUser().then(setUser).finally(() => setLoading(false));
   }, []);
 
   const value = useMemo<AuthStore>(() => ({
     user,
     loading,
     signIn: async (email) => {
-      const nextUser = { id: email, email };
-      await setStoredValue('auth_user', nextUser);
+      const nextUser = await AuthService.signIn(email);
       setUser(nextUser);
     },
     signOut: async () => {
-      await removeStoredValue('auth_user');
+      await AuthService.signOut();
       setUser(null);
     },
   }), [loading, user]);

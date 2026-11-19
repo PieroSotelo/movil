@@ -8,6 +8,7 @@
 export const Colors = {
   // ── Primarios ─────────────────────────────────────────────
   primary: '#0F3D2E',        // Verde bosque oscuro  – header, fondos principales
+  primaryDark: '#0A2A1F',    // Verde muy oscuro
   primaryLight: '#1A5C45',   // Verde medio          – hero card, tarjetas destacadas
   primarySoft: '#2A7A5E',    // Verde intermedio      – estados hover, acentos
   primaryMuted: '#3D9472',   // Verde suave           – badges, bordes
@@ -17,6 +18,7 @@ export const Colors = {
   accentLight: '#E5B84C',    // Dorado claro          – iconos, badges
   accentSoft: '#F3D27A',     // Dorado pálido         – fondos de acento suave
   accentWarm: '#D4A03A',     // Dorado cálido         – líneas decorativas
+  gold: '#C8922A',           // Alias para acento dorado
 
   // ── Fondos ────────────────────────────────────────────────
   background: '#F5F3ED',     // Beige cálido          – fondo general
@@ -25,9 +27,11 @@ export const Colors = {
   elevated: '#FAFAF7',       // Blanco cálido         – tarjetas elevadas
 
   // ── Texto ─────────────────────────────────────────────────
+  text: '#1A2E24',           // Alias texto principal
   textPrimary: '#1A2E24',    // Casi negro verdoso    – títulos
   textSecondary: '#4A5D52',  // Gris verdoso          – subtítulos
   textMuted: '#7B8F82',      // Gris medio            – descripciones
+  muted: '#7B8F82',          // Alias texto atenuado
   textLight: '#A3B2A8',      // Gris claro            – hints, placeholders
   textOnDark: '#FFFFFF',     // Blanco                – texto sobre fondos oscuros
   textOnDarkMuted: '#C4D8C9', // Verde muy claro      – texto secundario sobre oscuro
@@ -36,6 +40,8 @@ export const Colors = {
   success: '#2E8B57',        // Verde éxito
   warning: '#D4A03A',        // Dorado advertencia
   error: '#C0392B',          // Rojo error
+  danger: '#C0392B',         // Alias error / peligro
+  dangerSoft: '#FCECEC',     // Fondo suave error
   info: '#2980B9',           // Azul información
 
   // ── Bordes y divisores ────────────────────────────────────

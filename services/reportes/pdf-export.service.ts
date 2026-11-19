@@ -8,7 +8,7 @@ import {
   calcularEstadisticasPersonas,
   calcularEstadisticasProductos,
   calcularEstadisticasProveedores,
-} from './estadisticasService';
+} from './estadisticas.service';
 
 const APP_TITLE = 'Los Queens Agro S.A.C.';
 const APP_RUC = 'RUC: 20608945123';
@@ -475,7 +475,7 @@ export async function exportarReportePersonasPDF(personas: Person[]): Promise<vo
 
   const rowsHtml = personas.map((p, idx) => {
     const isActivo = p.state === 'A';
-    const isAdm = (p.role || '').toUpperCase() === 'ADM';
+    const isAdm = (p.role || '').toUpperCase().startsWith('ADM');
     const rolBadge = isAdm
       ? '<span class="badge badge-info">ADMINISTRADOR</span>'
       : '<span class="badge badge-success">CLIENTE</span>';
@@ -744,3 +744,9 @@ export async function exportarReporteConsolidadoPDF(
   await emitPdf(html, `Reporte_Consolidado_${Date.now()}`);
 }
 
+
+
+export const exportProductReportPdf = exportarReporteProductosPDF;
+export const exportSupplierReportPdf = exportarReporteProveedoresPDF;
+export const exportPersonReportPdf = exportarReportePersonasPDF;
+export const exportConsolidatedReportPdf = exportarReporteConsolidadoPDF;

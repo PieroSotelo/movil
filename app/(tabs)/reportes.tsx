@@ -12,55 +12,55 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import ScreenContainer from '@/components/screen-container';
+import { ScreenContainer } from '@/components/common';
 import TopBar from '@/components/top-bar';
-import { EstadisticasPanel } from '@/components/reportes/EstadisticasPanel';
-import { ReporteDetalladoList } from '@/components/reportes/ReporteDetalladoList';
-import { KpiItem, ReporteGeneralCard } from '@/components/reportes/ReporteGeneralCard';
+import { EstadisticasPanel } from '@/components/reportes/estadisticas-panel';
+import { ReporteDetalladoList } from '@/components/reportes/reporte-detallado-list';
+import { KpiItem, ReporteGeneralCard } from '@/components/reportes/reporte-general-card';
 import { Theme } from '@/constants/theme';
-import { useBreakpoint } from '@/hooks/use-breakpoint';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { Category, Person, Product, Supplier } from '@/services';
 import {
-  exportarReporteConsolidadoCSV,
-  exportarReportePersonasCSV,
-  exportarReporteProductosCSV,
-  exportarReporteProveedoresCSV,
-} from '@/services/reportes/csvExportService';
-import { DataSyncService } from '@/services/reportes/dataSyncService';
+  exportConsolidatedReportCsv,
+  exportPersonReportCsv,
+  exportProductReportCsv,
+  exportSupplierReportCsv,
+} from '@/services/reportes/csv-export.service';
+import { DataSyncService } from '@/services/reportes/data-sync.service';
 import {
-  calcularEstadisticasConsolidadas,
-  calcularEstadisticasPersonas,
-  calcularEstadisticasProductos,
-  calcularEstadisticasProveedores,
-} from '@/services/reportes/estadisticasService';
+  calculateConsolidatedStats,
+  calculatePersonStats,
+  calculateProductStats,
+  calculateSupplierStats,
+} from '@/services/reportes/estadisticas.service';
 import {
-  exportarReporteConsolidadoExcel,
-  exportarReportePersonasExcel,
-  exportarReporteProductosExcel,
-  exportarReporteProveedoresExcel,
-} from '@/services/reportes/excelExportService';
+  exportConsolidatedReportExcel,
+  exportPersonReportExcel,
+  exportProductReportExcel,
+  exportSupplierReportExcel,
+} from '@/services/reportes/excel-export.service';
 import {
-  exportarReporteConsolidadoPDF,
-  exportarReportePersonasPDF,
-  exportarReporteProductosPDF,
-  exportarReporteProveedoresPDF,
-} from '@/services/reportes/pdfExportService';
+  exportConsolidatedReportPdf,
+  exportPersonReportPdf,
+  exportProductReportPdf,
+  exportSupplierReportPdf,
+} from '@/services/reportes/pdf-export.service';
 
-type PestañaReporte = 'productos' | 'proveedores' | 'personas' | 'consolidado';
+type ReportTab = 'productos' | 'proveedores' | 'personas' | 'consolidado';
 
 export default function ReportesScreen() {
-  const [pestaña, setPestaña] = useState<PestañaReporte>('productos');
+  const [activeTab, setActiveTab] = useState<ReportTab>('productos');
   const [productos, setProductos] = useState<Product[]>([]);
   const [proveedores, setProveedores] = useState<Supplier[]>([]);
   const [personas, setPersonas] = useState<Person[]>([]);
   const [categorias, setCategorias] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [isOffline, setIsOffline] = useState(false);
-  const [exportando, setExportando] = useState<'PDF' | 'EXCEL' | 'CSV' | null>(null);
+  const [exporting, setExporting] = useState<'PDF' | 'EXCEL' | 'CSV' | null>(null);
 
   const { isDesktop } = useBreakpoint();
 
-  const cargarDatos = useCallback(async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const bundle = await DataSyncService.loadAllReportData();
@@ -78,48 +78,48 @@ export default function ReportesScreen() {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    cargarDatos();
-  }, [cargarDatos]);
+    loadData();
+  }, [loadData]);
 
   // Cálculos estadísticos reactivos
   const statsProd = useMemo(
-    () => calcularEstadisticasProductos(productos, categorias),
+    () => calculateProductStats(productos, categorias),
     [productos, categorias]
   );
   const statsProv = useMemo(
-    () => calcularEstadisticasProveedores(proveedores),
+    () => calculateSupplierStats(proveedores),
     [proveedores]
   );
   const statsPers = useMemo(
-    () => calcularEstadisticasPersonas(personas),
+    () => calculatePersonStats(personas),
     [personas]
   );
   const statsConsolidado = useMemo(
-    () => calcularEstadisticasConsolidadas(productos, proveedores, personas, categorias),
+    () => calculateConsolidatedStats(productos, proveedores, personas, categorias),
     [productos, proveedores, personas, categorias]
   );
 
   // Manejo de exportación
-  const manejarExportacion = async (formato: 'PDF' | 'EXCEL' | 'CSV') => {
-    setExportando(formato);
+  const handleExport = async (formato: 'PDF' | 'EXCEL' | 'CSV') => {
+    setExporting(formato);
     try {
-      if (pestaña === 'productos') {
-        if (formato === 'PDF') await exportarReporteProductosPDF(productos, categorias);
-        else if (formato === 'EXCEL') await exportarReporteProductosExcel(productos, categorias);
-        else await exportarReporteProductosCSV(productos, categorias);
-      } else if (pestaña === 'proveedores') {
-        if (formato === 'PDF') await exportarReporteProveedoresPDF(proveedores);
-        else if (formato === 'EXCEL') await exportarReporteProveedoresExcel(proveedores);
-        else await exportarReporteProveedoresCSV(proveedores);
-      } else if (pestaña === 'personas') {
-        if (formato === 'PDF') await exportarReportePersonasPDF(personas);
-        else if (formato === 'EXCEL') await exportarReportePersonasExcel(personas);
-        else await exportarReportePersonasCSV(personas);
+      if (activeTab === 'productos') {
+        if (formato === 'PDF') await exportProductReportPdf(productos, categorias);
+        else if (formato === 'EXCEL') await exportProductReportExcel(productos, categorias);
+        else await exportProductReportCsv(productos, categorias);
+      } else if (activeTab === 'proveedores') {
+        if (formato === 'PDF') await exportSupplierReportPdf(proveedores);
+        else if (formato === 'EXCEL') await exportSupplierReportExcel(proveedores);
+        else await exportSupplierReportCsv(proveedores);
+      } else if (activeTab === 'personas') {
+        if (formato === 'PDF') await exportPersonReportPdf(personas);
+        else if (formato === 'EXCEL') await exportPersonReportExcel(personas);
+        else await exportPersonReportCsv(personas);
       } else {
         // Consolidado
-        if (formato === 'PDF') await exportarReporteConsolidadoPDF(productos, proveedores, personas, categorias);
-        else if (formato === 'EXCEL') await exportarReporteConsolidadoExcel(productos, proveedores, personas, categorias);
-        else await exportarReporteConsolidadoCSV(productos, proveedores, personas);
+        if (formato === 'PDF') await exportConsolidatedReportPdf(productos, proveedores, personas, categorias);
+        else if (formato === 'EXCEL') await exportConsolidatedReportExcel(productos, proveedores, personas, categorias);
+        else await exportConsolidatedReportCsv(productos, proveedores, personas);
       }
 
       if (Platform.OS !== 'web') {
@@ -131,7 +131,7 @@ export default function ReportesScreen() {
         err instanceof Error ? err.message : 'No se pudo generar el archivo de reporte.'
       );
     } finally {
-      setExportando(null);
+      setExporting(null);
     }
   };
 
@@ -180,7 +180,7 @@ export default function ReportesScreen() {
         rightElement={
           <TouchableOpacity
             style={styles.refreshBtn}
-            onPress={cargarDatos}
+            onPress={loadData}
             accessibilityLabel="Actualizar reportes"
           >
             <Ionicons name="refresh" size={18} color="#FFFFFF" />
@@ -193,7 +193,7 @@ export default function ReportesScreen() {
         refreshControl={
           <RefreshControl
             refreshing={loading}
-            onRefresh={cargarDatos}
+            onRefresh={loadData}
             tintColor={Theme.colors.primary}
           />
         }
@@ -219,7 +219,7 @@ export default function ReportesScreen() {
             </View>
             <TouchableOpacity
               style={styles.mobileRefreshBtn}
-              onPress={cargarDatos}
+              onPress={loadData}
               accessibilityLabel="Actualizar reportes"
               activeOpacity={0.7}
             >
@@ -232,64 +232,64 @@ export default function ReportesScreen() {
         {isDesktop ? (
           <View style={styles.tabSelector}>
             <Pressable
-              style={[styles.tabButton, pestaña === 'productos' && styles.tabButtonActive]}
-              onPress={() => setPestaña('productos')}
+              style={[styles.tabButton, activeTab === 'productos' && styles.tabButtonActive]}
+              onPress={() => setActiveTab('productos')}
             >
               <Ionicons
                 name="leaf"
                 size={15}
-                color={pestaña === 'productos' ? '#FFFFFF' : '#475569'}
+                color={activeTab === 'productos' ? '#FFFFFF' : '#475569'}
               />
               <Text
-                style={[styles.tabText, pestaña === 'productos' && styles.tabTextActive]}
+                style={[styles.tabText, activeTab === 'productos' && styles.tabTextActive]}
               >
                 Productos
               </Text>
             </Pressable>
 
             <Pressable
-              style={[styles.tabButton, pestaña === 'proveedores' && styles.tabButtonActive]}
-              onPress={() => setPestaña('proveedores')}
+              style={[styles.tabButton, activeTab === 'proveedores' && styles.tabButtonActive]}
+              onPress={() => setActiveTab('proveedores')}
             >
               <Ionicons
                 name="storefront"
                 size={15}
-                color={pestaña === 'proveedores' ? '#FFFFFF' : '#475569'}
+                color={activeTab === 'proveedores' ? '#FFFFFF' : '#475569'}
               />
               <Text
-                style={[styles.tabText, pestaña === 'proveedores' && styles.tabTextActive]}
+                style={[styles.tabText, activeTab === 'proveedores' && styles.tabTextActive]}
               >
                 Proveedores
               </Text>
             </Pressable>
 
             <Pressable
-              style={[styles.tabButton, pestaña === 'personas' && styles.tabButtonActive]}
-              onPress={() => setPestaña('personas')}
+              style={[styles.tabButton, activeTab === 'personas' && styles.tabButtonActive]}
+              onPress={() => setActiveTab('personas')}
             >
               <Ionicons
                 name="people"
                 size={15}
-                color={pestaña === 'personas' ? '#FFFFFF' : '#475569'}
+                color={activeTab === 'personas' ? '#FFFFFF' : '#475569'}
               />
               <Text
-                style={[styles.tabText, pestaña === 'personas' && styles.tabTextActive]}
+                style={[styles.tabText, activeTab === 'personas' && styles.tabTextActive]}
               >
                 Personas
               </Text>
             </Pressable>
 
             <Pressable
-              style={[styles.tabButton, pestaña === 'consolidado' && styles.tabButtonActive]}
-              onPress={() => setPestaña('consolidado')}
+              style={[styles.tabButton, activeTab === 'consolidado' && styles.tabButtonActive]}
+              onPress={() => setActiveTab('consolidado')}
             >
               <Ionicons
                 name="bar-chart"
                 size={15}
-                color={pestaña === 'consolidado' ? '#FFFFFF' : '#475569'}
+                color={activeTab === 'consolidado' ? '#FFFFFF' : '#475569'}
               />
               <Text
-                style={[styles.tabText, pestaña === 'consolidado' && styles.tabTextActive]}
+                style={[styles.tabText, activeTab === 'consolidado' && styles.tabTextActive]}
               >
                 Global
               </Text>
@@ -301,19 +301,19 @@ export default function ReportesScreen() {
               <Pressable
                 style={[
                   styles.tabButtonMobile,
-                  pestaña === 'productos' && styles.tabButtonActiveMobile,
+                  activeTab === 'productos' && styles.tabButtonActiveMobile,
                 ]}
-                onPress={() => setPestaña('productos')}
+                onPress={() => setActiveTab('productos')}
               >
                 <Ionicons
                   name="leaf"
                   size={16}
-                  color={pestaña === 'productos' ? '#FFFFFF' : '#0F3D2E'}
+                  color={activeTab === 'productos' ? '#FFFFFF' : '#0F3D2E'}
                 />
                 <Text
                   style={[
                     styles.tabTextMobile,
-                    pestaña === 'productos' && styles.tabTextActiveMobile,
+                    activeTab === 'productos' && styles.tabTextActiveMobile,
                   ]}
                 >
                   Productos
@@ -323,19 +323,19 @@ export default function ReportesScreen() {
               <Pressable
                 style={[
                   styles.tabButtonMobile,
-                  pestaña === 'proveedores' && styles.tabButtonActiveMobile,
+                  activeTab === 'proveedores' && styles.tabButtonActiveMobile,
                 ]}
-                onPress={() => setPestaña('proveedores')}
+                onPress={() => setActiveTab('proveedores')}
               >
                 <Ionicons
                   name="storefront"
                   size={16}
-                  color={pestaña === 'proveedores' ? '#FFFFFF' : '#0F3D2E'}
+                  color={activeTab === 'proveedores' ? '#FFFFFF' : '#0F3D2E'}
                 />
                 <Text
                   style={[
                     styles.tabTextMobile,
-                    pestaña === 'proveedores' && styles.tabTextActiveMobile,
+                    activeTab === 'proveedores' && styles.tabTextActiveMobile,
                   ]}
                 >
                   Proveedores
@@ -347,19 +347,19 @@ export default function ReportesScreen() {
               <Pressable
                 style={[
                   styles.tabButtonMobile,
-                  pestaña === 'personas' && styles.tabButtonActiveMobile,
+                  activeTab === 'personas' && styles.tabButtonActiveMobile,
                 ]}
-                onPress={() => setPestaña('personas')}
+                onPress={() => setActiveTab('personas')}
               >
                 <Ionicons
                   name="people"
                   size={16}
-                  color={pestaña === 'personas' ? '#FFFFFF' : '#0F3D2E'}
+                  color={activeTab === 'personas' ? '#FFFFFF' : '#0F3D2E'}
                 />
                 <Text
                   style={[
                     styles.tabTextMobile,
-                    pestaña === 'personas' && styles.tabTextActiveMobile,
+                    activeTab === 'personas' && styles.tabTextActiveMobile,
                   ]}
                 >
                   Personas
@@ -369,19 +369,19 @@ export default function ReportesScreen() {
               <Pressable
                 style={[
                   styles.tabButtonMobile,
-                  pestaña === 'consolidado' && styles.tabButtonActiveMobile,
+                  activeTab === 'consolidado' && styles.tabButtonActiveMobile,
                 ]}
-                onPress={() => setPestaña('consolidado')}
+                onPress={() => setActiveTab('consolidado')}
               >
                 <Ionicons
                   name="bar-chart"
                   size={16}
-                  color={pestaña === 'consolidado' ? '#FFFFFF' : '#0F3D2E'}
+                  color={activeTab === 'consolidado' ? '#FFFFFF' : '#0F3D2E'}
                 />
                 <Text
                   style={[
                     styles.tabTextMobile,
-                    pestaña === 'consolidado' && styles.tabTextActiveMobile,
+                    activeTab === 'consolidado' && styles.tabTextActiveMobile,
                   ]}
                 >
                   Global
@@ -394,15 +394,15 @@ export default function ReportesScreen() {
         {/* BARRA DE BOTONES DE EXPORTACIÓN */}
         {isDesktop ? (
           <View style={styles.exportSection}>
-            <Text style={styles.exportTitle}>Exportar Reporte ({pestaña.toUpperCase()}):</Text>
+            <Text style={styles.exportTitle}>Exportar Reporte ({activeTab.toUpperCase()}):</Text>
             <View style={styles.exportRow}>
               {/* Botón PDF */}
               <TouchableOpacity
                 style={[styles.exportBtn, { backgroundColor: '#DC2626' }]}
-                onPress={() => manejarExportacion('PDF')}
-                disabled={exportando !== null}
+                onPress={() => handleExport('PDF')}
+                disabled={exporting !== null}
               >
-                {exportando === 'PDF' ? (
+                {exporting === 'PDF' ? (
                   <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
                   <View style={styles.exportBtnContent}>
@@ -415,10 +415,10 @@ export default function ReportesScreen() {
               {/* Botón Excel */}
               <TouchableOpacity
                 style={[styles.exportBtn, { backgroundColor: '#16A34A' }]}
-                onPress={() => manejarExportacion('EXCEL')}
-                disabled={exportando !== null}
+                onPress={() => handleExport('EXCEL')}
+                disabled={exporting !== null}
               >
-                {exportando === 'EXCEL' ? (
+                {exporting === 'EXCEL' ? (
                   <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
                   <View style={styles.exportBtnContent}>
@@ -431,10 +431,10 @@ export default function ReportesScreen() {
               {/* Botón CSV */}
               <TouchableOpacity
                 style={[styles.exportBtn, { backgroundColor: '#2563EB' }]}
-                onPress={() => manejarExportacion('CSV')}
-                disabled={exportando !== null}
+                onPress={() => handleExport('CSV')}
+                disabled={exporting !== null}
               >
-                {exportando === 'CSV' ? (
+                {exporting === 'CSV' ? (
                   <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
                   <View style={styles.exportBtnContent}>
@@ -454,17 +454,17 @@ export default function ReportesScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.mobileExportTitle}>Exportar Reporte</Text>
                 <Text style={styles.mobileExportSubtitle}>
-                  {pestaña === 'productos'
+                  {activeTab === 'productos'
                     ? 'Catálogo e Inventario'
-                    : pestaña === 'proveedores'
+                    : activeTab === 'proveedores'
                     ? 'Proveedores Homologados'
-                    : pestaña === 'personas'
+                    : activeTab === 'personas'
                     ? 'Personal y Usuarios'
                     : 'Resumen Consolidado'}
                 </Text>
               </View>
               <View style={styles.mobileExportBadge}>
-                <Text style={styles.mobileExportBadgeText}>{pestaña.toUpperCase()}</Text>
+                <Text style={styles.mobileExportBadgeText}>{activeTab.toUpperCase()}</Text>
               </View>
             </View>
 
@@ -472,11 +472,11 @@ export default function ReportesScreen() {
               {/* Botón PDF */}
               <TouchableOpacity
                 style={[styles.mobileExportBtn, styles.mobileExportBtnPdf]}
-                onPress={() => manejarExportacion('PDF')}
-                disabled={exportando !== null}
+                onPress={() => handleExport('PDF')}
+                disabled={exporting !== null}
                 activeOpacity={0.8}
               >
-                {exportando === 'PDF' ? (
+                {exporting === 'PDF' ? (
                   <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
                   <>
@@ -489,11 +489,11 @@ export default function ReportesScreen() {
               {/* Botón Excel */}
               <TouchableOpacity
                 style={[styles.mobileExportBtn, styles.mobileExportBtnExcel]}
-                onPress={() => manejarExportacion('EXCEL')}
-                disabled={exportando !== null}
+                onPress={() => handleExport('EXCEL')}
+                disabled={exporting !== null}
                 activeOpacity={0.8}
               >
-                {exportando === 'EXCEL' ? (
+                {exporting === 'EXCEL' ? (
                   <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
                   <>
@@ -506,11 +506,11 @@ export default function ReportesScreen() {
               {/* Botón CSV */}
               <TouchableOpacity
                 style={[styles.mobileExportBtn, styles.mobileExportBtnCsv]}
-                onPress={() => manejarExportacion('CSV')}
-                disabled={exportando !== null}
+                onPress={() => handleExport('CSV')}
+                disabled={exporting !== null}
                 activeOpacity={0.8}
               >
-                {exportando === 'CSV' ? (
+                {exporting === 'CSV' ? (
                   <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
                   <>
@@ -524,7 +524,7 @@ export default function ReportesScreen() {
         )}
 
         {/* CONTENIDO SEGÚN LA PESTAÑA */}
-        {pestaña === 'productos' && (
+        {activeTab === 'productos' && (
           <>
             <ReporteGeneralCard
               nombreSistema="Los Queens Agro S.A.C."
@@ -586,7 +586,7 @@ export default function ReportesScreen() {
           </>
         )}
 
-        {pestaña === 'proveedores' && (
+        {activeTab === 'proveedores' && (
           <>
             <ReporteGeneralCard
               nombreSistema="Los Queens Agro S.A.C."
@@ -637,7 +637,7 @@ export default function ReportesScreen() {
           </>
         )}
 
-        {pestaña === 'personas' && (
+        {activeTab === 'personas' && (
           <>
             <ReporteGeneralCard
               nombreSistema="Los Queens Agro S.A.C."
@@ -693,7 +693,7 @@ export default function ReportesScreen() {
           </>
         )}
 
-        {pestaña === 'consolidado' && (
+        {activeTab === 'consolidado' && (
           <>
             <ReporteGeneralCard
               nombreSistema="Los Queens Agro S.A.C."

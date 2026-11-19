@@ -13,12 +13,12 @@ import LoadingState from '@/components/loading-state';
 import RecordActions from '@/components/record-actions';
 import SearchBar from '@/components/search-bar';
 import SectionHeader from '@/components/section-header';
-import ScreenContainer from '@/components/screen-container';
+import { ScreenContainer } from '@/components/common';
 import StatusBadge from '@/components/status-badge';
 import TopBar from '@/components/top-bar';
 import { Theme } from '@/constants/theme';
-import { useBreakpoint } from '@/hooks/use-breakpoint';
-import { useResource } from '@/hooks/use-resource';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { useResource } from '@/hooks/useResource';
 import { Category, createProduct, deleteProduct, getCategories, getProducts, getSuppliers, Product, Supplier, restoreProduct, updateProduct } from '@/services';
 import { displayValue, formatDate, formatPrice } from '@/utils/format';
 import { validateProduct } from '@/utils/form-validation';
@@ -63,9 +63,14 @@ export default function ProductsScreen() {
   const openCreate = () => { setEditing(null); setFormVisible(true); };
   const openEdit = (item: Product) => { setEditing(item); setFormVisible(true); };
   const pickImage = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert('Permiso requerido', 'Permite el acceso a tus imágenes para seleccionar una imagen de referencia.');
+    const { status, canAskAgain } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert(
+        'Permiso de galería requerido',
+        canAskAgain
+          ? 'Para seleccionar una imagen de referencia del producto, permite el acceso a la galería de fotos.'
+          : 'El permiso de galería fue denegado permanentemente. Puedes habilitarlo desde la configuración de tu dispositivo.'
+      );
       return null;
     }
 

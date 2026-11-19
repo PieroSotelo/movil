@@ -13,7 +13,7 @@ interface ToastFeedbackProps {
   durationMs?: number;
 }
 
-export default function ToastFeedback({
+export function ToastFeedback({
   visible,
   message,
   type = 'info',
@@ -167,3 +167,5 @@ const styles = StyleSheet.create({
     padding: 2,
   },
 });
+
+export default ToastFeedback;

@@ -8,3 +8,5 @@ export function useBreakpoint() {
 
   return { isMobile, isTablet, isDesktop, width };
 }
+
+export default useBreakpoint;

@@ -23,8 +23,30 @@ export default function RecordActions({ active, onEdit, onDelete, onRestore }: {
 
   return (
     <View style={styles.container}>
-      <Pressable onPress={onEdit} accessibilityLabel="Editar"><Ionicons name="create-outline" color={Theme.colors.primaryDark} size={19} /></Pressable>
-      {active ? <Pressable onPress={() => confirm('El registro pasará a estado inactivo.', onDelete)} accessibilityLabel="Eliminar"><Ionicons name="trash-outline" color={Theme.colors.danger} size={19} /></Pressable> : <Pressable onPress={() => confirm('El registro volverá a estar activo.', onRestore)} accessibilityLabel="Restaurar"><Ionicons name="refresh-outline" color={Theme.colors.primary} size={19} /></Pressable>}
+      <Pressable
+        onPress={onEdit}
+        accessibilityLabel="Editar"
+        accessibilityRole="button"
+      >
+        <Ionicons name="create-outline" color={Theme.colors.primaryDark} size={19} />
+      </Pressable>
+      {active ? (
+        <Pressable
+          onPress={() => confirm('El registro pasará a estado inactivo.', onDelete)}
+          accessibilityLabel="Eliminar"
+          accessibilityRole="button"
+        >
+          <Ionicons name="trash-outline" color={Theme.colors.danger} size={19} />
+        </Pressable>
+      ) : (
+        <Pressable
+          onPress={() => confirm('El registro volverá a estar activo.', onRestore)}
+          accessibilityLabel="Restaurar"
+          accessibilityRole="button"
+        >
+          <Ionicons name="refresh-outline" color={Theme.colors.primary} size={19} />
+        </Pressable>
+      )}
     </View>
   );
 }

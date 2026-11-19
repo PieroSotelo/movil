@@ -1,60 +1,76 @@
 import React, { useMemo } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Theme } from '@/constants/theme';
-import { useBreakpoint } from '@/hooks/use-breakpoint';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 
 export interface KpiItem {
-  valor: string | number;
+  value?: string | number;
   label: string;
   color?: string;
   sublabel?: string;
+  valor?: string | number;
 }
 
-interface Props {
-  nombreSistema: string;
+export interface ReportGeneralCardProps {
+  systemName?: string;
+  subtitle?: string;
+  indicators?: KpiItem[];
+  queryDate?: string;
+  // Aliases en español para retrocompatibilidad
+  nombreSistema?: string;
   subtitulo?: string;
-  indicadores: KpiItem[];
+  indicadores?: KpiItem[];
   fechaConsulta?: string;
 }
 
-export const ReporteGeneralCard: React.FC<Props> = ({
+export const ReporteGeneralCard: React.FC<ReportGeneralCardProps> = ({
+  systemName,
+  subtitle,
+  indicators,
+  queryDate,
   nombreSistema,
   subtitulo,
   indicadores,
   fechaConsulta,
 }) => {
+  const finalSystemName = systemName ?? nombreSistema ?? 'Los Queens Agro';
+  const finalSubtitle = subtitle ?? subtitulo;
+  const finalIndicators = indicators ?? indicadores ?? [];
+  const finalQueryDate = queryDate ?? fechaConsulta;
+
   const { isDesktop } = useBreakpoint();
 
-  const fecha = useMemo(() => {
-    if (fechaConsulta) return fechaConsulta;
+  const formattedDate = useMemo(() => {
+    if (finalQueryDate) return finalQueryDate;
     return new Date().toLocaleString('es-PE', {
       dateStyle: 'medium',
       timeStyle: 'short',
     });
-  }, [fechaConsulta]);
+  }, [finalQueryDate]);
 
   return (
     <View style={styles.container}>
       {isDesktop && Platform.OS === 'web' && (
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.titulo}>{nombreSistema}</Text>
-            {subtitulo ? <Text style={styles.subtitulo}>{subtitulo}</Text> : null}
-            <Text style={styles.fecha}>Fecha de consulta: {fecha}</Text>
+            <Text style={styles.title}>{finalSystemName}</Text>
+            {finalSubtitle ? <Text style={styles.subtitle}>{finalSubtitle}</Text> : null}
+            <Text style={styles.date}>Fecha de consulta: {formattedDate}</Text>
           </View>
         </View>
       )}
 
       <View style={styles.grid}>
-        {indicadores.map((item, index) => {
+        {finalIndicators.map((item, index) => {
           const accentColor = item.color || Theme.colors.primary;
+          const displayValue = item.value ?? item.valor ?? '-';
           return (
             <View
               key={`${item.label}-${index}`}
               style={[styles.kpiBox, { borderLeftColor: accentColor }]}
             >
-              <Text style={styles.kpiValor} numberOfLines={1}>
-                {item.valor}
+              <Text style={styles.kpiValue} numberOfLines={1}>
+                {displayValue}
               </Text>
               <Text style={styles.kpiLabel}>{item.label}</Text>
               {item.sublabel ? (
@@ -67,6 +83,8 @@ export const ReporteGeneralCard: React.FC<Props> = ({
     </View>
   );
 };
+
+export default ReporteGeneralCard;
 
 const styles = StyleSheet.create({
   container: {
@@ -88,18 +106,18 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     marginBottom: 14,
   },
-  titulo: {
+  title: {
     fontSize: 17,
     fontWeight: '800',
     color: '#0F172A',
   },
-  subtitulo: {
+  subtitle: {
     fontSize: 12,
     color: Theme.colors.primary,
     fontWeight: '600',
     marginTop: 2,
   },
-  fecha: {
+  date: {
     fontSize: 11,
     color: '#64748B',
     marginTop: 4,
@@ -120,7 +138,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#EEF2F6',
   },
-  kpiValor: {
+  kpiValue: {
     fontSize: 20,
     fontWeight: '800',
     color: '#0F172A',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 export interface Column {
   key: string;
@@ -13,16 +13,31 @@ interface DataTableProps {
   columns: Column[];
   data: any[];
   renderActions?: (item: any) => React.ReactNode;
+  keyExtractor?: (item: any) => string;
 }
 
 /**
  * DataTable — Tabla elegante para pantallas de escritorio (>=1024 px).
  * Soporta scroll horizontal cuando el contenido supera el ancho disponible.
+ * Exige claves estables derivadas de los datos de cada registro para evitar re-renders innecesarios.
  */
-export default function DataTable({ columns, data, renderActions }: DataTableProps) {
+export default function DataTable({ columns, data, renderActions, keyExtractor }: DataTableProps) {
   const tableColumns = renderActions
     ? [...columns, { key: 'actions', title: 'Acciones', width: 110, render: renderActions }]
     : columns;
+
+  const getRowKey = (row: any): string => {
+    if (keyExtractor) return keyExtractor(row);
+    if (row.id != null) return String(row.id);
+    if (row.ruc != null) return String(row.ruc);
+    if (row.documentNumber != null) return String(row.documentNumber);
+    if (row.code != null) return String(row.code);
+    if (row.email != null) return String(row.email);
+    if (row.commercialName != null) return String(row.commercialName);
+    if (row.name != null) return String(row.name);
+    return JSON.stringify(row);
+  };
+
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       <View style={styles.tableContainer}>
@@ -47,7 +62,7 @@ export default function DataTable({ columns, data, renderActions }: DataTablePro
         <View style={styles.body}>
           {data.map((row, rowIndex) => (
             <View
-              key={row.id ?? rowIndex}
+              key={getRowKey(row)}
               style={[
                 styles.row,
                 rowIndex % 2 === 1 && styles.rowAlt,
