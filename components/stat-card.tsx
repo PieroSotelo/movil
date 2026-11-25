@@ -5,7 +5,12 @@ import { Theme } from '../constants/theme';
 
 export default function StatCard({ label, value, icon, onPress }: { label: string; value?: number; icon: keyof typeof Ionicons.glyphMap; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={styles.card}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value ?? 'sin datos'}`}
+      style={styles.card}
+    >
       <Ionicons name={icon} size={20} color={Theme.colors.primary} />
       <Text style={styles.value}>{value ?? '—'}</Text>
       <Text style={styles.label}>{label}</Text>

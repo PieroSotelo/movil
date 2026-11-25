@@ -5,30 +5,14 @@
  * espaciados, radios de borde y shadows reutilizables.
  */
 
-import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 const getHostUrl = (): string => {
-  if (Platform.OS === 'web') return '';
-
-  // 1. hostUri de expoConfig (ej. '192.168.1.6:8082' en Expo Go)
-  const hostUri = Constants.expoConfig?.hostUri;
-  if (hostUri) {
-    const host = hostUri.split(':')[0];
-    return `http://23.21.64.89:30001`;
+  // En web usamos el proxy local para evitar bloqueos CORS del navegador
+  if (Platform.OS === 'web') {
+    return 'http://localhost:3001';
   }
-
-  // 2. debuggerHost de Expo Go (Expo SDK 50+)
-  const debuggerHost =
-    (Constants as any).expoGoConfig?.debuggerHost ||
-    (Constants as any).manifest2?.extra?.expoGo?.debuggerHost ||
-    (Constants as any).manifest?.debuggerHost;
-  if (debuggerHost) {
-    const host = String(debuggerHost).split(':')[0];
-    return `http://23.21.64.89:30001`;
-  }
-
-  // 3. Fallback a la IP de la máquina de desarrollo
+  // En móvil (iOS / Android) conectamos directo al backend remoto
   return 'http://23.21.64.89:30001';
 };
 
@@ -38,11 +22,53 @@ export const API_BASE_URL = configuredApiUrl || getHostUrl();
 // ── Tiempo de espera máximo (Timeout) ────────────────────────────────
 export const API_TIMEOUT_MS = 10000;
 
-// ── Datos de la empresa ──────────────────────────────────────────────
+// ── Datos de la empresa e identidad ──────────────────────────────────
 export const APP_NAME = 'Los Queens Agro';
 export const APP_SUFFIX = 'S.A.C.';
+export const APP_RUC = '20608945123';
 export const APP_SLOGAN = 'Soluciones confiables para el campo';
 export const APP_TAGLINE = 'Cuidamos el crecimiento de tus cultivos';
+export const APP_SCHEME = 'vg-ms-los-queens-agro-mobile';
+export const LOW_STOCK_THRESHOLD = 5;
+export const PASSWORD_MIN_LENGTH = 6;
+export const PASSWORD_MAX_LENGTH = 64;
+
+export const APP_ROUTES = {
+  home: '/(tabs)',
+  products: '/products',
+  suppliers: '/suppliers',
+  people: '/people',
+  reports: '/reports',
+  login: '/login',
+} as const;
+
+export const PERU_DEPARTMENTS_BY_UBIGEO_PREFIX: Record<string, string> = {
+  '01': 'Amazonas',
+  '02': 'Áncash',
+  '03': 'Apurímac',
+  '04': 'Arequipa',
+  '05': 'Ayacucho',
+  '06': 'Cajamarca',
+  '07': 'Callao',
+  '08': 'Cusco',
+  '09': 'Huancavelica',
+  '10': 'Huánuco',
+  '11': 'Ica',
+  '12': 'Junín',
+  '13': 'La Libertad',
+  '14': 'Lambayeque',
+  '15': 'Lima',
+  '16': 'Loreto',
+  '17': 'Madre de Dios',
+  '18': 'Moquegua',
+  '19': 'Pasco',
+  '20': 'Piura',
+  '21': 'Puno',
+  '22': 'San Martín',
+  '23': 'Tacna',
+  '24': 'Tumbes',
+  '25': 'Ucayali',
+};
 
 // ── Espaciado ────────────────────────────────────────────────────────
 export const Spacing = {

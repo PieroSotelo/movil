@@ -19,8 +19,8 @@ export default function ErrorState({ message, onRetry }: { message: string; onRe
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: '#FFF8F6',
-    borderColor: '#F0C8C2',
+    backgroundColor: Colors.errorSurface,
+    borderColor: Colors.errorBorder,
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
     gap: Spacing.md,

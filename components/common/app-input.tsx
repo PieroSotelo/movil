@@ -5,7 +5,7 @@
  * Input estilizado con label, icono opcional, accesibilidad y estado de error.
  */
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 
 import { Colors } from '../../constants/colors';
@@ -30,10 +30,17 @@ export function AppInput({
   ...rest
 }: AppInputProps) {
   const [isFocused, setIsFocused] = useState(false);
+  const inputId = useId();
+  const labelId = `${inputId}-label`;
+  const errorId = `${inputId}-error`;
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
-      {label && <Text style={styles.label}>{label}</Text>}
+      {label && (
+        <Text nativeID={labelId} style={styles.label}>
+          {label}
+        </Text>
+      )}
       <View
         style={[
           styles.inputContainer,
@@ -48,12 +55,23 @@ export function AppInput({
           placeholderTextColor={Colors.textLight}
           accessibilityLabel={label || rest.placeholder}
           accessibilityRole="none"
+          accessibilityLabelledBy={error ? [labelId, errorId] : label ? labelId : undefined}
+          accessibilityHint={error ? `Error: ${error}` : rest.accessibilityHint}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           {...rest}
         />
       </View>
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      {error ? (
+        <Text
+          nativeID={errorId}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={styles.errorText}
+        >
+          ⚠ {error}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -87,7 +105,7 @@ const styles = StyleSheet.create({
   },
   inputError: {
     borderColor: Colors.error,
-    backgroundColor: '#FDF2F2',
+    backgroundColor: Colors.dangerSoftBg,
   },
   icon: {
     fontSize: FontSizes.lg,
@@ -101,6 +119,7 @@ const styles = StyleSheet.create({
   errorText: {
     color: Colors.error,
     fontSize: FontSizes.xs,
+    fontWeight: FontWeights.semibold,
     marginLeft: Spacing.xs,
   },
 });

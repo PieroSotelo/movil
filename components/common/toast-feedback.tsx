@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Colors } from '../../constants/colors';
 import { Theme } from '../../constants/theme';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
@@ -70,36 +71,36 @@ export function ToastFeedback({
     switch (type) {
       case 'success':
         return {
-          bg: '#EAF8F1',
-          border: '#2E7D5B',
-          text: '#0F3D2E',
+          bg: Colors.successToastBg,
+          border: Colors.successToastBorder,
+          text: Colors.primary,
           icon: 'checkmark-circle' as const,
-          iconColor: '#2E7D5B',
+          iconColor: Colors.successToastBorder,
         };
       case 'error':
         return {
-          bg: '#FDF2F2',
-          border: '#D32F2F',
-          text: '#7A1C1C',
+          bg: Colors.dangerSoftBg,
+          border: Colors.dangerToastBorder,
+          text: Colors.dangerToastText,
           icon: 'alert-circle' as const,
-          iconColor: '#D32F2F',
+          iconColor: Colors.dangerToastBorder,
         };
       case 'warning':
         return {
-          bg: '#FFFBEB',
-          border: '#D97706',
-          text: '#92400E',
+          bg: Colors.warningSoft,
+          border: Colors.warningAccent,
+          text: Colors.warningText,
           icon: 'warning' as const,
-          iconColor: '#D97706',
+          iconColor: Colors.warningAccent,
         };
       case 'info':
       default:
         return {
-          bg: '#EEF6FF',
-          border: '#2563EB',
-          text: '#1E3A8A',
+          bg: Colors.infoToastBg,
+          border: Colors.infoBright,
+          text: Colors.infoToastText,
           icon: 'information-circle' as const,
-          iconColor: '#2563EB',
+          iconColor: Colors.infoBright,
         };
     }
   };
@@ -151,7 +152,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    shadowColor: '#000',
+    shadowColor: Colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12,
     shadowRadius: 8,

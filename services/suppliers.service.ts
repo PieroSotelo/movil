@@ -10,6 +10,7 @@ export interface SupplierLoadResult {
   isOffline: boolean;
   cacheDate: string | null;
   cacheError: string | null;
+  networkError: string | null;
 }
 
 export async function getSuppliers(): Promise<Supplier[]> {
@@ -21,13 +22,20 @@ export async function getSuppliersWithCache(): Promise<SupplierLoadResult> {
   try {
     suppliers = await getSuppliers();
   } catch (error) {
-    const cached = await SupplierLocalService.getCachedSuppliers();
-    if (cached?.suppliers.length) {
+    let cached: { suppliers: Supplier[]; savedAt: string | null } | null = null;
+    try {
+      cached = await SupplierLocalService.getCachedSuppliers();
+    } catch {
+      cached = null;
+    }
+
+    if (cached && cached.suppliers.length > 0) {
       return {
         suppliers: cached.suppliers,
         isOffline: true,
         cacheDate: cached.savedAt,
         cacheError: null,
+        networkError: error instanceof Error ? error.message : 'Error de conexión con el servidor.',
       };
     }
 
@@ -36,13 +44,14 @@ export async function getSuppliersWithCache(): Promise<SupplierLoadResult> {
 
   try {
     await SupplierLocalService.setCachedSuppliers(suppliers);
-    return { suppliers, isOffline: false, cacheDate: null, cacheError: null };
+    return { suppliers, isOffline: false, cacheDate: null, cacheError: null, networkError: null };
   } catch (error) {
     return {
       suppliers,
       isOffline: false,
       cacheDate: null,
       cacheError: error instanceof Error ? error.message : 'No se pudo actualizar la caché local.',
+      networkError: null,
     };
   }
 }

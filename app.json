@@ -2,7 +2,7 @@
   "expo": {
     "name": "vg-ms-los-queens-agro-mobile",
     "slug": "vg-ms-los-queens-agro-mobile",
-    "scheme": "los-queens-agro",
+    "scheme": "vg-ms-los-queens-agro-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",

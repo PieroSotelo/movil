@@ -3,16 +3,16 @@ import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAuth } from '@/hooks/use-auth';
+import { AppButton, AppInput } from '@/components/common';
 import { Colors } from '@/constants/colors';
+import { APP_NAME, APP_ROUTES } from '@/constants/config';
+import { useAuth } from '@/hooks/use-auth';
 import { isEmail } from '@/utils/validators';
 
 export default function LoginScreen() {
@@ -35,7 +35,7 @@ export default function LoginScreen() {
     setSubmitting(true);
     try {
       await signIn(cleanEmail);
-      router.replace('/(tabs)');
+      router.replace(APP_ROUTES.home);
     } catch (err: unknown) {
       const message =
         err instanceof Error
@@ -62,47 +62,38 @@ export default function LoginScreen() {
             <View style={styles.logoBadge}>
               <Text style={styles.logoIcon}>🌿</Text>
             </View>
-            <Text style={styles.title}>Los Queens Agro</Text>
+            <Text style={styles.title}>{APP_NAME}</Text>
             <Text style={styles.subtitle}>Inicia sesión para continuar en el sistema</Text>
 
             <View style={styles.adminBadge}>
               <Text style={styles.adminBadgeText}>🛡️ Acceso exclusivo para administradores (rol ADM)</Text>
             </View>
 
-            <View style={styles.field}>
-              <Text style={styles.label}>Correo electrónico de administrador</Text>
-              <TextInput
-                autoCapitalize="none"
-                keyboardType="email-address"
-                onChangeText={(text) => {
-                  setEmail(text);
-                  if (error) setError('');
-                }}
-                placeholder="admin@losqueens.pe"
-                placeholderTextColor={Colors.textLight}
-                style={[styles.input, !!error && styles.inputError]}
-                value={email}
-                accessibilityLabel="Correo electrónico de administrador"
-                accessibilityRole="none"
-              />
-              {error ? <Text style={styles.error}>{error}</Text> : null}
-            </View>
+            <AppInput
+              label="Correo electrónico de administrador"
+              autoCapitalize="none"
+              keyboardType="email-address"
+              onChangeText={(text) => {
+                setEmail(text);
+                if (error) setError('');
+              }}
+              placeholder="usuario@ejemplo.com"
+              value={email}
+              error={error || undefined}
+              wrapperStyle={styles.field}
+              inputContainerStyle={styles.inputContainer}
+            />
 
-            <Pressable
+            <AppButton
+              title={submitting ? 'Verificando credenciales...' : 'Ingresar'}
               onPress={submit}
               disabled={submitting}
-              accessibilityRole="button"
+              loading={submitting}
+              variant="secondary"
+              style={styles.button}
+              labelStyle={styles.buttonText}
               accessibilityLabel="Ingresar"
-              style={({ pressed }) => [
-                styles.button,
-                pressed && styles.buttonPressed,
-                submitting && styles.buttonDisabled,
-              ]}
-            >
-              <Text style={styles.buttonText}>
-                {submitting ? 'Verificando credenciales...' : 'Ingresar'}
-              </Text>
-            </Pressable>
+            />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -137,7 +128,7 @@ const styles = StyleSheet.create({
   },
   logoBadge: {
     alignItems: 'center',
-    backgroundColor: '#E6EFEA',
+    backgroundColor: Colors.primaryTint,
     borderRadius: 14,
     height: 52,
     justifyContent: 'center',
@@ -159,60 +150,31 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   adminBadge: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.surfaceSlateMuted,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.borderSlate,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginBottom: 20,
   },
   adminBadgeText: {
-    color: '#334155',
+    color: Colors.textSlateDark,
     fontSize: 12,
     fontWeight: '600',
   },
   field: {
     marginBottom: 16,
   },
-  label: {
-    color: Colors.textSecondary,
-    fontSize: 13,
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  input: {
-    backgroundColor: '#FAFCFA',
+  inputContainer: {
+    backgroundColor: Colors.surfaceInput,
     borderColor: Colors.border,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    color: Colors.textPrimary,
-    fontSize: 15,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  inputError: {
-    borderColor: Colors.error,
-    backgroundColor: '#FFF5F5',
-  },
-  error: {
-    color: Colors.error,
-    fontSize: 12,
-    fontWeight: '600',
-    marginTop: 6,
   },
   button: {
-    alignItems: 'center',
     backgroundColor: Colors.primary,
     borderRadius: 12,
     marginTop: 8,
     paddingVertical: 16,
-  },
-  buttonPressed: {
-    backgroundColor: Colors.primaryLight,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
   },
   buttonText: {
     color: Colors.textOnDark,

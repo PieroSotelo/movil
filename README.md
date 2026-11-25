@@ -1,6 +1,6 @@
 # Los Queens Agro S.A.C. — Aplicación Móvil (`vg-ms-los-queens-agro-mobile`)
 
-Sistema Móvil Integrado de Gestión Agrícola desarrollado con **React Native**, **Expo SDK 58**, **TypeScript** y **Expo Router**.
+Sistema Móvil Integrado de Gestión Agrícola desarrollado con **React Native**, **Expo SDK 57**, **TypeScript** y **Expo Router**.
 
 ---
 
@@ -19,6 +19,7 @@ La aplicación cuenta con una arquitectura de red centralizada con control de ti
 - **API en Web:** Por defecto, las solicitudes usan el mismo origen del sitio. Si el backend está en otro origen, configura `EXPO_PUBLIC_API_URL` en `.env.local` con el origen del backend (sin `/api`), por ejemplo `EXPO_PUBLIC_API_URL=http://localhost:8081`.
 - **API en otras instalaciones:** Configura `EXPO_PUBLIC_API_URL` con un origen accesible desde el dispositivo o despliega frontend y API bajo el mismo origen.
 - **Variable de configuración:** Definida centralizadamente en `constants/config.ts` (`API_BASE_URL` y `API_TIMEOUT_MS`).
+- **Deep Linking y Esquema (`app.json`):** El esquema `vg-ms-los-queens-agro-mobile` coincide con `name` y `slug` en `app.json` (`APP_SCHEME` en `constants/config.ts`) y enlaza mediante Expo Router (`vg-ms-los-queens-agro-mobile://`) con las rutas `/(tabs)`, `/products`, `/suppliers`, `/people`, `/reports` y `/login`.
 - **Puerto de desarrollo:** Estandarizado en el puerto `8082` para el servidor de desarrollo Expo y los comandos multiplataforma.
 - **Políticas de Transporte:**
   - Cancelación preventiva mediante `AbortController` al superar los 10 segundos de espera.
@@ -75,12 +76,11 @@ Este protocolo describe el ciclo operativo estándar para validar la funcionalid
 ### Paso 1: Autenticación y Control de Sesión
 - **Pantalla:** `app/login.tsx`
 - **Datos de Entrada:**
-  - Correo electrónico: `admin@losqueens.pe`
-  - Contraseña: `admin`
-  - Acción: Pulsar botón "Iniciar Sesión" (`accessibilityRole="button"`).
+  - Correo electrónico: `<correo-administrador-registrado>` (valor de prueba ficticio, ej. `usuario.ejemplo@empresa.test`)
+  - Acción: Pulsar botón "Ingresar" (`accessibilityRole="button"`).
 - **Resultado Esperado:**
-  - Validación de credenciales a través de `AuthService`.
-  - Almacenamiento seguro del token y datos de usuario en sesión.
+  - Validación de rol administrador (`ADM`) a través de `AuthService`.
+  - Almacenamiento seguro de la sesión en `utils/secure-storage.ts` (`expo-secure-store` en nativo).
   - Redirección automática y protección de rutas en `app/_layout.tsx` hacia el panel principal `app/(tabs)/index.tsx`.
 
 ### Paso 2: Registro de Producto en Catálogo Agrícola
@@ -101,13 +101,13 @@ Este protocolo describe el ciclo operativo estándar para validar la funcionalid
   - El nuevo ítem aparece en el listado con su badge de estado y su valor total valorizado actualizado.
 
 ### Paso 3: Monitoreo y Validación en Módulo de Reportes
-- **Pantalla:** `app/(tabs)/reportes.tsx`
+- **Pantalla:** `app/(tabs)/reports.tsx`
 - **Datos de Entrada:**
   - Seleccionar la pestaña "Productos".
 - **Resultado Esperado:**
-  - `ReporteGeneralCard` refleja el incremento en el total de productos y el recálculo del valor total de inventario (`45.50 * 25 = S/ 1,137.50`).
-  - `EstadisticasPanel` actualiza la barra de distribución por categoría (`Abonos`).
-  - `ReporteDetalladoList` lista el registro con su clave estable generada.
+  - `GeneralReportCard` refleja el incremento en el total de productos y el recálculo del valor total de inventario (`45.50 * 25 = S/ 1,137.50`).
+  - `StatisticsPanel` actualiza la barra de distribución por categoría (`Abonos`).
+  - `DetailedReportList` lista el registro con su clave estable generada.
   - Opciones de exportación oficial (`PDF`, `Excel`, `CSV`) operativas para descarga o compartición mediante `expo-sharing`.
 
 ---
@@ -122,7 +122,7 @@ Este protocolo describe el ciclo operativo estándar para validar la funcionalid
 - **Resultado Esperado:**
   - La petición en `services/api.ts` alcanza el timeout de 10 segundos o falla por red.
   - La app no se bloquea ni genera pantallas en blanco.
-  - Se activa el mecanismo de recuperación en `services/reportes/data-sync.service.ts` leyendo los datos de almacenamiento local (`utils/storage.ts`).
+  - Se activa el mecanismo de recuperación en `services/reports/data-sync.service.ts` leyendo los datos de almacenamiento local (`utils/storage.ts`).
   - Se despliega una notificación no intrusiva (`ToastFeedback` tipo `warning`) informando que se está trabajando con datos almacenados localmente.
 
 ### Caso Negativo 2: Validación de Datos en Formulario Inválido
@@ -186,7 +186,7 @@ El módulo de reportes implementa los requerimientos de la evaluación técnica 
 │   │   ├── index.tsx                 # Panel de inicio con KPIs y accesos directos
 │   │   ├── people.tsx                # Gestión de Personas
 │   │   ├── products.tsx              # Gestión de Productos y carga de imágenes
-│   │   ├── reportes.tsx              # Pantalla principal del Módulo de Reportes
+│   │   ├── reports.tsx               # Pantalla principal del Módulo de Reportes
 │   │   └── suppliers.tsx             # Gestión de Proveedores con notificaciones
 │   ├── _layout.tsx                   # Stack raíz con registro de login y listener de notificaciones
 │   └── login.tsx                     # Pantalla de acceso con KeyboardAvoidingView y ScrollView
@@ -198,11 +198,11 @@ El módulo de reportes implementa los requerimientos de la evaluación técnica 
 │   │   ├── index.ts
 │   │   ├── screen-container.tsx
 │   │   └── toast-feedback.tsx
-│   ├── reportes/                     # Componentes del módulo de reportes (kebab-case)
-│   │   ├── estadisticas-panel.tsx    # Gráficos de distribución e indicadores destacados
+│   ├── reports/                      # Componentes del módulo de reportes (kebab-case)
+│   │   ├── statistics-panel.tsx      # Gráficos de distribución e indicadores destacados
 │   │   ├── index.ts
-│   │   ├── reporte-detallado-list.tsx# Listados tabulares con buscador y chips
-│   │   └── reporte-general-card.tsx  # Métricas ejecutivas y KPIs consolidados
+│   │   ├── detailed-report-list.tsx  # Listados tabulares con buscador y chips
+│   │   └── general-report-card.tsx   # Métricas ejecutivas y KPIs consolidados
 │   ├── supplier/                     # Componentes especializados de proveedores
 │   │   ├── supplier-audit-modal.tsx
 │   │   ├── supplier-card.tsx
@@ -218,17 +218,19 @@ El módulo de reportes implementa los requerimientos de la evaluación técnica 
 │   ├── config.ts                     # Configuración centralizada de API y timeout
 │   ├── fonts.ts
 │   └── theme.ts                      # Fuente central unificada de tema
-├── hooks/                            # Hooks personalizados con convención camelCase
+├── hooks/                            # Hooks personalizados en kebab-case
 │   ├── index.ts
-│   ├── useAuth.ts
-│   ├── useBreakpoint.ts
-│   ├── useResource.ts                # Control de carga con guarda de petición y cleanup
-│   └── useTheme.ts
+│   ├── use-auth.ts
+│   ├── use-breakpoint.ts
+│   ├── use-entity-filter.ts
+│   ├── use-report-export.ts
+│   ├── use-resource.ts               # Control de carga con guarda de petición y cleanup
+│   └── use-theme.ts
 ├── services/
-│   ├── reportes/                     # Servicios de reportes (kebab-case con sufijo .service.ts)
+│   ├── reports/                      # Servicios de reportes (kebab-case con sufijo .service.ts)
 │   │   ├── csv-export.service.ts
 │   │   ├── data-sync.service.ts      # Sincronización offline con persistencia encapsulada
-│   │   ├── estadisticas.service.ts
+│   │   ├── statistics.service.ts
 │   │   ├── excel-export.service.ts
 │   │   ├── index.ts
 │   │   └── pdf-export.service.ts

@@ -1,5 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Colors } from '@/constants/colors';
 
 export interface Column<T extends object> {
   key: string;
@@ -117,19 +118,19 @@ export default function DataTable<T extends object>({
 
 const styles = StyleSheet.create({
   tableContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5EBE6',
+    borderColor: Colors.borderGreen,
     overflow: 'hidden',
   },
 
   // Encabezado
   headerRow: {
     flexDirection: 'row',
-    backgroundColor: '#E6F0E9',
+    backgroundColor: Colors.surfaceGreenTint,
     borderBottomWidth: 1,
-    borderBottomColor: '#D0DDD2',
+    borderBottomColor: Colors.borderGreenSoft,
   },
   headerCell: {
     paddingVertical: 13,
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerText: {
-    color: '#0F3D2E',
+    color: Colors.primary,
     fontSize: 11,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -146,16 +147,16 @@ const styles = StyleSheet.create({
 
   // Cuerpo
   body: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
   },
   row: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F4F1',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: Colors.borderGreenLight,
+    backgroundColor: Colors.surface,
   },
   rowAlt: {
-    backgroundColor: '#FAFCFA',
+    backgroundColor: Colors.surfaceInput,
   },
   lastRow: {
     borderBottomWidth: 0,
@@ -171,7 +172,7 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
   },
   cellText: {
-    color: '#334D43',
+    color: Colors.textGreenDark,
     fontSize: 14,
     fontWeight: '500',
     lineHeight: 20,

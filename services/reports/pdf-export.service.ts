@@ -2,75 +2,60 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
+import { Colors } from '@/constants/colors';
+import { APP_NAME, APP_RUC, APP_SUFFIX } from '@/constants/config';
 import type { Category, Person, Product, Supplier } from '@/types';
 import {
-  calcularEstadisticasConsolidadas,
-  calcularEstadisticasPersonas,
-  calcularEstadisticasProductos,
-  calcularEstadisticasProveedores,
-} from './estadisticas.service';
+  calculateConsolidatedStats,
+  calculatePersonStats,
+  calculateProductStats,
+  calculateSupplierStats,
+} from './statistics.service';
 
-const APP_TITLE = 'Los Queens Agro S.A.C.';
-const APP_RUC = 'RUC: 20608945123';
-const APP_SUBTITLE = 'Sistema Integrado de Gestión Agrícola';
+const COMPANY_TITLE = `${APP_NAME} ${APP_SUFFIX}`;
+const COMPANY_RUC_LABEL = `RUC: ${APP_RUC}`;
+const SYSTEM_SUBTITLE = 'Sistema Integrado de Gestión Agrícola';
 
 function getBaseStyles(): string {
   return `
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
-      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #1E293B; background: #FFFFFF; padding: 24px; font-size: 12px; }
-      .header { border-bottom: 3px solid #0F3D2E; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start; }
-      .brand-title { color: #0F3D2E; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
-      .brand-sub { color: #475569; font-size: 11px; margin-top: 3px; font-weight: 500; }
-      .report-badge { background: #0F3D2E; color: #FFFFFF; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 4px; display: inline-block; margin-bottom: 4px; }
-      .report-title { font-size: 16px; font-weight: 700; color: #0F172A; margin: 4px 0 2px 0; }
-      .meta { font-size: 10px; color: #64748B; }
-      
+      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: ${Colors.textBody}; background: ${Colors.surface}; padding: 24px; font-size: 12px; }
+      .header { border-bottom: 3px solid ${Colors.primary}; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start; }
+      .brand-title { color: ${Colors.primary}; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+      .brand-sub { color: ${Colors.textSlate}; font-size: 11px; margin-top: 3px; font-weight: 500; }
+      .report-badge { background: ${Colors.primary}; color: ${Colors.textOnDark}; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 4px; display: inline-block; margin-bottom: 4px; }
+      .report-title { font-size: 16px; font-weight: 700; color: ${Colors.textHeading}; margin: 4px 0 2px 0; }
+      .meta { font-size: 10px; color: ${Colors.textSlateMuted}; }
+
       .kpi-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-      .kpi-card { flex: 1 1 calc(25% - 10px); min-width: 120px; background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #0F3D2E; padding: 10px 12px; border-radius: 6px; }
-      .kpi-value { font-size: 18px; font-weight: 800; color: #0F172A; }
-      .kpi-label { font-size: 10px; color: #64748B; font-weight: 600; text-transform: uppercase; margin-top: 2px; }
-      
-      .section-heading { font-size: 13px; font-weight: 700; color: #0F3D2E; margin: 16px 0 8px 0; text-transform: uppercase; letter-spacing: 0.5px; border-left: 3px solid #C9A227; padding-left: 8px; }
-      
+      .kpi-card { flex: 1 1 calc(25% - 10px); min-width: 120px; background: ${Colors.surfaceSlate}; border: 1px solid ${Colors.borderSlate}; border-left: 4px solid ${Colors.primary}; padding: 10px 12px; border-radius: 6px; }
+      .kpi-value { font-size: 18px; font-weight: 800; color: ${Colors.textHeading}; }
+      .kpi-label { font-size: 10px; color: ${Colors.textSlateMuted}; font-weight: 600; text-transform: uppercase; margin-top: 2px; }
+
+      .section-heading { font-size: 13px; font-weight: 700; color: ${Colors.primary}; margin: 16px 0 8px 0; text-transform: uppercase; letter-spacing: 0.5px; border-left: 3px solid ${Colors.brandGold}; padding-left: 8px; }
+
       table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; }
-      th { background-color: #0F3D2E; color: #FFFFFF; font-weight: 700; text-align: left; padding: 7px 8px; font-size: 10px; text-transform: uppercase; }
-      td { padding: 7px 8px; border-bottom: 1px solid #E2E8F0; vertical-align: middle; }
-      tr:nth-child(even) td { background-color: #F8FAFC; }
+      th { background-color: ${Colors.primary}; color: ${Colors.textOnDark}; font-weight: 700; text-align: left; padding: 7px 8px; font-size: 10px; text-transform: uppercase; }
+      td { padding: 7px 8px; border-bottom: 1px solid ${Colors.borderSlate}; vertical-align: middle; }
+      tr:nth-child(even) td { background-color: ${Colors.surfaceSlate}; }
       .text-right { text-align: right; }
       .text-center { text-align: center; }
       .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; }
-      .badge-success { background: #DCFCE7; color: #166534; }
-      .badge-danger { background: #FEE2E2; color: #991B1B; }
-      .badge-warning { background: #FEF3C7; color: #92400E; }
-      .badge-info { background: #DBEAFE; color: #1E40AF; }
-      
-      .footer { margin-top: 24px; padding-top: 10px; border-top: 1px solid #CBD5E1; display: flex; justify-content: space-between; font-size: 9px; color: #64748B; }
+      .badge-success { background: ${Colors.successBadgeBg}; color: ${Colors.successBadgeText}; }
+      .badge-danger { background: ${Colors.dangerBadgeBg}; color: ${Colors.dangerBadgeText}; }
+      .badge-warning { background: ${Colors.warningBadgeBg}; color: ${Colors.warningText}; }
+      .badge-info { background: ${Colors.infoBadgeBg}; color: ${Colors.infoBadgeText}; }
+
+      .footer { margin-top: 24px; padding-top: 10px; border-top: 1px solid ${Colors.borderSlateStrong}; display: flex; justify-content: space-between; font-size: 9px; color: ${Colors.textSlateMuted}; }
 
       @media print {
-        @page {
-          size: A4 portrait;
-          margin: 10mm 12mm;
-        }
-        body {
-          padding: 0 !important;
-          background: #FFFFFF !important;
-          -webkit-print-color-adjust: exact !important;
-          print-color-adjust: exact !important;
-        }
-        .header {
-          margin-bottom: 12px !important;
-        }
-        .kpi-grid {
-          gap: 8px !important;
-          margin-bottom: 14px !important;
-        }
-        tr {
-          page-break-inside: avoid !important;
-        }
-        th, td {
-          padding: 6px 8px !important;
-        }
+        @page { size: A4 portrait; margin: 10mm 12mm; }
+        body { padding: 0 !important; background: ${Colors.surface} !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        .header { margin-bottom: 12px !important; }
+        .kpi-grid { gap: 8px !important; margin-bottom: 14px !important; }
+        tr { page-break-inside: avoid !important; }
+        th, td { padding: 6px 8px !important; }
       }
     </style>
   `;
@@ -78,7 +63,6 @@ function getBaseStyles(): string {
 
 async function emitPdf(html: string, fileName: string): Promise<void> {
   if (Platform.OS === 'web') {
-    // En Web: Generación y descarga directa del archivo PDF sin cuadro de impresión
     let iframe: HTMLIFrameElement | null = null;
     try {
       const html2canvasModule = await import('html2canvas');
@@ -90,8 +74,8 @@ async function emitPdf(html: string, fileName: string): Promise<void> {
       iframe.style.position = 'fixed';
       iframe.style.left = '0';
       iframe.style.top = '0';
-      iframe.style.width = '794px'; // 210mm a 96 DPI (A4 estándar)
-      iframe.style.height = '1123px'; // 297mm a 96 DPI
+      iframe.style.width = '794px';
+      iframe.style.height = '1123px';
       iframe.style.border = 'none';
       iframe.style.zIndex = '-99999';
       iframe.style.opacity = '0.01';
@@ -107,7 +91,6 @@ async function emitPdf(html: string, fileName: string): Promise<void> {
       frameDoc.write(html);
       frameDoc.close();
 
-      // Esperar a que el navegador aplique fuentes y estilos en el iframe
       await new Promise((resolve) => setTimeout(resolve, 400));
 
       const scrollHeight = frameDoc.body?.scrollHeight || frameDoc.documentElement?.scrollHeight || 1123;
@@ -119,7 +102,7 @@ async function emitPdf(html: string, fileName: string): Promise<void> {
         scale: 2,
         useCORS: true,
         logging: false,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         windowWidth: 794,
         height: Math.max(scrollHeight, 1123),
       });
@@ -150,9 +133,6 @@ async function emitPdf(html: string, fileName: string): Promise<void> {
 
       pdf.save(`${fileName}.pdf`);
       return;
-    } catch (e) {
-      console.error('Error al generar PDF en web:', e);
-      throw e;
     } finally {
       if (iframe && iframe.parentNode) {
         try {
@@ -162,9 +142,6 @@ async function emitPdf(html: string, fileName: string): Promise<void> {
     }
   }
 
-  // En Móvil (Android / iOS):
-  // Se genera el PDF con base64 para guardarlo en FileSystem.cacheDirectory.
-  // Esto previene el error "Not allowed to read file under given URL" en ExpoSharing.
   const { uri, base64 } = await Print.printToFileAsync({ html, base64: true });
   const targetUri = `${FileSystem.cacheDirectory}${fileName}.pdf`;
 
@@ -192,51 +169,53 @@ async function emitPdf(html: string, fileName: string): Promise<void> {
 }
 
 /**
- * Genera y exporta el reporte en PDF de PRODUCTOS
+ * Generates and exports the Products report in PDF format.
  */
-export async function exportarReporteProductosPDF(
-  productos: Product[],
-  categorias: Category[] = []
+export async function exportProductReportPdf(
+  products: Product[],
+  categories: Category[] = []
 ): Promise<void> {
-  if (!productos || productos.length === 0) {
+  if (!products || products.length === 0) {
     throw new Error('No hay registros de productos disponibles para exportar.');
   }
 
-  const stats = calcularEstadisticasProductos(productos, categorias);
-  const fechaGeneracion = new Date().toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' });
-  const catMap = new Map<string, string>();
-  categorias.forEach((c) => { if (c.id && c.name) catMap.set(c.id, c.name); });
+  const stats = calculateProductStats(products, categories);
+  const generatedAt = new Date().toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' });
+  const categoryMap = new Map<string, string>();
+  categories.forEach((c) => {
+    if (c.id && c.name) categoryMap.set(c.id, c.name);
+  });
 
-  const rowsHtml = productos.map((p, idx) => {
-    const catName = (p.categoryId && catMap.get(p.categoryId)) || p.categoryId || 'General';
-    const precio = Number(p.unitPrice) || 0;
+  const rowsHtml = products.map((p, idx) => {
+    const categoryName = (p.categoryId && categoryMap.get(p.categoryId)) || p.categoryId || 'General';
+    const price = Number(p.unitPrice) || 0;
     const stock = Number(p.quantity) || 0;
-    const totalItem = precio * stock;
-    const isActivo = p.state === 'A';
-    const estadoBadge = isActivo
+    const totalItem = price * stock;
+    const isActive = p.state === 'A';
+    const statusBadge = isActive
       ? '<span class="badge badge-success">Activo</span>'
       : '<span class="badge badge-danger">Inactivo</span>';
 
     return `
       <tr>
         <td class="text-center">${idx + 1}</td>
-        <td><strong>${p.name}</strong><br/><span style="font-size:9px;color:#64748B;">${p.description || '-'}</span></td>
-        <td>${catName}</td>
+        <td><strong>${p.name}</strong><br/><span style="font-size:9px;color:${Colors.textSlateMuted};">${p.description || '-'}</span></td>
+        <td>${categoryName}</td>
         <td class="text-center">${p.mediaUnit || '-'}</td>
-        <td class="text-right">S/ ${precio.toFixed(2)}</td>
-        <td class="text-right" style="font-weight:700; ${stock === 0 ? 'color:#DC2626;' : stock <= 5 ? 'color:#D97706;' : ''}">${stock}</td>
+        <td class="text-right">S/ ${price.toFixed(2)}</td>
+        <td class="text-right" style="font-weight:700; ${stock === 0 ? `color:${Colors.dangerBright};` : stock <= 5 ? `color:${Colors.warningAccent};` : ''}">${stock}</td>
         <td class="text-right">S/ ${totalItem.toFixed(2)}</td>
-        <td class="text-center">${estadoBadge}</td>
+        <td class="text-center">${statusBadge}</td>
       </tr>
     `;
   }).join('');
 
-  const catRowsHtml = stats.porCategoria.map((c) => `
+  const categoryRowsHtml = stats.byCategory.map((c) => `
     <tr>
-      <td>${c.categoria}</td>
-      <td class="text-center">${c.cantidad}</td>
-      <td class="text-center">${c.porcentaje}%</td>
-      <td class="text-right">S/ ${c.valorTotal.toFixed(2)}</td>
+      <td>${c.category}</td>
+      <td class="text-center">${c.count}</td>
+      <td class="text-center">${c.percentage}%</td>
+      <td class="text-right">S/ ${c.totalValue.toFixed(2)}</td>
     </tr>
   `).join('');
 
@@ -245,45 +224,45 @@ export async function exportarReporteProductosPDF(
     <html>
       <head>
         <meta charset="utf-8" />
-        <title>Reporte de Productos - ${APP_TITLE}</title>
+        <title>Reporte de Productos - ${COMPANY_TITLE}</title>
         ${getBaseStyles()}
       </head>
       <body>
         <div class="header">
           <div>
-            <div class="brand-title">${APP_TITLE}</div>
-            <div class="brand-sub">${APP_SUBTITLE} • ${APP_RUC}</div>
+            <div class="brand-title">${COMPANY_TITLE}</div>
+            <div class="brand-sub">${SYSTEM_SUBTITLE} • ${COMPANY_RUC_LABEL}</div>
           </div>
           <div style="text-align: right;">
             <span class="report-badge">MÓDULO DE INVENTARIO</span>
             <div class="report-title">Reporte General y Detallado de Productos</div>
-            <div class="meta">Fecha de emisión: ${fechaGeneracion}</div>
+            <div class="meta">Fecha de emisión: ${generatedAt}</div>
           </div>
         </div>
 
         <div class="kpi-grid">
-          <div class="kpi-card" style="border-left-color: #2563EB;">
-            <div class="kpi-value">${stats.totalRegistros}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.infoBright};">
+            <div class="kpi-value">${stats.totalRecords}</div>
             <div class="kpi-label">Total Productos</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #16A34A;">
-            <div class="kpi-value">${stats.disponibles}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.successBright};">
+            <div class="kpi-value">${stats.available}</div>
             <div class="kpi-label">Disponibles</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #D97706;">
-            <div class="kpi-value">${stats.stockBajo}</div>
-            <div class="kpi-label">Stock Bajo (&le; ${stats.umbralStockBajo})</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.warningAccent};">
+            <div class="kpi-value">${stats.lowStock}</div>
+            <div class="kpi-label">Stock Bajo (&le; ${stats.lowStockThreshold})</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #DC2626;">
-            <div class="kpi-value">${stats.agotados}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.dangerBright};">
+            <div class="kpi-value">${stats.outOfStock}</div>
             <div class="kpi-label">Agotados (0 Stock)</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #0F3D2E;">
-            <div class="kpi-value">S/ ${stats.valorTotalInventario.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.primary};">
+            <div class="kpi-value">S/ ${stats.totalInventoryValue.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
             <div class="kpi-label">Valor Total Inventario</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #8B5CF6;">
-            <div class="kpi-value">S/ ${stats.precioPromedio.toFixed(2)}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.purpleAccent};">
+            <div class="kpi-value">S/ ${stats.averagePrice.toFixed(2)}</div>
             <div class="kpi-label">Precio Unitario Promedio</div>
           </div>
         </div>
@@ -299,11 +278,11 @@ export async function exportarReporteProductosPDF(
             </tr>
           </thead>
           <tbody>
-            ${catRowsHtml}
+            ${categoryRowsHtml}
           </tbody>
         </table>
 
-        <div class="section-heading" style="margin-top: 20px;">Catálogo Detallado de Productos (${stats.totalRegistros} ítems)</div>
+        <div class="section-heading" style="margin-top: 20px;">Catálogo Detallado de Productos (${stats.totalRecords} ítems)</div>
         <table>
           <thead>
             <tr>
@@ -323,7 +302,7 @@ export async function exportarReporteProductosPDF(
         </table>
 
         <div class="footer">
-          <div>Reporte Oficial generado por el Sistema Móvil Los Queens Agro S.A.C.</div>
+          <div>Reporte Oficial generado por el Sistema Móvil ${COMPANY_TITLE}</div>
           <div>Página 1 / Documento para Sustentación Técnica</div>
         </div>
       </body>
@@ -334,32 +313,32 @@ export async function exportarReporteProductosPDF(
 }
 
 /**
- * Genera y exporta el reporte en PDF de PROVEEDORES
+ * Generates and exports the Suppliers report in PDF format.
  */
-export async function exportarReporteProveedoresPDF(proveedores: Supplier[]): Promise<void> {
-  if (!proveedores || proveedores.length === 0) {
+export async function exportSupplierReportPdf(suppliers: Supplier[]): Promise<void> {
+  if (!suppliers || suppliers.length === 0) {
     throw new Error('No hay registros de proveedores disponibles para exportar.');
   }
 
-  const stats = calcularEstadisticasProveedores(proveedores);
-  const fechaGeneracion = new Date().toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' });
+  const stats = calculateSupplierStats(suppliers);
+  const generatedAt = new Date().toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' });
 
-  const rowsHtml = proveedores.map((p, idx) => {
-    const isActivo = p.state === 'A';
-    const estadoBadge = isActivo
+  const rowsHtml = suppliers.map((s, idx) => {
+    const isActive = s.state === 'A';
+    const statusBadge = isActive
       ? '<span class="badge badge-success">Activo</span>'
       : '<span class="badge badge-danger">Inactivo</span>';
 
     return `
       <tr>
         <td class="text-center">${idx + 1}</td>
-        <td><strong>${p.commercialName}</strong></td>
-        <td class="text-center">${p.ruc || '-'}</td>
-        <td>${p.phone || '<span style="color:#94A3B8;">Sin teléfono</span>'}</td>
-        <td>${p.email || '<span style="color:#94A3B8;">Sin correo</span>'}</td>
-        <td class="text-center">${p.ubigeoCode || '-'}</td>
-        <td>${p.address || '-'}</td>
-        <td class="text-center">${estadoBadge}</td>
+        <td><strong>${s.commercialName}</strong></td>
+        <td class="text-center">${s.ruc || '-'}</td>
+        <td>${s.phone || `<span style="color:${Colors.textSlateLight};">Sin teléfono</span>`}</td>
+        <td>${s.email || `<span style="color:${Colors.textSlateLight};">Sin correo</span>`}</td>
+        <td class="text-center">${s.ubigeoCode || '-'}</td>
+        <td>${s.address || '-'}</td>
+        <td class="text-center">${statusBadge}</td>
       </tr>
     `;
   }).join('');
@@ -369,45 +348,45 @@ export async function exportarReporteProveedoresPDF(proveedores: Supplier[]): Pr
     <html>
       <head>
         <meta charset="utf-8" />
-        <title>Reporte de Proveedores - ${APP_TITLE}</title>
+        <title>Reporte de Proveedores - ${COMPANY_TITLE}</title>
         ${getBaseStyles()}
       </head>
       <body>
         <div class="header">
           <div>
-            <div class="brand-title">${APP_TITLE}</div>
-            <div class="brand-sub">${APP_SUBTITLE} • ${APP_RUC}</div>
+            <div class="brand-title">${COMPANY_TITLE}</div>
+            <div class="brand-sub">${SYSTEM_SUBTITLE} • ${COMPANY_RUC_LABEL}</div>
           </div>
           <div style="text-align: right;">
             <span class="report-badge">MÓDULO DE PROVEEDORES</span>
             <div class="report-title">Padrón Oficial de Proveedores Homologados</div>
-            <div class="meta">Fecha de emisión: ${fechaGeneracion}</div>
+            <div class="meta">Fecha de emisión: ${generatedAt}</div>
           </div>
         </div>
 
         <div class="kpi-grid">
-          <div class="kpi-card" style="border-left-color: #2563EB;">
-            <div class="kpi-value">${stats.totalRegistros}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.infoBright};">
+            <div class="kpi-value">${stats.totalRecords}</div>
             <div class="kpi-label">Total Proveedores</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #16A34A;">
-            <div class="kpi-value">${stats.activos}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.successBright};">
+            <div class="kpi-value">${stats.active}</div>
             <div class="kpi-label">Proveedores Activos</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #0D9488;">
-            <div class="kpi-value">${stats.tasaActividad}%</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.tealAccent};">
+            <div class="kpi-value">${stats.activityRate}%</div>
             <div class="kpi-label">Tasa de Homologación</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #8B5CF6;">
-            <div class="kpi-value">${stats.conTelefono}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.purpleAccent};">
+            <div class="kpi-value">${stats.withPhone}</div>
             <div class="kpi-label">Con Teléfono Válido</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #EC4899;">
-            <div class="kpi-value">${stats.conEmail}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.pinkAccent};">
+            <div class="kpi-value">${stats.withEmail}</div>
             <div class="kpi-label">Con Correo Electrónico</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #0F3D2E;">
-            <div class="kpi-value">${stats.completitudContacto}%</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.primary};">
+            <div class="kpi-value">${stats.contactCompleteness}%</div>
             <div class="kpi-label">Completitud de Contacto</div>
           </div>
         </div>
@@ -422,17 +401,17 @@ export async function exportarReporteProveedoresPDF(proveedores: Supplier[]): Pr
             </tr>
           </thead>
           <tbody>
-            ${stats.porRegion.map((r) => `
+            ${stats.byRegion.map((r) => `
               <tr>
                 <td>${r.region}</td>
-                <td class="text-center">${r.cantidad}</td>
-                <td class="text-center">${r.porcentaje}%</td>
+                <td class="text-center">${r.count}</td>
+                <td class="text-center">${r.percentage}%</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
 
-        <div class="section-heading" style="margin-top: 20px;">Listado Detallado de Proveedores (${stats.totalRegistros} registrados)</div>
+        <div class="section-heading" style="margin-top: 20px;">Listado Detallado de Proveedores (${stats.totalRecords} registrados)</div>
         <table>
           <thead>
             <tr>
@@ -452,7 +431,7 @@ export async function exportarReporteProveedoresPDF(proveedores: Supplier[]): Pr
         </table>
 
         <div class="footer">
-          <div>Reporte Oficial generado por el Sistema Móvil Los Queens Agro S.A.C.</div>
+          <div>Reporte Oficial generado por el Sistema Móvil ${COMPANY_TITLE}</div>
           <div>Página 1 / Documento para Sustentación Técnica</div>
         </div>
       </body>
@@ -463,23 +442,23 @@ export async function exportarReporteProveedoresPDF(proveedores: Supplier[]): Pr
 }
 
 /**
- * Genera y exporta el reporte en PDF de PERSONAS
+ * Generates and exports the People report in PDF format.
  */
-export async function exportarReportePersonasPDF(personas: Person[]): Promise<void> {
-  if (!personas || personas.length === 0) {
+export async function exportPersonReportPdf(people: Person[]): Promise<void> {
+  if (!people || people.length === 0) {
     throw new Error('No hay registros de personas disponibles para exportar.');
   }
 
-  const stats = calcularEstadisticasPersonas(personas);
-  const fechaGeneracion = new Date().toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' });
+  const stats = calculatePersonStats(people);
+  const generatedAt = new Date().toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' });
 
-  const rowsHtml = personas.map((p, idx) => {
-    const isActivo = p.state === 'A';
-    const isAdm = (p.role || '').toUpperCase().startsWith('ADM');
-    const rolBadge = isAdm
+  const rowsHtml = people.map((p, idx) => {
+    const isActive = p.state === 'A';
+    const isAdmin = (p.role || '').toUpperCase().startsWith('ADM');
+    const roleBadge = isAdmin
       ? '<span class="badge badge-info">ADMINISTRADOR</span>'
       : '<span class="badge badge-success">CLIENTE</span>';
-    const estadoBadge = isActivo
+    const statusBadge = isActive
       ? '<span class="badge badge-success">Activo</span>'
       : '<span class="badge badge-danger">Inactivo</span>';
 
@@ -488,11 +467,11 @@ export async function exportarReportePersonasPDF(personas: Person[]): Promise<vo
         <td class="text-center">${idx + 1}</td>
         <td><strong>${p.name} ${p.lastName || ''}</strong></td>
         <td class="text-center"><strong>${p.documentType || 'DNI'}:</strong> ${p.documentNumber || '-'}</td>
-        <td class="text-center">${rolBadge}</td>
+        <td class="text-center">${roleBadge}</td>
         <td>${p.phone || '-'}</td>
         <td>${p.email || '-'}</td>
         <td>${p.street || '-'}</td>
-        <td class="text-center">${estadoBadge}</td>
+        <td class="text-center">${statusBadge}</td>
       </tr>
     `;
   }).join('');
@@ -502,45 +481,45 @@ export async function exportarReportePersonasPDF(personas: Person[]): Promise<vo
     <html>
       <head>
         <meta charset="utf-8" />
-        <title>Reporte de Personas - ${APP_TITLE}</title>
+        <title>Reporte de Personas - ${COMPANY_TITLE}</title>
         ${getBaseStyles()}
       </head>
       <body>
         <div class="header">
           <div>
-            <div class="brand-title">${APP_TITLE}</div>
-            <div class="brand-sub">${APP_SUBTITLE} • ${APP_RUC}</div>
+            <div class="brand-title">${COMPANY_TITLE}</div>
+            <div class="brand-sub">${SYSTEM_SUBTITLE} • ${COMPANY_RUC_LABEL}</div>
           </div>
           <div style="text-align: right;">
             <span class="report-badge">MÓDULO DE USUARIOS Y PERSONAS</span>
             <div class="report-title">Padrón de Clientes y Personal Administrativo</div>
-            <div class="meta">Fecha de emisión: ${fechaGeneracion}</div>
+            <div class="meta">Fecha de emisión: ${generatedAt}</div>
           </div>
         </div>
 
         <div class="kpi-grid">
-          <div class="kpi-card" style="border-left-color: #2563EB;">
-            <div class="kpi-value">${stats.totalRegistros}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.infoBright};">
+            <div class="kpi-value">${stats.totalRecords}</div>
             <div class="kpi-label">Total Registrados</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #16A34A;">
-            <div class="kpi-value">${stats.clientes}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.successBright};">
+            <div class="kpi-value">${stats.clients}</div>
             <div class="kpi-label">Clientes Agrícolas</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #8B5CF6;">
-            <div class="kpi-value">${stats.administradores}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.purpleAccent};">
+            <div class="kpi-value">${stats.administrators}</div>
             <div class="kpi-label">Administradores</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #0D9488;">
-            <div class="kpi-value">${stats.activos}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.tealAccent};">
+            <div class="kpi-value">${stats.active}</div>
             <div class="kpi-label">Personas Activas</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #0F3D2E;">
-            <div class="kpi-value">${stats.conDni} DNI / ${stats.conCe} CE</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.primary};">
+            <div class="kpi-value">${stats.withDni} DNI / ${stats.withCe} CE</div>
             <div class="kpi-label">Tipo de Documento</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #D97706;">
-            <div class="kpi-value">${stats.tasaActividad}%</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.warningAccent};">
+            <div class="kpi-value">${stats.activityRate}%</div>
             <div class="kpi-label">Tasa de Actividad</div>
           </div>
         </div>
@@ -559,31 +538,31 @@ export async function exportarReportePersonasPDF(personas: Person[]): Promise<vo
             <tr>
               <td>Rol de Usuario</td>
               <td class="text-center">Clientes Agrícolas (CLI)</td>
-              <td class="text-center">${stats.clientes}</td>
-              <td class="text-center">${stats.totalRegistros ? Math.round((stats.clientes / stats.totalRegistros) * 100) : 0}%</td>
+              <td class="text-center">${stats.clients}</td>
+              <td class="text-center">${stats.totalRecords ? Math.round((stats.clients / stats.totalRecords) * 100) : 0}%</td>
             </tr>
             <tr>
               <td>Rol de Usuario</td>
               <td class="text-center">Administradores (ADM)</td>
-              <td class="text-center">${stats.administradores}</td>
-              <td class="text-center">${stats.totalRegistros ? Math.round((stats.administradores / stats.totalRegistros) * 100) : 0}%</td>
+              <td class="text-center">${stats.administrators}</td>
+              <td class="text-center">${stats.totalRecords ? Math.round((stats.administrators / stats.totalRecords) * 100) : 0}%</td>
             </tr>
             <tr>
               <td>Documento de Identidad</td>
               <td class="text-center">DNI Nacional</td>
-              <td class="text-center">${stats.conDni}</td>
-              <td class="text-center">${stats.totalRegistros ? Math.round((stats.conDni / stats.totalRegistros) * 100) : 0}%</td>
+              <td class="text-center">${stats.withDni}</td>
+              <td class="text-center">${stats.totalRecords ? Math.round((stats.withDni / stats.totalRecords) * 100) : 0}%</td>
             </tr>
             <tr>
               <td>Documento de Identidad</td>
               <td class="text-center">Carné de Extranjería (CE)</td>
-              <td class="text-center">${stats.conCe}</td>
-              <td class="text-center">${stats.totalRegistros ? Math.round((stats.conCe / stats.totalRegistros) * 100) : 0}%</td>
+              <td class="text-center">${stats.withCe}</td>
+              <td class="text-center">${stats.totalRecords ? Math.round((stats.withCe / stats.totalRecords) * 100) : 0}%</td>
             </tr>
           </tbody>
         </table>
 
-        <div class="section-heading" style="margin-top: 20px;">Listado Detallado de Personas (${stats.totalRegistros} registros)</div>
+        <div class="section-heading" style="margin-top: 20px;">Listado Detallado de Personas (${stats.totalRecords} registros)</div>
         <table>
           <thead>
             <tr>
@@ -603,7 +582,7 @@ export async function exportarReportePersonasPDF(personas: Person[]): Promise<vo
         </table>
 
         <div class="footer">
-          <div>Reporte Oficial generado por el Sistema Móvil Los Queens Agro S.A.C.</div>
+          <div>Reporte Oficial generado por el Sistema Móvil ${COMPANY_TITLE}</div>
           <div>Página 1 / Documento para Sustentación Técnica</div>
         </div>
       </body>
@@ -614,57 +593,57 @@ export async function exportarReportePersonasPDF(personas: Person[]): Promise<vo
 }
 
 /**
- * Genera y exporta el REPORTE EJECUTIVO CONSOLIDADO (las 3 entidades juntas)
+ * Generates and exports the consolidated executive report in PDF format.
  */
-export async function exportarReporteConsolidadoPDF(
-  productos: Product[],
-  proveedores: Supplier[],
-  personas: Person[],
-  categorias: Category[] = []
+export async function exportConsolidatedReportPdf(
+  products: Product[],
+  suppliers: Supplier[],
+  people: Person[],
+  categories: Category[] = []
 ): Promise<void> {
-  const stats = calcularEstadisticasConsolidadas(productos, proveedores, personas, categorias);
-  const fechaGeneracion = new Date().toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' });
+  const stats = calculateConsolidatedStats(products, suppliers, people, categories);
+  const generatedAt = new Date().toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' });
 
   const html = `
     <!DOCTYPE html>
     <html>
       <head>
         <meta charset="utf-8" />
-        <title>Reporte Ejecutivo Consolidado - ${APP_TITLE}</title>
+        <title>Reporte Ejecutivo Consolidado - ${COMPANY_TITLE}</title>
         ${getBaseStyles()}
       </head>
       <body>
         <div class="header">
           <div>
-            <div class="brand-title">${APP_TITLE}</div>
-            <div class="brand-sub">${APP_SUBTITLE} • ${APP_RUC}</div>
+            <div class="brand-title">${COMPANY_TITLE}</div>
+            <div class="brand-sub">${SYSTEM_SUBTITLE} • ${COMPANY_RUC_LABEL}</div>
           </div>
           <div style="text-align: right;">
-            <span class="report-badge" style="background:#C9A227;color:#0F3D2E;">INFORME DE GERENCIA</span>
+            <span class="report-badge" style="background:${Colors.brandGold};color:${Colors.primary};">INFORME DE GERENCIA</span>
             <div class="report-title">Reporte Ejecutivo Consolidado Empresarial</div>
-            <div class="meta">Fecha de emisión: ${fechaGeneracion}</div>
+            <div class="meta">Fecha de emisión: ${generatedAt}</div>
           </div>
         </div>
 
         <div class="kpi-grid">
-          <div class="kpi-card" style="border-left-color: #0F3D2E;">
-            <div class="kpi-value">${stats.totalEntidades}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.primary};">
+            <div class="kpi-value">${stats.totalEntities}</div>
             <div class="kpi-label">Total Registros en el Sistema</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #16A34A;">
-            <div class="kpi-value">S/ ${stats.productos.valorTotalInventario.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.successBright};">
+            <div class="kpi-value">S/ ${stats.products.totalInventoryValue.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
             <div class="kpi-label">Valor del Inventario Agrícola</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #2563EB;">
-            <div class="kpi-value">${stats.productos.totalRegistros} (${stats.productos.disponibles} Disp.)</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.infoBright};">
+            <div class="kpi-value">${stats.products.totalRecords} (${stats.products.available} Disp.)</div>
             <div class="kpi-label">Productos en Catálogo</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #D97706;">
-            <div class="kpi-value">${stats.proveedores.activos} / ${stats.proveedores.totalRegistros}</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.warningAccent};">
+            <div class="kpi-value">${stats.suppliers.active} / ${stats.suppliers.totalRecords}</div>
             <div class="kpi-label">Proveedores Activos</div>
           </div>
-          <div class="kpi-card" style="border-left-color: #8B5CF6;">
-            <div class="kpi-value">${stats.personas.clientes} Clientes / ${stats.personas.administradores} Adm.</div>
+          <div class="kpi-card" style="border-left-color: ${Colors.purpleAccent};">
+            <div class="kpi-value">${stats.people.clients} Clientes / ${stats.people.administrators} Adm.</div>
             <div class="kpi-label">Usuarios del Sistema</div>
           </div>
         </div>
@@ -683,19 +662,19 @@ export async function exportarReporteConsolidadoPDF(
             <tr>
               <td><strong>Inventario y Existencias</strong></td>
               <td>Stock disponible vs crítico</td>
-              <td>${stats.productos.disponibles} con stock suficiente, ${stats.productos.stockBajo} en alerta baja, ${stats.productos.agotados} agotados</td>
-              <td class="text-center"><span class="badge ${stats.productos.agotados > 0 ? 'badge-danger' : 'badge-success'}">${stats.productos.agotados > 0 ? 'ALERTA REPOSICIÓN' : 'ÓPTIMO'}</span></td>
+              <td>${stats.products.available} con stock suficiente, ${stats.products.lowStock} en alerta baja, ${stats.products.outOfStock} agotados</td>
+              <td class="text-center"><span class="badge ${stats.products.outOfStock > 0 ? 'badge-danger' : 'badge-success'}">${stats.products.outOfStock > 0 ? 'ALERTA REPOSICIÓN' : 'ÓPTIMO'}</span></td>
             </tr>
             <tr>
               <td><strong>Abastecimiento Comercial</strong></td>
               <td>Homologación de Proveedores</td>
-              <td>${stats.proveedores.tasaActividad}% activos (${stats.proveedores.conTelefono} con contacto telefónico directo)</td>
-              <td class="text-center"><span class="badge ${stats.proveedores.tasaActividad >= 70 ? 'badge-success' : 'badge-warning'}">${stats.proveedores.tasaActividad >= 70 ? 'CONFORME' : 'EN REVISIÓN'}</span></td>
+              <td>${stats.suppliers.activityRate}% activos (${stats.suppliers.withPhone} con contacto telefónico directo)</td>
+              <td class="text-center"><span class="badge ${stats.suppliers.activityRate >= 70 ? 'badge-success' : 'badge-warning'}">${stats.suppliers.activityRate >= 70 ? 'CONFORME' : 'EN REVISIÓN'}</span></td>
             </tr>
             <tr>
               <td><strong>Gestión Humana y Clientes</strong></td>
               <td>Composición de Usuarios</td>
-              <td>${stats.personas.clientes} productores/clientes y ${stats.personas.administradores} administradores</td>
+              <td>${stats.people.clients} productores/clientes y ${stats.people.administrators} administradores</td>
               <td class="text-center"><span class="badge badge-info">OPERATIVO</span></td>
             </tr>
           </tbody>
@@ -713,19 +692,19 @@ export async function exportarReporteConsolidadoPDF(
             </tr>
           </thead>
           <tbody>
-            ${[...productos]
+            ${[...products]
               .sort((a, b) => (Number(b.quantity) || 0) - (Number(a.quantity) || 0))
               .slice(0, 5)
               .map((p) => {
-                const precio = Number(p.unitPrice) || 0;
+                const price = Number(p.unitPrice) || 0;
                 const stock = Number(p.quantity) || 0;
                 return `
                   <tr>
                     <td><strong>${p.name}</strong></td>
                     <td class="text-center">${p.mediaUnit || '-'}</td>
-                    <td class="text-right">S/ ${precio.toFixed(2)}</td>
+                    <td class="text-right">S/ ${price.toFixed(2)}</td>
                     <td class="text-right" style="font-weight:700;">${stock}</td>
-                    <td class="text-right">S/ ${(precio * stock).toFixed(2)}</td>
+                    <td class="text-right">S/ ${(price * stock).toFixed(2)}</td>
                   </tr>
                 `;
               })
@@ -734,7 +713,7 @@ export async function exportarReporteConsolidadoPDF(
         </table>
 
         <div class="footer">
-          <div>Informe Consolidado Oficial — Los Queens Agro S.A.C.</div>
+          <div>Informe Consolidado Oficial — ${COMPANY_TITLE}</div>
           <div>Documento de Sustentación Técnica S15 - EE3</div>
         </div>
       </body>
@@ -743,10 +722,3 @@ export async function exportarReporteConsolidadoPDF(
 
   await emitPdf(html, `Reporte_Consolidado_${Date.now()}`);
 }
-
-
-
-export const exportProductReportPdf = exportarReporteProductosPDF;
-export const exportSupplierReportPdf = exportarReporteProveedoresPDF;
-export const exportPersonReportPdf = exportarReportePersonasPDF;
-export const exportConsolidatedReportPdf = exportarReporteConsolidadoPDF;

@@ -17,12 +17,12 @@ async function saveAndShareCsv(content: string, fileName: string): Promise<void>
   if (Platform.OS === 'web') {
     const blob = new Blob([contentWithBom], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${fileName}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${fileName}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
     URL.revokeObjectURL(url);
     return;
   }
@@ -42,7 +42,7 @@ async function saveAndShareCsv(content: string, fileName: string): Promise<void>
 }
 
 /**
- * Export products report in CSV format
+ * Export products report in CSV format.
  */
 export async function exportProductReportCsv(
   products: Product[],
@@ -52,8 +52,10 @@ export async function exportProductReportCsv(
     throw new Error('No hay productos disponibles para exportar a CSV.');
   }
 
-  const catMap = new Map<string, string>();
-  categories.forEach((c) => { if (c.id && c.name) catMap.set(c.id, c.name); });
+  const categoryMap = new Map<string, string>();
+  categories.forEach((c) => {
+    if (c.id && c.name) categoryMap.set(c.id, c.name);
+  });
 
   const headers = [
     'Codigo',
@@ -71,13 +73,13 @@ export async function exportProductReportCsv(
   const rows = products.map((p) => {
     const price = Number(p.unitPrice) || 0;
     const stock = Number(p.quantity) || 0;
-    const catName = (p.categoryId && catMap.get(p.categoryId)) || p.categoryId || 'General';
+    const categoryName = (p.categoryId && categoryMap.get(p.categoryId)) || p.categoryId || 'General';
 
     return [
       p.id,
       p.name,
       p.description || '',
-      catName,
+      categoryName,
       p.mediaUnit || '',
       price.toFixed(2),
       stock,
@@ -93,10 +95,8 @@ export async function exportProductReportCsv(
   await saveAndShareCsv(csv, `Reporte_Productos_${Date.now()}`);
 }
 
-export const exportarReporteProductosCSV = exportProductReportCsv;
-
 /**
- * Export suppliers report in CSV format
+ * Export suppliers report in CSV format.
  */
 export async function exportSupplierReportCsv(suppliers: Supplier[]): Promise<void> {
   if (!suppliers || suppliers.length === 0) {
@@ -114,25 +114,27 @@ export async function exportSupplierReportCsv(suppliers: Supplier[]): Promise<vo
     'Estado',
   ];
 
-  const rows = suppliers.map((p) => [
-    p.id,
-    p.commercialName,
-    p.ruc,
-    p.phone,
-    p.email,
-    p.ubigeoCode,
-    p.address,
-    p.state === 'A' ? 'Activo' : 'Inactivo',
-  ].map(escapeCsvCell).join(','));
+  const rows = suppliers.map((s) =>
+    [
+      s.id,
+      s.commercialName,
+      s.ruc,
+      s.phone,
+      s.email,
+      s.ubigeoCode,
+      s.address,
+      s.state === 'A' ? 'Activo' : 'Inactivo',
+    ]
+      .map(escapeCsvCell)
+      .join(',')
+  );
 
   const csv = [headers.join(','), ...rows].join('\n');
   await saveAndShareCsv(csv, `Reporte_Proveedores_${Date.now()}`);
 }
 
-export const exportarReporteProveedoresCSV = exportSupplierReportCsv;
-
 /**
- * Export people report in CSV format
+ * Export people report in CSV format.
  */
 export async function exportPersonReportCsv(people: Person[]): Promise<void> {
   if (!people || people.length === 0) {
@@ -153,28 +155,30 @@ export async function exportPersonReportCsv(people: Person[]): Promise<void> {
     'Estado',
   ];
 
-  const rows = people.map((p) => [
-    p.id,
-    p.name,
-    p.lastName || '',
-    p.documentType || 'DNI',
-    p.documentNumber || '',
-    p.role || 'CLI',
-    p.phone || '',
-    p.email || '',
-    p.street || '',
-    p.ubigeoCode || '',
-    p.state === 'A' ? 'Activo' : 'Inactivo',
-  ].map(escapeCsvCell).join(','));
+  const rows = people.map((p) =>
+    [
+      p.id,
+      p.name,
+      p.lastName || '',
+      p.documentType || 'DNI',
+      p.documentNumber || '',
+      p.role || 'CLI',
+      p.phone || '',
+      p.email || '',
+      p.street || '',
+      p.ubigeoCode || '',
+      p.state === 'A' ? 'Activo' : 'Inactivo',
+    ]
+      .map(escapeCsvCell)
+      .join(',')
+  );
 
   const csv = [headers.join(','), ...rows].join('\n');
   await saveAndShareCsv(csv, `Reporte_Personas_${Date.now()}`);
 }
 
-export const exportarReportePersonasCSV = exportPersonReportCsv;
-
 /**
- * Export consolidated report in CSV format
+ * Export consolidated report in CSV format.
  */
 export async function exportConsolidatedReportCsv(
   products: Product[],
@@ -187,7 +191,6 @@ export async function exportConsolidatedReportCsv(
   lines.push(`Fecha de Generacion: ${new Date().toLocaleString('es-PE')}`);
   lines.push('');
 
-  // Sección Productos
   lines.push('--- SECCION PRODUCTOS ---');
   lines.push(['ID', 'Producto', 'Precio', 'Stock', 'Estado'].join(','));
   products.forEach((p) => {
@@ -195,15 +198,13 @@ export async function exportConsolidatedReportCsv(
   });
   lines.push('');
 
-  // Sección Proveedores
   lines.push('--- SECCION PROVEEDORES ---');
   lines.push(['ID', 'Nombre_Comercial', 'RUC', 'Telefono', 'Estado'].join(','));
-  suppliers.forEach((p) => {
-    lines.push([p.id, p.commercialName, p.ruc, p.phone, p.state === 'A' ? 'Activo' : 'Inactivo'].map(escapeCsvCell).join(','));
+  suppliers.forEach((s) => {
+    lines.push([s.id, s.commercialName, s.ruc, s.phone, s.state === 'A' ? 'Activo' : 'Inactivo'].map(escapeCsvCell).join(','));
   });
   lines.push('');
 
-  // Sección Personas
   lines.push('--- SECCION USUARIOS Y CLIENTES ---');
   lines.push(['ID', 'Nombre_Completo', 'Documento', 'Rol', 'Estado'].join(','));
   people.forEach((p) => {
@@ -212,5 +213,3 @@ export async function exportConsolidatedReportCsv(
 
   await saveAndShareCsv(lines.join('\n'), `Reporte_Consolidado_${Date.now()}`);
 }
-
-export const exportarReporteConsolidadoCSV = exportConsolidatedReportCsv;

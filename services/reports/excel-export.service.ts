@@ -2,15 +2,16 @@ import * as XLSX from 'xlsx';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
+import { APP_NAME, APP_RUC, APP_SUFFIX } from '@/constants/config';
 import type { Category, Person, Product, Supplier } from '@/types';
 import {
   calculateConsolidatedStats,
   calculatePersonStats,
   calculateProductStats,
   calculateSupplierStats,
-} from './estadisticas.service';
+} from './statistics.service';
 
-const APP_NAME = 'Los Queens Agro S.A.C.';
+const COMPANY_FULL_NAME = `${APP_NAME} ${APP_SUFFIX}`;
 
 async function saveAndShareWorkbook(wb: XLSX.WorkBook, fileName: string): Promise<void> {
   if (Platform.OS === 'web') {
@@ -34,7 +35,7 @@ async function saveAndShareWorkbook(wb: XLSX.WorkBook, fileName: string): Promis
 }
 
 /**
- * Export products report in Excel (.xlsx) format
+ * Export products report in Excel (.xlsx) format.
  */
 export async function exportProductReportExcel(
   products: Product[],
@@ -45,16 +46,17 @@ export async function exportProductReportExcel(
   }
 
   const stats = calculateProductStats(products, categories);
-  const catMap = new Map<string, string>();
-  categories.forEach((c) => { if (c.id && c.name) catMap.set(c.id, c.name); });
+  const categoryMap = new Map<string, string>();
+  categories.forEach((c) => {
+    if (c.id && c.name) categoryMap.set(c.id, c.name);
+  });
 
   const wb = XLSX.utils.book_new();
 
-  // Hoja 1: Resumen Ejecutivo
   const wsSummary = XLSX.utils.aoa_to_sheet([
     ['REPORTE EJECUTIVO DE PRODUCTOS E INVENTARIO'],
-    ['Empresa:', APP_NAME],
-    ['RUC:', '20608945123'],
+    ['Empresa:', COMPANY_FULL_NAME],
+    ['RUC:', APP_RUC],
     ['Fecha de Generación:', new Date().toLocaleString('es-PE')],
     [''],
     ['INDICADOR CLAVE', 'VALOR'],
@@ -71,17 +73,16 @@ export async function exportProductReportExcel(
   ]);
   XLSX.utils.book_append_sheet(wb, wsSummary, 'Resumen KPIs');
 
-  // Hoja 2: Detalle Operativo
   const detailRows = products.map((p) => {
     const price = Number(p.unitPrice) || 0;
     const stock = Number(p.quantity) || 0;
-    const catName = (p.categoryId && catMap.get(p.categoryId)) || p.categoryId || 'General';
+    const categoryName = (p.categoryId && categoryMap.get(p.categoryId)) || p.categoryId || 'General';
 
     return {
       ID: p.id,
       Producto: p.name,
       Descripcion: p.description || '',
-      Categoria: catName,
+      Categoria: categoryName,
       Unidad_Medida: p.mediaUnit || '',
       Precio_Unitario_PEN: price,
       Stock_Actual: stock,
@@ -96,10 +97,8 @@ export async function exportProductReportExcel(
   await saveAndShareWorkbook(wb, `Reporte_Productos_${Date.now()}`);
 }
 
-export const exportarReporteProductosExcel = exportProductReportExcel;
-
 /**
- * Export suppliers report in Excel (.xlsx) format
+ * Export suppliers report in Excel (.xlsx) format.
  */
 export async function exportSupplierReportExcel(suppliers: Supplier[]): Promise<void> {
   if (!suppliers || suppliers.length === 0) {
@@ -109,10 +108,9 @@ export async function exportSupplierReportExcel(suppliers: Supplier[]): Promise<
   const stats = calculateSupplierStats(suppliers);
   const wb = XLSX.utils.book_new();
 
-  // Hoja 1: Resumen de Proveedores
   const wsSummary = XLSX.utils.aoa_to_sheet([
     ['REPORTE EJECUTIVO DE PROVEEDORES HOMOLOGADOS'],
-    ['Empresa:', APP_NAME],
+    ['Empresa:', COMPANY_FULL_NAME],
     ['Fecha de Generación:', new Date().toLocaleString('es-PE')],
     [''],
     ['INDICADOR', 'VALOR'],
@@ -128,16 +126,15 @@ export async function exportSupplierReportExcel(suppliers: Supplier[]): Promise<
   ]);
   XLSX.utils.book_append_sheet(wb, wsSummary, 'Resumen Proveedores');
 
-  // Hoja 2: Padrón de Proveedores
-  const detailRows = suppliers.map((p) => ({
-    ID: p.id,
-    Nombre_Comercial: p.commercialName,
-    RUC: p.ruc,
-    Telefono: p.phone,
-    Correo: p.email,
-    Ubigeo: p.ubigeoCode || '',
-    Direccion: p.address,
-    Estado: p.state === 'A' ? 'Activo' : 'Inactivo',
+  const detailRows = suppliers.map((s) => ({
+    ID: s.id,
+    Nombre_Comercial: s.commercialName,
+    RUC: s.ruc,
+    Telefono: s.phone,
+    Correo: s.email,
+    Ubigeo: s.ubigeoCode || '',
+    Direccion: s.address,
+    Estado: s.state === 'A' ? 'Activo' : 'Inactivo',
   }));
   const wsDetail = XLSX.utils.json_to_sheet(detailRows);
   XLSX.utils.book_append_sheet(wb, wsDetail, 'Padrón Detallado');
@@ -145,10 +142,8 @@ export async function exportSupplierReportExcel(suppliers: Supplier[]): Promise<
   await saveAndShareWorkbook(wb, `Reporte_Proveedores_${Date.now()}`);
 }
 
-export const exportarReporteProveedoresExcel = exportSupplierReportExcel;
-
 /**
- * Export people report in Excel (.xlsx) format
+ * Export people report in Excel (.xlsx) format.
  */
 export async function exportPersonReportExcel(people: Person[]): Promise<void> {
   if (!people || people.length === 0) {
@@ -158,10 +153,9 @@ export async function exportPersonReportExcel(people: Person[]): Promise<void> {
   const stats = calculatePersonStats(people);
   const wb = XLSX.utils.book_new();
 
-  // Hoja 1: Resumen de Personas
   const wsSummary = XLSX.utils.aoa_to_sheet([
     ['REPORTE EJECUTIVO DE USUARIOS Y CLIENTES'],
-    ['Empresa:', APP_NAME],
+    ['Empresa:', COMPANY_FULL_NAME],
     ['Fecha de Generación:', new Date().toLocaleString('es-PE')],
     [''],
     ['INDICADOR', 'VALOR'],
@@ -177,7 +171,6 @@ export async function exportPersonReportExcel(people: Person[]): Promise<void> {
   ]);
   XLSX.utils.book_append_sheet(wb, wsSummary, 'Resumen Personas');
 
-  // Hoja 2: Listado de Personas
   const detailRows = people.map((p) => ({
     ID: p.id,
     Nombre: p.name,
@@ -197,10 +190,8 @@ export async function exportPersonReportExcel(people: Person[]): Promise<void> {
   await saveAndShareWorkbook(wb, `Reporte_Personas_${Date.now()}`);
 }
 
-export const exportarReportePersonasExcel = exportPersonReportExcel;
-
 /**
- * Export consolidated executive report in Excel with sheets for each entity
+ * Export consolidated executive report in Excel with sheets for each entity.
  */
 export async function exportConsolidatedReportExcel(
   products: Product[],
@@ -211,7 +202,6 @@ export async function exportConsolidatedReportExcel(
   const stats = calculateConsolidatedStats(products, suppliers, people, categories);
   const wb = XLSX.utils.book_new();
 
-  // Hoja 1: Resumen Consolidado
   const wsSummary = XLSX.utils.aoa_to_sheet([
     ['INFORME EJECUTIVO CONSOLIDADO — LOS QUEENS AGRO S.A.C.'],
     ['Fecha de Emisión:', new Date().toLocaleString('es-PE')],
@@ -231,32 +221,31 @@ export async function exportConsolidatedReportExcel(
   ]);
   XLSX.utils.book_append_sheet(wb, wsSummary, 'Resumen Consolidado');
 
-  // Hoja 2: Productos
-  const catMap = new Map<string, string>();
-  categories.forEach((c) => { if (c.id && c.name) catMap.set(c.id, c.name); });
-  const wsProd = XLSX.utils.json_to_sheet(products.map((p) => ({
+  const categoryMap = new Map<string, string>();
+  categories.forEach((c) => {
+    if (c.id && c.name) categoryMap.set(c.id, c.name);
+  });
+  const wsProducts = XLSX.utils.json_to_sheet(products.map((p) => ({
     Producto: p.name,
-    Categoria: (p.categoryId && catMap.get(p.categoryId)) || p.categoryId || 'General',
+    Categoria: (p.categoryId && categoryMap.get(p.categoryId)) || p.categoryId || 'General',
     Precio: Number(p.unitPrice) || 0,
     Stock: Number(p.quantity) || 0,
     Total: Number(((Number(p.unitPrice) || 0) * (Number(p.quantity) || 0)).toFixed(2)),
     Estado: p.state === 'A' ? 'Activo' : 'Inactivo',
   })));
-  XLSX.utils.book_append_sheet(wb, wsProd, 'Productos');
+  XLSX.utils.book_append_sheet(wb, wsProducts, 'Productos');
 
-  // Hoja 3: Proveedores
-  const wsProv = XLSX.utils.json_to_sheet(suppliers.map((p) => ({
-    Nombre: p.commercialName,
-    RUC: p.ruc,
-    Telefono: p.phone,
-    Email: p.email,
-    Direccion: p.address,
-    Estado: p.state === 'A' ? 'Activo' : 'Inactivo',
+  const wsSuppliers = XLSX.utils.json_to_sheet(suppliers.map((s) => ({
+    Nombre: s.commercialName,
+    RUC: s.ruc,
+    Telefono: s.phone,
+    Email: s.email,
+    Direccion: s.address,
+    Estado: s.state === 'A' ? 'Activo' : 'Inactivo',
   })));
-  XLSX.utils.book_append_sheet(wb, wsProv, 'Proveedores');
+  XLSX.utils.book_append_sheet(wb, wsSuppliers, 'Proveedores');
 
-  // Hoja 4: Personas
-  const wsPers = XLSX.utils.json_to_sheet(people.map((p) => ({
+  const wsPeople = XLSX.utils.json_to_sheet(people.map((p) => ({
     Nombre_Completo: `${p.name} ${p.lastName || ''}`.trim(),
     Documento: `${p.documentType || 'DNI'} ${p.documentNumber || ''}`,
     Rol: p.role,
@@ -264,9 +253,7 @@ export async function exportConsolidatedReportExcel(
     Email: p.email,
     Estado: p.state === 'A' ? 'Activo' : 'Inactivo',
   })));
-  XLSX.utils.book_append_sheet(wb, wsPers, 'Personas');
+  XLSX.utils.book_append_sheet(wb, wsPeople, 'Personas');
 
   await saveAndShareWorkbook(wb, `Reporte_Consolidado_${Date.now()}`);
 }
-
-export const exportarReporteConsolidadoExcel = exportConsolidatedReportExcel;

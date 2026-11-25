@@ -1,69 +1,55 @@
 import React, { useMemo } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Colors } from '@/constants/colors';
 import { Theme } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 
 export interface KpiItem {
-  value?: string | number;
+  value: string | number;
   label: string;
   color?: string;
   sublabel?: string;
-  valor?: string | number;
 }
 
-export interface ReportGeneralCardProps {
+export interface GeneralReportCardProps {
   systemName?: string;
   subtitle?: string;
   indicators?: KpiItem[];
   queryDate?: string;
-  // Aliases en español para retrocompatibilidad
-  nombreSistema?: string;
-  subtitulo?: string;
-  indicadores?: KpiItem[];
-  fechaConsulta?: string;
 }
 
-export const ReporteGeneralCard: React.FC<ReportGeneralCardProps> = ({
-  systemName,
+export const GeneralReportCard: React.FC<GeneralReportCardProps> = ({
+  systemName = 'Los Queens Agro',
   subtitle,
-  indicators,
+  indicators = [],
   queryDate,
-  nombreSistema,
-  subtitulo,
-  indicadores,
-  fechaConsulta,
 }) => {
-  const finalSystemName = systemName ?? nombreSistema ?? 'Los Queens Agro';
-  const finalSubtitle = subtitle ?? subtitulo;
-  const finalIndicators = indicators ?? indicadores ?? [];
-  const finalQueryDate = queryDate ?? fechaConsulta;
-
   const { isDesktop } = useBreakpoint();
 
   const formattedDate = useMemo(() => {
-    if (finalQueryDate) return finalQueryDate;
+    if (queryDate) return queryDate;
     return new Date().toLocaleString('es-PE', {
       dateStyle: 'medium',
       timeStyle: 'short',
     });
-  }, [finalQueryDate]);
+  }, [queryDate]);
 
   return (
     <View style={styles.container}>
       {isDesktop && Platform.OS === 'web' && (
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.title}>{finalSystemName}</Text>
-            {finalSubtitle ? <Text style={styles.subtitle}>{finalSubtitle}</Text> : null}
+            <Text style={styles.title}>{systemName}</Text>
+            {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
             <Text style={styles.date}>Fecha de consulta: {formattedDate}</Text>
           </View>
         </View>
       )}
 
       <View style={styles.grid}>
-        {finalIndicators.map((item, index) => {
+        {indicators.map((item, index) => {
           const accentColor = item.color || Theme.colors.primary;
-          const displayValue = item.value ?? item.valor ?? '-';
+          const displayValue = item.value ?? '-';
           return (
             <View
               key={`${item.label}-${index}`}
@@ -84,17 +70,17 @@ export const ReporteGeneralCard: React.FC<ReportGeneralCardProps> = ({
   );
 };
 
-export default ReporteGeneralCard;
+export default GeneralReportCard;
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#0F3D2E',
+    borderColor: Colors.borderSlate,
+    shadowColor: Colors.shadowColor,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 6,
@@ -102,14 +88,14 @@ const styles = StyleSheet.create({
   },
   header: {
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.surfaceSlateMuted,
     paddingBottom: 10,
     marginBottom: 14,
   },
   title: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.textHeading,
   },
   subtitle: {
     fontSize: 12,
@@ -119,7 +105,7 @@ const styles = StyleSheet.create({
   },
   date: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSlateMuted,
     marginTop: 4,
   },
   grid: {
@@ -130,28 +116,28 @@ const styles = StyleSheet.create({
   kpiBox: {
     width: '48%',
     flexGrow: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.surfaceSlate,
     paddingVertical: 12,
     paddingHorizontal: 12,
     borderRadius: 8,
     borderLeftWidth: 4,
     borderWidth: 1,
-    borderColor: '#EEF2F6',
+    borderColor: Colors.borderSlateLight,
   },
   kpiValue: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.textHeading,
   },
   kpiLabel: {
     fontSize: 11,
-    color: '#475569',
+    color: Colors.textSlate,
     marginTop: 2,
     fontWeight: '600',
   },
   kpiSublabel: {
     fontSize: 10,
-    color: '#94A3B8',
+    color: Colors.textSlateLight,
     marginTop: 2,
   },
 });

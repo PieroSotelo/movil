@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
@@ -11,10 +12,11 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors } from '../../constants/colors';
 import { Theme } from '../../constants/theme';
+import { useSupplierAudit } from '../../hooks/use-supplier-audit';
 import type { Supplier } from '@/types';
-import { NativeDeviceService } from '../../services/native-device.service';
-import { NotificationService } from '../../services/notification.service';
 
 interface SupplierAuditModalProps {
   visible: boolean;
@@ -39,144 +41,163 @@ export default function SupplierAuditModal({
 }: SupplierAuditModalProps) {
   const [selectedSeconds, setSelectedSeconds] = useState<number>(10);
   const [note, setNote] = useState<string>('');
-  const [scheduling, setScheduling] = useState(false);
+  const { scheduling, triggerHaptic, scheduleAuditReminder } = useSupplierAudit();
 
   if (!supplier) return null;
 
   const handleSchedule = async () => {
-    setScheduling(true);
-    try {
-      if (Platform.OS !== 'web') {
-        await NativeDeviceService.triggerHaptic('medium');
-      }
-      const id = await NotificationService.scheduleSupplierAuditReminder(
-        supplier.commercialName,
-        supplier.ruc,
-        selectedSeconds,
-        note.trim() || undefined
-      );
+    const result = await scheduleAuditReminder(
+      supplier.commercialName,
+      supplier.ruc,
+      selectedSeconds,
+      note
+    );
 
-      if (id) {
-        await NativeDeviceService.triggerHaptic('success');
-        const option = PRESET_OPTIONS.find((o) => o.seconds === selectedSeconds);
-        onScheduled(
-          `Recordatorio de auditoría programado para ${supplier.commercialName} (${option?.label ?? ''})${Platform.OS === 'web' ? '. Mantén esta pestaña abierta para que el navegador lo envíe.' : '.'}`,
-        );
-        onClose();
-        setNote('');
-      } else {
-        await NativeDeviceService.triggerHaptic('error');
-        onScheduled('No se pudo programar el recordatorio. Revisa los permisos de notificaciones.');
-      }
-    } catch (error) {
-      await NativeDeviceService.triggerHaptic('error');
+    if (result.ok) {
+      const option = PRESET_OPTIONS.find((o) => o.seconds === selectedSeconds);
       onScheduled(
-        error instanceof Error
-          ? `No se pudo programar el recordatorio: ${error.message}`
-          : 'No se pudo programar el recordatorio nativo.',
+        `Recordatorio de auditoría programado para ${supplier.commercialName} (${option?.label ?? ''})${Platform.OS === 'web' ? '. Mantén esta pestaña abierta para que el navegador lo envíe.' : '.'}`
       );
-    } finally {
-      setScheduling(false);
+      onClose();
+      setNote('');
+    } else {
+      onScheduled(result.message);
     }
   };
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.modal}>
-          <View style={styles.header}>
-            <View style={styles.titleRow}>
-              <View style={styles.iconCircle}>
-                <Ionicons name="notifications-outline" size={20} color={Theme.colors.primaryDark} />
-              </View>
-              <View>
-                <Text style={styles.title}>Auditoría de Proveedor</Text>
-                <Text style={styles.subtitle} numberOfLines={1}>
-                  {supplier.commercialName} (RUC: {supplier.ruc})
-                </Text>
-              </View>
-            </View>
-            <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={10}>
-              <Ionicons name="close" size={22} color={Theme.colors.muted} />
-            </Pressable>
-          </View>
-
-          <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
-            <Text style={styles.sectionLabel}>¿Cuándo deseas recibir el recordatorio?</Text>
-            <View style={styles.optionsList}>
-              {PRESET_OPTIONS.map((opt) => {
-                const isSelected = selectedSeconds === opt.seconds;
-                return (
-                  <Pressable
-                    key={opt.seconds}
-                    style={[styles.optionCard, isSelected && styles.optionCardSelected]}
-                    onPress={() => {
-                      NativeDeviceService.triggerHaptic('light');
-                      setSelectedSeconds(opt.seconds);
-                    }}
-                  >
-                    <Ionicons
-                      name={opt.icon}
-                      size={18}
-                      color={isSelected ? Theme.colors.primaryDark : Theme.colors.muted}
-                    />
-                    <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
-                      {opt.label}
+      <SafeAreaView style={styles.safeArea}>
+        <KeyboardAvoidingView
+          style={styles.keyboardAvoiding}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <View style={styles.overlay}>
+            <View style={styles.modal}>
+              <View style={styles.header}>
+                <View style={styles.titleRow}>
+                  <View style={styles.iconCircle}>
+                    <Ionicons name="notifications-outline" size={20} color={Theme.colors.primaryDark} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.title}>Auditoría de Proveedor</Text>
+                    <Text style={styles.subtitle} numberOfLines={1}>
+                      {supplier.commercialName} (RUC: {supplier.ruc})
                     </Text>
-                    {isSelected && (
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={18}
-                        color={Theme.colors.primaryDark}
-                        style={styles.checkIcon}
-                      />
-                    )}
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            <Text style={[styles.sectionLabel, { marginTop: 16 }]}>Nota o motivo de revisión (opcional)</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Ej: Validar vigencia de ficha RUC y certificado SENASA"
-              placeholderTextColor="#9AA7A0"
-              value={note}
-              onChangeText={setNote}
-              multiline
-              numberOfLines={2}
-            />
-          </ScrollView>
-
-          <View style={styles.footer}>
-            <Pressable style={styles.cancelButton} onPress={onClose} disabled={scheduling}>
-              <Text style={styles.cancelText}>Cancelar</Text>
-            </Pressable>
-            <Pressable
-              style={[styles.confirmButton, scheduling && styles.buttonDisabled]}
-              onPress={handleSchedule}
-              disabled={scheduling}
-            >
-              {scheduling ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                <View style={styles.buttonContent}>
-                  <Ionicons name="alarm-outline" size={17} color="#FFFFFF" />
-                  <Text style={styles.confirmText}>Programar Alerta</Text>
+                  </View>
                 </View>
-              )}
-            </Pressable>
+                <Pressable
+                  onPress={onClose}
+                  style={styles.closeBtn}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel="Cerrar recordatorio de auditoría"
+                >
+                  <Ionicons name="close" size={22} color={Theme.colors.muted} />
+                </Pressable>
+              </View>
+
+              <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
+                <Text style={styles.sectionLabel}>¿Cuándo deseas recibir el recordatorio?</Text>
+                <View style={styles.optionsList}>
+                  {PRESET_OPTIONS.map((opt) => {
+                    const isSelected = selectedSeconds === opt.seconds;
+                    return (
+                      <Pressable
+                        key={opt.seconds}
+                        style={[styles.optionCard, isSelected && styles.optionCardSelected]}
+                        accessibilityRole="radio"
+                        accessibilityLabel={opt.label}
+                        accessibilityState={{ selected: isSelected }}
+                        onPress={() => {
+                          void triggerHaptic('light');
+                          setSelectedSeconds(opt.seconds);
+                        }}
+                      >
+                        <Ionicons
+                          name={opt.icon}
+                          size={18}
+                          color={isSelected ? Theme.colors.primaryDark : Theme.colors.muted}
+                        />
+                        <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
+                          {opt.label}
+                        </Text>
+                        {isSelected && (
+                          <Ionicons
+                            name="checkmark-circle"
+                            size={18}
+                            color={Theme.colors.primaryDark}
+                            style={styles.checkIcon}
+                          />
+                        )}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
+                <Text nativeID="audit-note-label" style={[styles.sectionLabel, { marginTop: 16 }]}>
+                  Nota o motivo de revisión (opcional)
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Ej: Validar vigencia de ficha RUC y certificado SENASA"
+                  placeholderTextColor={Colors.textPlaceholder}
+                  accessibilityLabel="Nota o motivo de revisión"
+                  accessibilityLabelledBy="audit-note-label"
+                  accessibilityRole="none"
+                  value={note}
+                  onChangeText={setNote}
+                  multiline
+                  numberOfLines={2}
+                />
+              </ScrollView>
+
+              <View style={styles.footer}>
+                <Pressable
+                  style={styles.cancelButton}
+                  onPress={onClose}
+                  disabled={scheduling}
+                  accessibilityRole="button"
+                  accessibilityLabel="Cancelar recordatorio"
+                >
+                  <Text style={styles.cancelText}>Cancelar</Text>
+                </Pressable>
+                <Pressable
+                  style={[styles.confirmButton, scheduling && styles.buttonDisabled]}
+                  onPress={handleSchedule}
+                  disabled={scheduling}
+                  accessibilityRole="button"
+                  accessibilityLabel="Programar alerta de auditoría"
+                  accessibilityState={{ disabled: scheduling, busy: scheduling }}
+                >
+                  {scheduling ? (
+                    <ActivityIndicator color={Colors.textOnDark} size="small" />
+                  ) : (
+                    <View style={styles.buttonContent}>
+                      <Ionicons name="alarm-outline" size={17} color={Colors.textOnDark} />
+                      <Text style={styles.confirmText}>Programar Alerta</Text>
+                    </View>
+                  )}
+                </Pressable>
+              </View>
+            </View>
           </View>
-        </View>
-      </View>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
+  keyboardAvoiding: {
+    flex: 1,
+  },
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 61, 46, 0.45)',
+    backgroundColor: Colors.modalOverlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 18,
@@ -198,7 +219,7 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#EBEAE5',
+    borderBottomColor: Colors.borderWarm,
   },
   titleRow: {
     flexDirection: 'row',
@@ -246,8 +267,8 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: Theme.radius.md,
     borderWidth: 1,
-    borderColor: '#DFE5E2',
-    backgroundColor: '#FAF9F6',
+    borderColor: Colors.borderInput,
+    backgroundColor: Colors.surfaceSubtle,
     gap: 12,
   },
   optionCardSelected: {
@@ -269,9 +290,9 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: '#DFE5E2',
+    borderColor: Colors.borderInput,
     borderRadius: Theme.radius.md,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: Colors.surfaceSubtle,
     padding: 12,
     fontSize: 13,
     color: Theme.colors.text,
@@ -285,8 +306,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: '#EBEAE5',
-    backgroundColor: '#FAF9F6',
+    borderTopColor: Colors.borderWarm,
+    backgroundColor: Colors.surfaceSubtle,
   },
   cancelButton: {
     paddingVertical: 10,
@@ -311,7 +332,7 @@ const styles = StyleSheet.create({
   confirmText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Colors.textOnDark,
   },
   buttonContent: {
     flexDirection: 'row',

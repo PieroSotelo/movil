@@ -9,7 +9,7 @@ const tabs = [
   { name: 'products', title: 'Productos', icon: 'leaf-outline' as const, activeIcon: 'leaf' as const },
   { name: 'suppliers', title: 'Proveedores', icon: 'storefront-outline' as const, activeIcon: 'storefront' as const },
   { name: 'people', title: 'Personas', icon: 'people-outline' as const, activeIcon: 'people' as const },
-  { name: 'reportes', title: 'Reportes', icon: 'document-text-outline' as const, activeIcon: 'document-text' as const },
+  { name: 'reports', title: 'Reportes', icon: 'document-text-outline' as const, activeIcon: 'document-text' as const },
 ];
 
 export default function TabsLayout() {
@@ -30,7 +30,13 @@ export default function TabsLayout() {
           name={tab.name}
           options={{
             title: tab.title,
-            tabBarIcon: ({ color, focused, size }) => <Ionicons name={focused ? tab.activeIcon : tab.icon} size={size} color={typeof color === 'string' ? color : Colors.textMuted} />,
+            tabBarIcon: ({ color, focused, size }) => (
+              <Ionicons
+                name={focused ? tab.activeIcon : tab.icon}
+                size={size}
+                color={typeof color === 'string' ? color : Colors.textMuted}
+              />
+            ),
           }}
         />
       ))}

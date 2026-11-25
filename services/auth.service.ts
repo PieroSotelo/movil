@@ -1,4 +1,4 @@
-import { getStoredValue, removeStoredValue, setStoredValue } from '@/utils/storage';
+import { getSecureValue, removeSecureValue, setSecureValue } from '@/utils/secure-storage';
 import { isAdminEmail } from '@/utils/validators';
 import { ApiError, get } from './api';
 import type { AuthUser } from '@/types';
@@ -8,10 +8,10 @@ const AUTH_STORAGE_KEY = 'auth_user';
 
 export const AuthService = {
   /**
-   * Obtiene el usuario autenticado actualmente almacenado en sesión local.
+   * Obtiene el usuario autenticado actualmente almacenado en almacenamiento seguro.
    */
   async getCurrentUser(): Promise<AuthUser | null> {
-    return getStoredValue<AuthUser>(AUTH_STORAGE_KEY);
+    return getSecureValue<AuthUser>(AUTH_STORAGE_KEY);
   },
 
   /**
@@ -38,7 +38,7 @@ export const AuthService = {
               name: `${found.name || ''} ${found.lastName || ''}`.trim() || 'Administrador',
               role: 'ADM',
             };
-            await setStoredValue(AUTH_STORAGE_KEY, user);
+            await setSecureValue(AUTH_STORAGE_KEY, user);
             return user;
           } else {
             throw new Error('Acceso denegado: este correo no tiene permisos de administrador (rol ADM).');
@@ -58,18 +58,18 @@ export const AuthService = {
         name: 'Administrador',
         role: 'ADM',
       };
-      await setStoredValue(AUTH_STORAGE_KEY, user);
+      await setSecureValue(AUTH_STORAGE_KEY, user);
       return user;
     }
 
-    throw new Error('Solo se aceptan correos de administrador (ej: admin@losqueens.pe).');
+    throw new Error('Solo se aceptan correos con permisos de administrador (rol ADM).');
   },
 
   /**
-   * Cierra la sesión activa removiendo el usuario del almacenamiento local.
+   * Cierra la sesión activa removiendo el usuario del almacenamiento seguro.
    */
   async signOut(): Promise<void> {
-    await removeStoredValue(AUTH_STORAGE_KEY);
+    await removeSecureValue(AUTH_STORAGE_KEY);
   },
 };
 

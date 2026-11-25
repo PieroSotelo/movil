@@ -7,156 +7,154 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Colors } from '@/constants/colors';
+import { LOW_STOCK_THRESHOLD } from '@/constants/config';
 import { Theme } from '@/constants/theme';
 import type { Category, Person, Product, Supplier } from '@/types';
 
-export type DetailedReportEntityType = 'products' | 'suppliers' | 'people' | 'productos' | 'proveedores' | 'personas';
-export type ReporteEntidadTipo = DetailedReportEntityType;
+export type DetailedReportEntityType = 'products' | 'suppliers' | 'people';
 
 export interface DetailedReportListProps {
-  type?: DetailedReportEntityType;
-  tipo: ReporteEntidadTipo;
-  productos?: Product[];
-  proveedores?: Supplier[];
-  personas?: Person[];
-  categorias?: Category[];
+  type: DetailedReportEntityType;
+  products?: Product[];
+  suppliers?: Supplier[];
+  people?: Person[];
+  categories?: Category[];
 }
 
-export const ReporteDetalladoList: React.FC<DetailedReportListProps> = ({
-  type,
-
-  tipo = (type || 'productos') as ReporteEntidadTipo,
-  productos = [],
-  proveedores = [],
-  personas = [],
-  categorias = [],
+export const DetailedReportList: React.FC<DetailedReportListProps> = ({
+  type = 'products',
+  products = [],
+  suppliers = [],
+  people = [],
+  categories = [],
 }) => {
-  const [busqueda, setBusqueda] = useState('');
-  const [filtroChip, setFiltroChip] = useState('Todos');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterChip, setFilterChip] = useState('Todos');
 
-  const catMap = useMemo(() => {
+  const categoryMap = useMemo(() => {
     const map = new Map<string, string>();
-    categorias.forEach((c) => {
+    categories.forEach((c) => {
       if (c.id && c.name) map.set(c.id, c.name);
     });
     return map;
-  }, [categorias]);
+  }, [categories]);
 
-  // Chips dinámicos según el tipo de entidad
   const chips = useMemo(() => {
-    if (tipo === 'productos') {
+    if (type === 'products') {
       return ['Todos', 'Activos', 'Inactivos', 'Stock Bajo', 'Agotados'];
     }
-    if (tipo === 'proveedores') {
+    if (type === 'suppliers') {
       return ['Todos', 'Activos', 'Inactivos', 'Con Teléfono', 'Con Correo'];
     }
     return ['Todos', 'Clientes', 'Administradores', 'Activos', 'Inactivos'];
-  }, [tipo]);
+  }, [type]);
 
-  // Filtrado de Productos
-  const productosFiltrados = useMemo(() => {
-    if (tipo !== 'productos') return [];
-    return productos.filter((item) => {
-      const q = busqueda.toLowerCase();
-      const matchTexto =
+  const filteredProducts = useMemo(() => {
+    if (type !== 'products') return [];
+    const q = searchQuery.toLowerCase();
+    return products.filter((item) => {
+      const matchesText =
         (item.name || '').toLowerCase().includes(q) ||
         (item.description || '').toLowerCase().includes(q) ||
         (item.id || '').toLowerCase().includes(q);
 
       const stock = Number(item.quantity) || 0;
-      let matchChip = true;
-      if (filtroChip === 'Activos') matchChip = item.state === 'A';
-      else if (filtroChip === 'Inactivos') matchChip = item.state !== 'A';
-      else if (filtroChip === 'Stock Bajo') matchChip = stock > 0 && stock <= 5;
-      else if (filtroChip === 'Agotados') matchChip = stock === 0;
+      let matchesChip = true;
+      if (filterChip === 'Activos') matchesChip = item.state === 'A';
+      else if (filterChip === 'Inactivos') matchesChip = item.state !== 'A';
+      else if (filterChip === 'Stock Bajo') matchesChip = stock > 0 && stock <= LOW_STOCK_THRESHOLD;
+      else if (filterChip === 'Agotados') matchesChip = stock === 0;
 
-      return matchTexto && matchChip;
+      return matchesText && matchesChip;
     });
-  }, [tipo, productos, busqueda, filtroChip]);
+  }, [type, products, searchQuery, filterChip]);
 
-  // Filtrado de Proveedores
-  const proveedoresFiltrados = useMemo(() => {
-    if (tipo !== 'proveedores') return [];
-    return proveedores.filter((item) => {
-      const q = busqueda.toLowerCase();
-      const matchTexto =
+  const filteredSuppliers = useMemo(() => {
+    if (type !== 'suppliers') return [];
+    const q = searchQuery.toLowerCase();
+    return suppliers.filter((item) => {
+      const matchesText =
         (item.commercialName || '').toLowerCase().includes(q) ||
         (item.ruc || '').includes(q) ||
         (item.address || '').toLowerCase().includes(q);
 
-      let matchChip = true;
-      if (filtroChip === 'Activos') matchChip = item.state === 'A';
-      else if (filtroChip === 'Inactivos') matchChip = item.state !== 'A';
-      else if (filtroChip === 'Con Teléfono') matchChip = !!item.phone && item.phone.trim().length > 0;
-      else if (filtroChip === 'Con Correo') matchChip = !!item.email && item.email.trim().length > 0;
+      let matchesChip = true;
+      if (filterChip === 'Activos') matchesChip = item.state === 'A';
+      else if (filterChip === 'Inactivos') matchesChip = item.state !== 'A';
+      else if (filterChip === 'Con Teléfono') matchesChip = !!item.phone && item.phone.trim().length > 0;
+      else if (filterChip === 'Con Correo') matchesChip = !!item.email && item.email.trim().length > 0;
 
-      return matchTexto && matchChip;
+      return matchesText && matchesChip;
     });
-  }, [tipo, proveedores, busqueda, filtroChip]);
+  }, [type, suppliers, searchQuery, filterChip]);
 
-  // Filtrado de Personas
-  const personasFiltradas = useMemo(() => {
-    if (tipo !== 'personas') return [];
-    return personas.filter((item) => {
-      const q = busqueda.toLowerCase();
-      const matchTexto =
+  const filteredPeople = useMemo(() => {
+    if (type !== 'people') return [];
+    const q = searchQuery.toLowerCase();
+    return people.filter((item) => {
+      const matchesText =
         (item.name || '').toLowerCase().includes(q) ||
         (item.lastName || '').toLowerCase().includes(q) ||
         (item.documentNumber || '').includes(q) ||
         (item.email || '').toLowerCase().includes(q);
 
-      let matchChip = true;
-      const rol = (item.role || '').toUpperCase();
-      if (filtroChip === 'Clientes') matchChip = rol === 'CLI' || !rol.startsWith('ADM');
-      else if (filtroChip === 'Administradores') matchChip = rol.startsWith('ADM');
-      else if (filtroChip === 'Activos') matchChip = item.state === 'A';
-      else if (filtroChip === 'Inactivos') matchChip = item.state !== 'A';
+      let matchesChip = true;
+      const role = (item.role || '').toUpperCase();
+      if (filterChip === 'Clientes') matchesChip = role === 'CLI' || !role.startsWith('ADM');
+      else if (filterChip === 'Administradores') matchesChip = role.startsWith('ADM');
+      else if (filterChip === 'Activos') matchesChip = item.state === 'A';
+      else if (filterChip === 'Inactivos') matchesChip = item.state !== 'A';
 
-      return matchTexto && matchChip;
+      return matchesText && matchesChip;
     });
-  }, [tipo, personas, busqueda, filtroChip]);
+  }, [type, people, searchQuery, filterChip]);
 
-  const totalFiltrados =
-    tipo === 'productos'
-      ? productosFiltrados.length
-      : tipo === 'proveedores'
-      ? proveedoresFiltrados.length
-      : personasFiltradas.length;
+  const totalFiltered =
+    type === 'products'
+      ? filteredProducts.length
+      : type === 'suppliers'
+      ? filteredSuppliers.length
+      : filteredPeople.length;
+
+  const searchPlaceholder =
+    type === 'products'
+      ? 'Buscar por producto o código...'
+      : type === 'suppliers'
+      ? 'Buscar por proveedor o RUC...'
+      : 'Buscar por nombre o documento...';
 
   return (
     <View style={styles.container}>
       <Text style={styles.sectionTitle}>
-        Reporte Detallado ({totalFiltrados} {totalFiltrados === 1 ? 'registro' : 'registros'})
+        Reporte Detallado ({totalFiltered} {totalFiltered === 1 ? 'registro' : 'registros'})
       </Text>
 
-      {/* Buscador reactivo */}
       <TextInput
         style={styles.input}
-        placeholder={
-          tipo === 'productos'
-            ? 'Buscar por producto o código...'
-            : tipo === 'proveedores'
-            ? 'Buscar por proveedor o RUC...'
-            : 'Buscar por nombre o documento...'
-        }
-        placeholderTextColor="#94A3B8"
-        value={busqueda}
-        onChangeText={setBusqueda}
+        placeholder={searchPlaceholder}
+        placeholderTextColor={Colors.textSlateLight}
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+        accessibilityLabel={searchPlaceholder}
+        accessibilityRole="search"
       />
 
-      {/* Chips de filtro */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.chipRow}
       >
         {chips.map((chip) => {
-          const isActive = filtroChip === chip;
+          const isActive = filterChip === chip;
           return (
             <TouchableOpacity
               key={chip}
               style={[styles.chip, isActive && styles.chipActive]}
-              onPress={() => setFiltroChip(chip)}
+              onPress={() => setFilterChip(chip)}
+              accessibilityRole="button"
+              accessibilityLabel={`Filtrar por ${chip}`}
+              accessibilityState={{ selected: isActive }}
             >
               <Text style={[styles.chipText, isActive && styles.chipTextActive]}>
                 {chip}
@@ -166,8 +164,7 @@ export const ReporteDetalladoList: React.FC<DetailedReportListProps> = ({
         })}
       </ScrollView>
 
-      {/* TABLA: PRODUCTOS */}
-      {tipo === 'productos' && (
+      {type === 'products' && (
         <View style={styles.tableContainer}>
           <View style={styles.tableHeader}>
             <Text style={[styles.th, { flex: 2.2 }]}>Producto</Text>
@@ -175,15 +172,15 @@ export const ReporteDetalladoList: React.FC<DetailedReportListProps> = ({
             <Text style={[styles.th, { flex: 0.9, textAlign: 'right' }]}>Stock</Text>
             <Text style={[styles.th, { flex: 1, textAlign: 'center' }]}>Estado</Text>
           </View>
-          {productosFiltrados.length === 0 ? (
+          {filteredProducts.length === 0 ? (
             <Text style={styles.emptyText}>No se encontraron productos coincidentes.</Text>
           ) : (
-            productosFiltrados.map((item, index) => {
-              const catName =
-                (item.categoryId && catMap.get(item.categoryId)) || item.categoryId || 'General';
+            filteredProducts.map((item, index) => {
+              const categoryName =
+                (item.categoryId && categoryMap.get(item.categoryId)) || item.categoryId || 'General';
               const stock = Number(item.quantity) || 0;
-              const precio = Number(item.unitPrice) || 0;
-              const isActivo = item.state === 'A';
+              const unitPrice = Number(item.unitPrice) || 0;
+              const isActive = item.state === 'A';
 
               return (
                 <View
@@ -195,11 +192,11 @@ export const ReporteDetalladoList: React.FC<DetailedReportListProps> = ({
                       {item.name}
                     </Text>
                     <Text style={styles.subText} numberOfLines={1}>
-                      {catName} • {item.mediaUnit || '-'}
+                      {categoryName} • {item.mediaUnit || '-'}
                     </Text>
                   </View>
                   <Text style={[styles.td, { flex: 1.1, textAlign: 'right', fontWeight: '600' }]}>
-                    S/ {precio.toFixed(2)}
+                    S/ {unitPrice.toFixed(2)}
                   </Text>
                   <Text
                     style={[
@@ -208,7 +205,12 @@ export const ReporteDetalladoList: React.FC<DetailedReportListProps> = ({
                         flex: 0.9,
                         textAlign: 'right',
                         fontWeight: '800',
-                        color: stock === 0 ? '#DC2626' : stock <= 5 ? '#D97706' : '#1E293B',
+                        color:
+                          stock === 0
+                            ? Colors.dangerBright
+                            : stock <= LOW_STOCK_THRESHOLD
+                            ? Colors.warningAccent
+                            : Colors.textBody,
                       },
                     ]}
                   >
@@ -218,16 +220,16 @@ export const ReporteDetalladoList: React.FC<DetailedReportListProps> = ({
                     <View
                       style={[
                         styles.badge,
-                        isActivo ? styles.badgeSuccess : styles.badgeDanger,
+                        isActive ? styles.badgeSuccess : styles.badgeDanger,
                       ]}
                     >
                       <Text
                         style={[
                           styles.badgeText,
-                          isActivo ? styles.badgeTextSuccess : styles.badgeTextDanger,
+                          isActive ? styles.badgeTextSuccess : styles.badgeTextDanger,
                         ]}
                       >
-                        {isActivo ? 'Activo' : 'Inactivo'}
+                        {isActive ? 'Activo' : 'Inactivo'}
                       </Text>
                     </View>
                   </View>
@@ -238,19 +240,18 @@ export const ReporteDetalladoList: React.FC<DetailedReportListProps> = ({
         </View>
       )}
 
-      {/* TABLA: PROVEEDORES */}
-      {tipo === 'proveedores' && (
+      {type === 'suppliers' && (
         <View style={styles.tableContainer}>
           <View style={styles.tableHeader}>
             <Text style={[styles.th, { flex: 2.2 }]}>Proveedor / RUC</Text>
             <Text style={[styles.th, { flex: 1.6 }]}>Contacto</Text>
             <Text style={[styles.th, { flex: 1, textAlign: 'center' }]}>Estado</Text>
           </View>
-          {proveedoresFiltrados.length === 0 ? (
+          {filteredSuppliers.length === 0 ? (
             <Text style={styles.emptyText}>No se encontraron proveedores coincidentes.</Text>
           ) : (
-            proveedoresFiltrados.map((item, index) => {
-              const isActivo = item.state === 'A';
+            filteredSuppliers.map((item, index) => {
+              const isActive = item.state === 'A';
               return (
                 <View
                   key={item.id}
@@ -276,16 +277,16 @@ export const ReporteDetalladoList: React.FC<DetailedReportListProps> = ({
                     <View
                       style={[
                         styles.badge,
-                        isActivo ? styles.badgeSuccess : styles.badgeDanger,
+                        isActive ? styles.badgeSuccess : styles.badgeDanger,
                       ]}
                     >
                       <Text
                         style={[
                           styles.badgeText,
-                          isActivo ? styles.badgeTextSuccess : styles.badgeTextDanger,
+                          isActive ? styles.badgeTextSuccess : styles.badgeTextDanger,
                         ]}
                       >
-                        {isActivo ? 'Activo' : 'Inactivo'}
+                        {isActive ? 'Activo' : 'Inactivo'}
                       </Text>
                     </View>
                   </View>
@@ -296,20 +297,19 @@ export const ReporteDetalladoList: React.FC<DetailedReportListProps> = ({
         </View>
       )}
 
-      {/* TABLA: PERSONAS */}
-      {tipo === 'personas' && (
+      {type === 'people' && (
         <View style={styles.tableContainer}>
           <View style={styles.tableHeader}>
             <Text style={[styles.th, { flex: 2.2 }]}>Nombre / Doc.</Text>
             <Text style={[styles.th, { flex: 1.3, textAlign: 'center' }]}>Rol</Text>
             <Text style={[styles.th, { flex: 1, textAlign: 'center' }]}>Estado</Text>
           </View>
-          {personasFiltradas.length === 0 ? (
+          {filteredPeople.length === 0 ? (
             <Text style={styles.emptyText}>No se encontraron personas coincidentes.</Text>
           ) : (
-            personasFiltradas.map((item, index) => {
-              const isActivo = item.state === 'A';
-              const isAdm = (item.role || '').toUpperCase().startsWith('ADM');
+            filteredPeople.map((item, index) => {
+              const isActive = item.state === 'A';
+              const isAdmin = (item.role || '').toUpperCase().startsWith('ADM');
 
               return (
                 <View
@@ -328,16 +328,16 @@ export const ReporteDetalladoList: React.FC<DetailedReportListProps> = ({
                     <View
                       style={[
                         styles.roleBadge,
-                        isAdm ? styles.roleBadgeAdm : styles.roleBadgeCli,
+                        isAdmin ? styles.roleBadgeAdm : styles.roleBadgeCli,
                       ]}
                     >
                       <Text
                         style={[
                           styles.roleBadgeText,
-                          isAdm ? styles.roleBadgeTextAdm : styles.roleBadgeTextCli,
+                          isAdmin ? styles.roleBadgeTextAdm : styles.roleBadgeTextCli,
                         ]}
                       >
-                        {isAdm ? 'ADM' : 'CLIENTE'}
+                        {isAdmin ? 'ADM' : 'CLIENTE'}
                       </Text>
                     </View>
                   </View>
@@ -345,16 +345,16 @@ export const ReporteDetalladoList: React.FC<DetailedReportListProps> = ({
                     <View
                       style={[
                         styles.badge,
-                        isActivo ? styles.badgeSuccess : styles.badgeDanger,
+                        isActive ? styles.badgeSuccess : styles.badgeDanger,
                       ]}
                     >
                       <Text
                         style={[
                           styles.badgeText,
-                          isActivo ? styles.badgeTextSuccess : styles.badgeTextDanger,
+                          isActive ? styles.badgeTextSuccess : styles.badgeTextDanger,
                         ]}
                       >
-                        {isActivo ? 'Activo' : 'Inactivo'}
+                        {isActive ? 'Activo' : 'Inactivo'}
                       </Text>
                     </View>
                   </View>
@@ -370,13 +370,13 @@ export const ReporteDetalladoList: React.FC<DetailedReportListProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     padding: 16,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#0F3D2E',
+    borderColor: Colors.borderSlate,
+    shadowColor: Colors.shadowColor,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 6,
@@ -385,18 +385,18 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.textHeading,
     marginBottom: 10,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: Colors.borderSlateStrong,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 13,
-    color: '#1E293B',
-    backgroundColor: '#F8FAFC',
+    color: Colors.textBody,
+    backgroundColor: Colors.surfaceSlate,
     marginBottom: 10,
   },
   chipRow: {
@@ -408,35 +408,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.surfaceSlateMuted,
   },
   chipActive: {
     backgroundColor: Theme.colors.primary,
   },
   chipText: {
     fontSize: 12,
-    color: '#475569',
+    color: Colors.textSlate,
     fontWeight: '600',
   },
   chipTextActive: {
-    color: '#FFFFFF',
+    color: Colors.textOnDark,
     fontWeight: '700',
   },
   tableContainer: {
     borderRadius: 8,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.borderSlate,
   },
   tableHeader: {
     flexDirection: 'row',
-    backgroundColor: '#0F3D2E',
+    backgroundColor: Colors.primary,
     paddingVertical: 9,
     paddingHorizontal: 10,
     alignItems: 'center',
   },
   th: {
-    color: '#FFFFFF',
+    color: Colors.textOnDark,
     fontSize: 11,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -447,30 +447,30 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: Colors.surfaceSlateMuted,
+    backgroundColor: Colors.surface,
   },
   tableRowAlt: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.surfaceSlate,
   },
   nameText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textHeading,
   },
   subText: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSlateMuted,
     marginTop: 2,
   },
   contactText: {
     fontSize: 11,
-    color: '#334155',
+    color: Colors.textSlateDark,
     fontWeight: '500',
   },
   td: {
     fontSize: 12,
-    color: '#334155',
+    color: Colors.textSlateDark,
   },
   badge: {
     paddingHorizontal: 7,
@@ -478,20 +478,20 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   badgeSuccess: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: Colors.successBadgeBg,
   },
   badgeDanger: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: Colors.dangerBadgeBg,
   },
   badgeText: {
     fontSize: 10,
     fontWeight: '700',
   },
   badgeTextSuccess: {
-    color: '#166534',
+    color: Colors.successBadgeText,
   },
   badgeTextDanger: {
-    color: '#991B1B',
+    color: Colors.dangerBadgeText,
   },
   roleBadge: {
     paddingHorizontal: 7,
@@ -499,28 +499,27 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   roleBadgeAdm: {
-    backgroundColor: '#E0E7FF',
+    backgroundColor: Colors.roleAdmBg,
   },
   roleBadgeCli: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.warningBadgeBg,
   },
   roleBadgeText: {
     fontSize: 10,
     fontWeight: '700',
   },
   roleBadgeTextAdm: {
-    color: '#3730A3',
+    color: Colors.roleAdmText,
   },
   roleBadgeTextCli: {
-    color: '#92400E',
+    color: Colors.warningText,
   },
   emptyText: {
     textAlign: 'center',
-    color: '#64748B',
+    color: Colors.textSlateMuted,
     paddingVertical: 24,
     fontSize: 12,
   },
 });
 
-export default ReporteDetalladoList;
-
+export default DetailedReportList;

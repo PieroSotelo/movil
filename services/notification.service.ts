@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
+import { Colors } from '@/constants/colors';
 import { Platform } from 'react-native';
 
 // Configurar el manejador para presentar notificaciones cuando la app está en primer plano
@@ -28,7 +29,7 @@ export const NotificationService = {
         name: 'Alertas de Proveedores',
         importance: AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#0F3D2E',
+        lightColor: Colors.primary,
         sound: 'default',
       });
     }

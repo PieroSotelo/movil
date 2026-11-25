@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Colors } from '../../constants/colors';
 import { Theme } from '../../constants/theme';
+import { useSupplierActions } from '../../hooks/use-supplier-actions';
 import type { Supplier } from '@/types';
-import { NativeDeviceService } from '../../services/native-device.service';
 import { displayValue } from '../../utils/format';
 import { confirmAction } from '@/utils/feedback';
 import StatusBadge from '../status-badge';
@@ -28,13 +29,14 @@ export default function SupplierCard({
   onFeedback,
 }: SupplierCardProps) {
   const isActive = supplier.state === 'A';
+  const { triggerHaptic, callPhone, openWhatsApp, sendEmail } = useSupplierActions();
 
   const handleCall = async () => {
     if (!supplier.phone) {
       onFeedback('Este proveedor no tiene teléfono registrado.', 'warning');
       return;
     }
-    const success = await NativeDeviceService.callPhone(supplier.phone);
+    const success = await callPhone(supplier.phone);
     if (!success) {
       onFeedback(`No se pudo iniciar la llamada al ${supplier.phone}.`, 'info');
     }
@@ -45,7 +47,7 @@ export default function SupplierCard({
       onFeedback('Este proveedor no tiene número telefónico para WhatsApp.', 'warning');
       return;
     }
-    const success = await NativeDeviceService.openWhatsApp(supplier.phone, supplier.commercialName);
+    const success = await openWhatsApp(supplier.phone, supplier.commercialName);
     if (!success) {
       onFeedback('No se pudo abrir WhatsApp en este dispositivo o navegador.', 'info');
     }
@@ -56,35 +58,35 @@ export default function SupplierCard({
       onFeedback('Este proveedor no tiene correo registrado.', 'warning');
       return;
     }
-    const success = await NativeDeviceService.sendEmail(supplier.email, supplier.commercialName);
+    const success = await sendEmail(supplier.email, supplier.commercialName);
     if (!success) {
       onFeedback('No se pudo abrir una aplicación de correo en este dispositivo o navegador.', 'info');
     }
   };
 
   const confirmDelete = () => {
-    void NativeDeviceService.triggerHaptic('warning');
+    void triggerHaptic('warning');
     confirmAction(
       'Inactivar proveedor',
       `¿Deseas inactivar a ${supplier.commercialName}?`,
       'Inactivar',
       true,
       () => {
-        void NativeDeviceService.triggerHaptic('heavy');
+        void triggerHaptic('heavy');
         onDelete(supplier.id);
       },
     );
   };
 
   const confirmRestore = () => {
-    void NativeDeviceService.triggerHaptic('light');
+    void triggerHaptic('light');
     confirmAction(
       'Restaurar proveedor',
       `¿Deseas restaurar a ${supplier.commercialName}?`,
       'Restaurar',
       false,
       () => {
-        void NativeDeviceService.triggerHaptic('medium');
+        void triggerHaptic('medium');
         onRestore(supplier.id);
       },
     );
@@ -92,7 +94,6 @@ export default function SupplierCard({
 
   return (
     <View style={styles.card}>
-      {/* Header con Foto/Icono y Datos Principales */}
       <View style={styles.header}>
         <View style={styles.avatarContainer}>
           {photoUri ? (
@@ -117,7 +118,6 @@ export default function SupplierCard({
         <StatusBadge state={supplier.state} />
       </View>
 
-      {/* Grid de Datos del Proveedor */}
       <View style={styles.fieldsGrid}>
         <View style={styles.fieldItem}>
           <Text style={styles.fieldLabel}>Teléfono</Text>
@@ -140,17 +140,16 @@ export default function SupplierCard({
         </View>
       </View>
 
-      {/* Barra de Funcionalidades Nativas y Operaciones */}
       <View style={styles.actionsBar}>
-        {/* Acciones de Contacto Nativo */}
         <View style={styles.nativeActionsGroup}>
           <Pressable
             style={[styles.actionPill, !supplier.phone && styles.actionPillDisabled]}
             onPress={handleCall}
             disabled={!supplier.phone}
+            accessibilityRole="button"
             accessibilityLabel="Llamar al proveedor"
           >
-            <Ionicons name="call" size={14} color="#0F3D2E" />
+            <Ionicons name="call" size={14} color={Colors.primary} />
             <Text style={styles.actionPillText}>Llamar</Text>
           </Pressable>
 
@@ -158,36 +157,39 @@ export default function SupplierCard({
             style={[styles.actionPill, styles.whatsappPill, !supplier.phone && styles.actionPillDisabled]}
             onPress={handleWhatsApp}
             disabled={!supplier.phone}
+            accessibilityRole="button"
             accessibilityLabel="WhatsApp al proveedor"
           >
-            <Ionicons name="logo-whatsapp" size={14} color="#15803D" />
-            <Text style={[styles.actionPillText, { color: '#15803D' }]}>WhatsApp</Text>
+            <Ionicons name="logo-whatsapp" size={14} color={Colors.whatsappText} />
+            <Text style={[styles.actionPillText, { color: Colors.whatsappText }]}>WhatsApp</Text>
           </Pressable>
 
           <Pressable
             style={[styles.actionPill, !supplier.email && styles.actionPillDisabled]}
             onPress={handleEmail}
             disabled={!supplier.email}
+            accessibilityRole="button"
             accessibilityLabel="Enviar correo"
           >
-            <Ionicons name="mail-outline" size={14} color="#0F3D2E" />
+            <Ionicons name="mail-outline" size={14} color={Colors.primary} />
             <Text style={styles.actionPillText}>Email</Text>
           </Pressable>
         </View>
 
-        {/* Acciones de Auditoría y CRUD */}
         <View style={styles.crudActionsGroup}>
           <Pressable
             style={styles.iconActionBtn}
             onPress={() => onAuditReminder(supplier)}
+            accessibilityRole="button"
             accessibilityLabel="Programar recordatorio de auditoría"
           >
-            <Ionicons name="notifications-outline" size={18} color="#D97706" />
+            <Ionicons name="notifications-outline" size={18} color={Colors.warningAccent} />
           </Pressable>
 
           <Pressable
             style={styles.iconActionBtn}
             onPress={() => onEdit(supplier)}
+            accessibilityRole="button"
             accessibilityLabel="Editar proveedor"
           >
             <Ionicons name="create-outline" size={18} color={Theme.colors.primaryDark} />
@@ -197,6 +199,7 @@ export default function SupplierCard({
             <Pressable
               style={styles.iconActionBtn}
               onPress={confirmDelete}
+              accessibilityRole="button"
               accessibilityLabel="Inactivar proveedor"
             >
               <Ionicons name="trash-outline" size={18} color={Theme.colors.danger} />
@@ -205,6 +208,7 @@ export default function SupplierCard({
             <Pressable
               style={styles.iconActionBtn}
               onPress={confirmRestore}
+              accessibilityRole="button"
               accessibilityLabel="Restaurar proveedor"
             >
               <Ionicons name="refresh-outline" size={18} color={Theme.colors.primary} />
@@ -269,7 +273,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: Colors.surfaceSubtle,
     padding: 12,
     borderRadius: Theme.radius.md,
   },
@@ -294,7 +298,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: '#F0EFEA',
+    borderTopColor: Colors.borderWarmLight,
     flexWrap: 'wrap',
     gap: 8,
   },
@@ -313,12 +317,12 @@ const styles = StyleSheet.create({
     borderRadius: Theme.radius.full,
   },
   whatsappPill: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: Colors.successBadgeBg,
   },
   actionPillText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#0F3D2E',
+    color: Colors.primary,
   },
   actionPillDisabled: {
     opacity: 0.4,
@@ -333,4 +337,3 @@ const styles = StyleSheet.create({
     padding: 4,
   },
 });
-

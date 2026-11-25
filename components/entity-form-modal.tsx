@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Colors } from '../constants/colors';
 import { Theme } from '../constants/theme';
 
 export interface FormField {
@@ -65,113 +66,134 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
       >
         <View style={styles.overlay}>
           <View style={styles.modal}>
-          <View style={styles.header}>
-            <Text style={styles.title}>{title}</Text>
-            <Pressable
-              onPress={onClose}
-              accessibilityLabel="Cerrar formulario"
-              accessibilityRole="button"
-            >
-              <Text style={styles.close}>×</Text>
-            </Pressable>
-          </View>
-          <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
-            {fields.map((field) => {
-              const selected = field.options?.find((option) => option.value === values[field.key]);
-              return (
-                <View key={field.key} style={[styles.field, openSelect === field.key && styles.openField]}>
-                  <Text style={styles.label}>{field.label}{field.required ? ' *' : ''}</Text>
-                  {field.type === 'image' ? (
-                    <View style={styles.imagePicker}>
-                      {values[field.key] ? <Image source={{ uri: values[field.key] }} style={styles.imagePreview} /> : <Text style={styles.placeholder}>Ninguna imagen seleccionada</Text>}
-                      <View style={styles.imageActions}>
-                        <Pressable
-                          style={styles.imageButton}
-                          accessibilityRole="button"
-                          accessibilityLabel={values[field.key] ? 'Cambiar imagen' : 'Seleccionar imagen'}
-                          onPress={async () => {
-                            const uri = await onImagePick?.(field.key);
-                            if (uri) setValue(field.key, uri);
-                          }}
-                        >
-                          <Text style={styles.imageButtonText}>{values[field.key] ? 'Cambiar imagen' : 'Seleccionar imagen'}</Text>
-                        </Pressable>
-                        {values[field.key] ? (
+            <View style={styles.header}>
+              <Text style={styles.title}>{title}</Text>
+              <Pressable
+                onPress={onClose}
+                accessibilityLabel="Cerrar formulario"
+                accessibilityRole="button"
+              >
+                <Text style={styles.close}>×</Text>
+              </Pressable>
+            </View>
+            <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+              {fields.map((field) => {
+                const selected = field.options?.find((option) => option.value === values[field.key]);
+                const fieldError = errors[field.key];
+                const labelId = `${field.key}-label`;
+                const errorId = `${field.key}-error`;
+                const labelledBy = fieldError ? [labelId, errorId] : labelId;
+
+                return (
+                  <View key={field.key} style={[styles.field, openSelect === field.key && styles.openField]}>
+                    <Text nativeID={labelId} style={styles.label}>
+                      {field.label}{field.required ? ' *' : ''}
+                    </Text>
+                    {field.type === 'image' ? (
+                      <View style={styles.imagePicker}>
+                        {values[field.key] ? <Image source={{ uri: values[field.key] }} style={styles.imagePreview} /> : <Text style={styles.placeholder}>Ninguna imagen seleccionada</Text>}
+                        <View style={styles.imageActions}>
                           <Pressable
-                            onPress={() => setValue(field.key, '')}
+                            style={styles.imageButton}
                             accessibilityRole="button"
-                            accessibilityLabel="Quitar imagen"
+                            accessibilityLabel={values[field.key] ? 'Cambiar imagen' : 'Seleccionar imagen'}
+                            onPress={async () => {
+                              const uri = await onImagePick?.(field.key);
+                              if (uri) setValue(field.key, uri);
+                            }}
                           >
-                            <Text style={styles.removeImage}>Quitar</Text>
+                            <Text style={styles.imageButtonText}>{values[field.key] ? 'Cambiar imagen' : 'Seleccionar imagen'}</Text>
                           </Pressable>
+                          {values[field.key] ? (
+                            <Pressable
+                              onPress={() => setValue(field.key, '')}
+                              accessibilityRole="button"
+                              accessibilityLabel="Quitar imagen"
+                            >
+                              <Text style={styles.removeImage}>Quitar</Text>
+                            </Pressable>
+                          ) : null}
+                        </View>
+                      </View>
+                    ) : field.type === 'select' ? (
+                      <View>
+                        <Pressable
+                          style={[styles.input, fieldError && styles.inputError]}
+                          accessibilityRole="button"
+                          accessibilityLabel={field.label}
+                          accessibilityLabelledBy={labelledBy}
+                          accessibilityHint={fieldError ? `Error: ${fieldError}` : undefined}
+                          accessibilityState={{ expanded: openSelect === field.key }}
+                          onPress={() => setOpenSelect(openSelect === field.key ? null : field.key)}
+                        >
+                          <Text style={selected ? styles.inputText : styles.placeholder}>{selected?.label ?? field.placeholder ?? 'Seleccionar'}</Text>
+                          <Text style={styles.chevron}>⌄</Text>
+                        </Pressable>
+                        {openSelect === field.key ? (
+                          <View style={styles.options}>
+                            {field.options?.map((option) => (
+                              <Pressable
+                                key={option.value}
+                                style={styles.option}
+                                accessibilityRole="button"
+                                accessibilityLabel={option.label}
+                                onPress={() => { setValue(field.key, option.value); setOpenSelect(null); }}
+                              >
+                                <Text style={styles.inputText}>{option.label}</Text>
+                              </Pressable>
+                            ))}
+                          </View>
                         ) : null}
                       </View>
-                    </View>
-                  ) : field.type === 'select' ? (
-                    <View>
-                      <Pressable
-                        style={[styles.input, errors[field.key] && styles.inputError]}
-                        accessibilityRole="button"
+                    ) : (
+                      <TextInput
+                        style={[styles.input, fieldError && styles.inputError]}
+                        value={values[field.key] ?? ''}
+                        onChangeText={(value) => setValue(field.key, value)}
+                        placeholder={field.placeholder}
+                        placeholderTextColor={Colors.textPlaceholder}
                         accessibilityLabel={field.label}
-                        onPress={() => setOpenSelect(openSelect === field.key ? null : field.key)}
+                        accessibilityRole="none"
+                        accessibilityLabelledBy={labelledBy}
+                        accessibilityHint={fieldError ? `Error: ${fieldError}` : undefined}
+                        keyboardType={field.type === 'number' ? 'numeric' : 'default'}
+                        secureTextEntry={field.secureTextEntry}
+                      />
+                    )}
+                    {fieldError ? (
+                      <Text
+                        nativeID={errorId}
+                        accessibilityRole="alert"
+                        accessibilityLiveRegion="polite"
+                        style={styles.error}
                       >
-                        <Text style={selected ? styles.inputText : styles.placeholder}>{selected?.label ?? field.placeholder ?? 'Seleccionar'}</Text>
-                        <Text style={styles.chevron}>⌄</Text>
-                      </Pressable>
-                      {openSelect === field.key ? (
-                        <View style={styles.options}>
-                          {field.options?.map((option) => (
-                            <Pressable
-                              key={option.value}
-                              style={styles.option}
-                              accessibilityRole="button"
-                              accessibilityLabel={option.label}
-                              onPress={() => { setValue(field.key, option.value); setOpenSelect(null); }}
-                            >
-                              <Text style={styles.inputText}>{option.label}</Text>
-                            </Pressable>
-                          ))}
-                        </View>
-                      ) : null}
-                    </View>
-                  ) : (
-                    <TextInput
-                      style={[styles.input, errors[field.key] && styles.inputError]}
-                      value={values[field.key] ?? ''}
-                      onChangeText={(value) => setValue(field.key, value)}
-                      placeholder={field.placeholder}
-                      placeholderTextColor="#9AA7A0"
-                      accessibilityLabel={field.label}
-                      accessibilityRole="none"
-                      keyboardType={field.type === 'number' ? 'numeric' : 'default'}
-                      secureTextEntry={field.secureTextEntry}
-                    />
-                  )}
-                  {errors[field.key] ? <Text style={styles.error}>{errors[field.key]}</Text> : null}
-                </View>
-              );
-            })}
-          </ScrollView>
-          <View style={styles.footer}>
-            <Pressable
-              style={styles.cancel}
-              onPress={onClose}
-              disabled={loading}
-              accessibilityRole="button"
-              accessibilityLabel="Cancelar"
-            >
-              <Text style={styles.cancelText}>Cancelar</Text>
-            </Pressable>
-            <Pressable
-              style={styles.submit}
-              onPress={submit}
-              disabled={loading}
-              accessibilityRole="button"
-              accessibilityLabel={submitLabel}
-            >
-              {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{submitLabel}</Text>}
-            </Pressable>
-          </View>
+                        ⚠ {fieldError}
+                      </Text>
+                    ) : null}
+                  </View>
+                );
+              })}
+            </ScrollView>
+            <View style={styles.footer}>
+              <Pressable
+                style={styles.cancel}
+                onPress={onClose}
+                disabled={loading}
+                accessibilityRole="button"
+                accessibilityLabel="Cancelar"
+              >
+                <Text style={styles.cancelText}>Cancelar</Text>
+              </Pressable>
+              <Pressable
+                style={styles.submit}
+                onPress={submit}
+                disabled={loading}
+                accessibilityRole="button"
+                accessibilityLabel={submitLabel}
+              >
+                {loading ? <ActivityIndicator color={Colors.textOnDark} /> : <Text style={styles.submitText}>{submitLabel}</Text>}
+              </Pressable>
+            </View>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -181,32 +203,32 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
 
 const styles = StyleSheet.create({
   keyboardAvoiding: { flex: 1 },
-  overlay: { alignItems: 'center', backgroundColor: 'rgba(15, 28, 20, 0.55)', flex: 1, justifyContent: 'center', padding: 14 },
+  overlay: { alignItems: 'center', backgroundColor: Colors.modalOverlayDark, flex: 1, justifyContent: 'center', padding: 14 },
   modal: { backgroundColor: Theme.colors.surface, borderRadius: 18, maxHeight: '92%', maxWidth: 760, overflow: 'hidden', width: '100%' },
   header: { alignItems: 'center', borderBottomColor: Theme.colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 20 },
   title: { color: Theme.colors.text, fontSize: 20, fontWeight: '800' },
-  close: { color: '#98A49E', fontSize: 30, lineHeight: 30 },
+  close: { color: Colors.textCloseMuted, fontSize: 30, lineHeight: 30 },
   form: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, padding: 18 },
   field: { flexGrow: 1, flexBasis: '100%', minWidth: 160, zIndex: 1 },
-  label: { color: '#344453', fontSize: 13, fontWeight: '700', marginBottom: 7 },
-  input: { alignItems: 'center', borderColor: '#DCE4DF', borderRadius: 10, borderWidth: 1, color: Theme.colors.text, flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 14, paddingVertical: 12 },
-  inputError: { backgroundColor: '#FFF5F5', borderColor: '#FF4D4F' },
-  imagePicker: { borderColor: '#DCE4DF', borderRadius: 10, borderWidth: 1, gap: 12, padding: 12 },
+  label: { color: Colors.textLabelDark, fontSize: 13, fontWeight: '700', marginBottom: 7 },
+  input: { alignItems: 'center', borderColor: Colors.borderField, borderRadius: 10, borderWidth: 1, color: Theme.colors.text, flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 14, paddingVertical: 12 },
+  inputError: { backgroundColor: Colors.dangerInputBg, borderColor: Colors.dangerInputBorder },
+  imagePicker: { borderColor: Colors.borderField, borderRadius: 10, borderWidth: 1, gap: 12, padding: 12 },
   imagePreview: { alignSelf: 'flex-start', borderRadius: 8, height: 110, width: 110 },
   imageActions: { alignItems: 'center', flexDirection: 'row', gap: 14 },
   imageButton: { backgroundColor: Theme.colors.primarySoft, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10 },
   imageButtonText: { color: Theme.colors.primaryDark, fontSize: 13, fontWeight: '700' },
   removeImage: { color: Theme.colors.danger, fontSize: 13, fontWeight: '700' },
   inputText: { color: Theme.colors.text, flex: 1, fontSize: 14 },
-  placeholder: { color: '#9AA7A0', flex: 1, fontSize: 14 },
+  placeholder: { color: Colors.textPlaceholder, flex: 1, fontSize: 14 },
   chevron: { color: Theme.colors.text, fontSize: 20 },
-  options: { backgroundColor: '#FFFFFF', borderColor: '#DCE4DF', borderWidth: 1, elevation: 4, marginTop: 2, position: 'absolute', width: '100%', zIndex: 100, ...Platform.select({ web: { boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.15)' }, default: {} }) },
+  options: { backgroundColor: Colors.surface, borderColor: Colors.borderField, borderWidth: 1, elevation: 4, marginTop: 2, position: 'absolute', width: '100%', zIndex: 100, ...Platform.select({ web: { boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.15)' }, default: {} }) },
   openField: { zIndex: 1000 },
-  option: { borderBottomColor: '#EEF2EF', borderBottomWidth: 1, padding: 13 },
+  option: { borderBottomColor: Colors.borderGreenRow, borderBottomWidth: 1, padding: 13 },
   footer: { borderTopColor: Theme.colors.border, borderTopWidth: 1, flexDirection: 'row', gap: 10, justifyContent: 'flex-end', padding: 18 },
-  cancel: { backgroundColor: '#F2F4F3', borderRadius: 10, paddingHorizontal: 20, paddingVertical: 12 },
-  cancelText: { color: '#41504A', fontWeight: '700' },
+  cancel: { backgroundColor: Colors.surfaceDisabled, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 12 },
+  cancelText: { color: Colors.textCancelDark, fontWeight: '700' },
   submit: { backgroundColor: Theme.colors.primary, borderRadius: 10, minWidth: 120, paddingHorizontal: 20, paddingVertical: 12 },
-  submitText: { color: '#FFFFFF', fontWeight: '800', textAlign: 'center' },
-  error: { color: '#FF3030', fontSize: 11, fontWeight: '700', marginTop: 5 },
+  submitText: { color: Colors.textOnDark, fontWeight: '800', textAlign: 'center' },
+  error: { color: Colors.dangerTextBright, fontSize: 11, fontWeight: '700', marginTop: 5 },
 });

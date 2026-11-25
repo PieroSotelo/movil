@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   Image,
   Pressable,
@@ -19,16 +19,20 @@ import LoadingState from '@/components/loading-state';
 import RecordActions from '@/components/record-actions';
 import SearchBar from '@/components/search-bar';
 import SectionHeader from '@/components/section-header';
-import { ScreenContainer } from '@/components/common';
+import { AppButton, ScreenContainer } from '@/components/common';
 import StatusBadge from '@/components/status-badge';
 import TopBar from '@/components/top-bar';
 import { ToastFeedback, type ToastType } from '@/components/common/toast-feedback';
 import SupplierAuditModal from '@/components/supplier/supplier-audit-modal';
 import SupplierCard from '@/components/supplier/supplier-card';
 import SupplierFormModal from '@/components/supplier/supplier-form-modal';
+import { Colors } from '@/constants/colors';
+import { APP_ROUTES } from '@/constants/config';
 import { Theme } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
+import { useEntityFilter } from '@/hooks/use-entity-filter';
 import { useResource } from '@/hooks/use-resource';
+import { useSupplierActions } from '@/hooks/use-supplier-actions';
 import {
   createSupplier,
   deleteSupplier,
@@ -36,7 +40,6 @@ import {
   restoreSupplier,
   updateSupplier,
 } from '@/services/suppliers.service';
-import { NativeDeviceService } from '@/services/native-device.service';
 import { NotificationService } from '@/services/notification.service';
 import { SupplierLocalService } from '@/services/supplier-local.service';
 import type { Supplier, SupplierInput } from '@/types';
@@ -50,26 +53,31 @@ export default function SuppliersScreen() {
   const isOffline = suppliersResource.data?.isOffline ?? false;
   const cacheDate = suppliersResource.data?.cacheDate ?? null;
   const cacheError = suppliersResource.data?.cacheError ?? null;
+  const networkError = suppliersResource.data?.networkError ?? null;
   const loadData = suppliersResource.reload;
   const photosResource = useResource(SupplierLocalService.getSupplierPhotosMap);
   const photosMap = photosResource.data ?? EMPTY_PHOTOS;
 
-  // Filtros y búsqueda
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState('Todos');
+  const getSearchText = useCallback(
+    (item: Supplier) => `${item.commercialName} ${item.ruc} ${item.address || ''}`,
+    []
+  );
+  const { query, setQuery, filter, setFilter, filteredItems } = useEntityFilter({
+    items: data,
+    getSearchText,
+  });
 
-  // Modales
   const [formVisible, setFormVisible] = useState(false);
   const [editing, setEditing] = useState<Supplier | null>(null);
   const [auditTarget, setAuditTarget] = useState<Supplier | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Toast Feedback no bloqueante
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [toastType, setToastType] = useState<ToastType>('info');
 
   const { isDesktop } = useBreakpoint();
+  const { triggerHaptic, callPhone } = useSupplierActions();
 
   const showToast = useCallback((message: string, type: ToastType = 'info') => {
     setToastMessage(message);
@@ -77,19 +85,6 @@ export default function SuppliersScreen() {
     setToastVisible(true);
   }, []);
 
-  // Filtrado reactivo por texto y estado
-  const filteredItems = useMemo(() => {
-    return data.filter((item) => {
-      const searchTarget = `${item.commercialName} ${item.ruc} ${item.address || ''}`.toLowerCase();
-      const matchesQuery = searchTarget.includes(query.toLowerCase());
-      const matchesFilter =
-        filter === 'Todos' ||
-        (filter === 'Activos' ? item.state === 'A' : item.state !== 'A');
-      return matchesQuery && matchesFilter;
-    });
-  }, [data, query, filter]);
-
-  // Guardado (Creación / Edición)
   const handleSubmit = async (payload: SupplierInput, photoUri: string | null) => {
     setSaving(true);
     let targetId: string;
@@ -101,9 +96,8 @@ export default function SuppliersScreen() {
         const created = await createSupplier(payload);
         targetId = created.id;
       }
-
     } catch (err) {
-      await NativeDeviceService.triggerHaptic('error');
+      await triggerHaptic('error');
       showToast(err instanceof Error ? err.message : 'No se pudo guardar el proveedor.', 'error');
       setSaving(false);
       return;
@@ -156,7 +150,6 @@ export default function SuppliersScreen() {
     }
   };
 
-  // Eliminación lógica
   const handleRemove = async (id: string) => {
     try {
       await deleteSupplier(id);
@@ -167,7 +160,6 @@ export default function SuppliersScreen() {
     }
   };
 
-  // Restauración
   const handleRestore = async (id: string) => {
     try {
       await restoreSupplier(id);
@@ -178,7 +170,6 @@ export default function SuppliersScreen() {
     }
   };
 
-  // Acciones para la vista de escritorio (DataTable)
   const desktopActions = (item: Supplier) => (
     <View style={styles.desktopActionsRow}>
       <Pressable
@@ -187,7 +178,7 @@ export default function SuppliersScreen() {
         accessibilityLabel="Recordatorio de auditoría"
         accessibilityRole="button"
       >
-        <Ionicons name="notifications-outline" size={17} color="#D97706" />
+        <Ionicons name="notifications-outline" size={17} color={Colors.warningAccent} />
       </Pressable>
       <RecordActions
         active={item.state === 'A'}
@@ -235,8 +226,10 @@ export default function SuppliersScreen() {
       render: (item: Supplier) => (
         <Pressable
           style={styles.tablePhoneRow}
-          onPress={() => item.phone && NativeDeviceService.callPhone(item.phone)}
+          onPress={() => item.phone && callPhone(item.phone)}
           disabled={!item.phone}
+          accessibilityRole="button"
+          accessibilityLabel={item.phone ? `Llamar a ${item.phone}` : 'Sin teléfono registrado'}
         >
           <Ionicons name="call-outline" size={13} color={item.phone ? Theme.colors.primary : Theme.colors.muted} />
           <Text style={[styles.tablePhoneText, !item.phone && styles.textMuted]}>
@@ -257,7 +250,6 @@ export default function SuppliersScreen() {
 
   return (
     <ScreenContainer>
-      {/* Toast Feedback animado superior */}
       <ToastFeedback
         visible={toastVisible}
         message={toastMessage}
@@ -275,20 +267,23 @@ export default function SuppliersScreen() {
             </View>
             <Pressable
               style={styles.reportButton}
-              onPress={() => router.push('/reportes')}
+              onPress={() => router.push(APP_ROUTES.reports)}
+              accessibilityRole="button"
+              accessibilityLabel="Ir a reportes"
             >
-              <Ionicons name="document-text-outline" size={16} color="#0F3D2E" />
+              <Ionicons name="document-text-outline" size={16} color={Colors.primary} />
               <Text style={styles.reportText}>Reportes</Text>
             </Pressable>
-            <Pressable
+            <AppButton
+              title="+ Nuevo proveedor"
+              variant="secondary"
               style={styles.addButton}
+              labelStyle={styles.addText}
               onPress={() => {
                 setEditing(null);
                 setFormVisible(true);
               }}
-            >
-              <Text style={styles.addText}>+ Nuevo proveedor</Text>
-            </Pressable>
+            />
           </View>
         }
       />
@@ -303,15 +298,15 @@ export default function SuppliersScreen() {
           />
         }
       >
-        {/* Banner de Modo Offline si aplica */}
         {isOffline && (
           <View style={styles.offlineBanner}>
-            <Ionicons name="cloud-offline-outline" size={20} color="#92400E" />
+            <Ionicons name="cloud-offline-outline" size={20} color={Colors.warningText} />
             <View style={{ flex: 1 }}>
               <Text style={styles.offlineBannerTitle}>Modo sin conexión activado</Text>
               <Text style={styles.offlineBannerSub}>
                 Mostrando datos guardados en la memoria local del dispositivo
                 {cacheDate ? ` (${new Date(cacheDate).toLocaleDateString()})` : ''}.
+                {networkError ? ` Motivo: ${networkError}` : ''}
               </Text>
             </View>
           </View>
@@ -328,14 +323,15 @@ export default function SuppliersScreen() {
           />
         ) : null}
 
-        {/* Encabezado y búsqueda móvil */}
         {!isDesktop && (
           <View style={styles.mobileActions}>
             <Pressable
               style={styles.reportButtonMobile}
-              onPress={() => router.push('/reportes')}
+              onPress={() => router.push(APP_ROUTES.reports)}
+              accessibilityRole="button"
+              accessibilityLabel="Ver reportes"
             >
-              <Ionicons name="document-text-outline" size={15} color="#0F3D2E" />
+              <Ionicons name="document-text-outline" size={15} color={Colors.primary} />
               <Text style={styles.reportText}>Ver Reportes</Text>
             </Pressable>
           </View>
@@ -360,21 +356,24 @@ export default function SuppliersScreen() {
           />
         )}
 
-        {/* Filtros de estado */}
         <FilterChips value={filter} onChange={setFilter} />
 
-        {/* Estados de carga y error */}
         {loading && !data.length ? <LoadingState label="Cargando proveedores..." /> : null}
 
-        {!loading && error && !data.length ? (
+        {!loading && error ? (
           <ErrorState message={error.message} onRetry={loadData} />
         ) : null}
 
         {!loading && !error && !filteredItems.length ? (
-          <EmptyState label="No se encontraron proveedores con los filtros actuales." />
+          <EmptyState
+            label={
+              data.length === 0
+                ? 'No hay proveedores registrados.'
+                : 'No se encontraron proveedores con los filtros actuales.'
+            }
+          />
         ) : null}
 
-        {/* Lista de Proveedores */}
         {filteredItems.length > 0 ? (
           isDesktop ? (
             <DataTable
@@ -404,7 +403,6 @@ export default function SuppliersScreen() {
         ) : null}
       </ScrollView>
 
-      {/* Modal especializado de Proveedor (Cámara, Galería, Borrador, Validación) */}
       <SupplierFormModal
         visible={formVisible}
         editing={editing}
@@ -417,7 +415,6 @@ export default function SuppliersScreen() {
         onSubmit={handleSubmit}
       />
 
-      {/* Modal para programar recordatorios nativos de auditoría */}
       <SupplierAuditModal
         visible={!!auditTarget}
         supplier={auditTarget}
@@ -461,7 +458,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   addText: {
-    color: '#FFFFFF',
+    color: Colors.textOnDark,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -469,8 +466,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#E8F5EC',
-    borderColor: '#A8D5B5',
+    backgroundColor: Colors.successSoft,
+    borderColor: Colors.successBorder,
     borderWidth: 1,
     borderRadius: 10,
     paddingHorizontal: 13,
@@ -481,8 +478,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#E8F5EC',
-    borderColor: '#A8D5B5',
+    backgroundColor: Colors.successSoft,
+    borderColor: Colors.successBorder,
     borderWidth: 1,
     borderRadius: 8,
     paddingVertical: 8,
@@ -494,7 +491,7 @@ const styles = StyleSheet.create({
     marginBottom: -5,
   },
   reportText: {
-    color: '#0F3D2E',
+    color: Colors.primary,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -502,8 +499,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FFFBEB',
-    borderColor: '#FDE68A',
+    backgroundColor: Colors.warningSoft,
+    borderColor: Colors.warningBorder,
     borderWidth: 1,
     borderRadius: Theme.radius.md,
     padding: 12,
@@ -511,11 +508,11 @@ const styles = StyleSheet.create({
   offlineBannerTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#92400E',
+    color: Colors.warningText,
   },
   offlineBannerSub: {
     fontSize: 11,
-    color: '#B45309',
+    color: Colors.warningTextMuted,
   },
   cacheWarning: {
     color: Theme.colors.danger,
@@ -547,7 +544,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   strongText: {
-    color: '#0F3D2E',
+    color: Colors.primary,
     fontSize: 14,
     fontWeight: '700',
   },

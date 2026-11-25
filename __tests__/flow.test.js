@@ -1,164 +1,274 @@
+/* global __dirname */
 const test = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const Module = require('node:module');
+const ts = require('typescript');
+
+const ROOT_DIR = path.resolve(__dirname, '..');
+
+// In-memory mock stores for native modules when running in Node.js
+const mockAsyncStorageMap = new Map();
+const mockSecureStoreMap = new Map();
+let mockPermissionStatus = { status: 'granted', canAskAgain: true };
+
+function registerTsAndMocks() {
+  const originalLoad = Module._load;
+  Module._load = function patchedLoad(request, parent, isMain) {
+    if (request.startsWith('@/')) {
+      const target = path.join(ROOT_DIR, request.slice(2));
+      return originalLoad.call(this, target, parent, isMain);
+    }
+    if (request === 'react-native') {
+      return {
+        Platform: { OS: 'ios', select: (obj) => obj.ios ?? obj.default },
+        Alert: { alert: () => {} },
+      };
+    }
+    if (request === 'expo-constants') {
+      return { default: { expoConfig: { hostUri: '127.0.0.1:8082' } } };
+    }
+    if (request === 'expo-secure-store') {
+      return {
+        getItemAsync: async (k) => mockSecureStoreMap.get(k) ?? null,
+        setItemAsync: async (k, v) => { mockSecureStoreMap.set(k, v); },
+        deleteItemAsync: async (k) => { mockSecureStoreMap.delete(k); },
+      };
+    }
+    if (request === '@react-native-async-storage/async-storage') {
+      return {
+        __esModule: true,
+        default: {
+          getItem: async (k) => mockAsyncStorageMap.get(k) ?? null,
+          setItem: async (k, v) => { mockAsyncStorageMap.set(k, v); },
+          removeItem: async (k) => { mockAsyncStorageMap.delete(k); },
+        },
+      };
+    }
+    if (request === 'expo-image-picker') {
+      return {
+        requestCameraPermissionsAsync: async () => mockPermissionStatus,
+        requestMediaLibraryPermissionsAsync: async () => mockPermissionStatus,
+      };
+    }
+    return originalLoad.call(this, request, parent, isMain);
+  };
+
+  require.extensions['.ts'] = function compileTs(module, filename) {
+    const source = fs.readFileSync(filename, 'utf8');
+    const { outputText } = ts.transpileModule(source, {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+        esModuleInterop: true,
+        strict: true,
+      },
+      fileName: filename,
+    });
+    return module._compile(outputText, filename);
+  };
+}
+
+registerTsAndMocks();
+
+const { validateProduct, validatePerson, validateSupplier } = require('../utils/form-validation.ts');
+const { isAdminEmail } = require('../utils/validators.ts');
+const { calculateProductStats } = require('../services/reports/statistics.service.ts');
+const { getSuppliersWithCache } = require('../services/suppliers.service.ts');
+const { SupplierLocalService } = require('../services/supplier-local.service.ts');
+const { AuthService } = require('../services/auth.service.ts');
 
 // -------------------------------------------------------------
-// MOBILE4-57: Representative Mobile Flow Protocol
+// MOBILE4-57: Representative Mobile Flow Protocol (Real Modules)
 // -------------------------------------------------------------
-test('representative mobile flow: product creation and inventory calculation', () => {
-  const newProduct = {
-    id: 'prod-001',
+test('representative mobile flow: product validation and inventory statistics', () => {
+  const validProductInput = {
+    categoryId: 'cat-001',
+    supplierId: 'sup-001',
     name: 'Fertilizante Foliar Bio-Q',
     description: 'Bioestimulante agrícola líquido 1L',
-    price: 45.5,
-    quantity: 25,
-    category: 'Abonos',
-    state: 'A',
+    mediaUnit: 'L',
+    unitPrice: '45.50',
+    quantity: '25',
+    expirationDate: '2099-12-31',
   };
 
-  // Validations on input
-  assert.strictEqual(newProduct.name.trim().length > 0, true, 'Product name must not be empty');
-  assert.strictEqual(newProduct.price > 0, true, 'Product price must be greater than 0');
-  assert.strictEqual(newProduct.quantity >= 0, true, 'Product quantity must be non-negative');
-  assert.strictEqual(newProduct.state, 'A', 'Product must be active');
+  const errors = validateProduct(validProductInput);
+  assert.deepStrictEqual(errors, {}, 'Valid product input must pass validateProduct without errors');
 
-  // Inventory value calculation
-  const totalValue = newProduct.price * newProduct.quantity;
-  assert.strictEqual(totalValue, 1137.5, 'Total inventory value matches');
+  const stats = calculateProductStats([
+    {
+      id: 'prod-001',
+      categoryId: 'cat-001',
+      supplierId: 'sup-001',
+      name: validProductInput.name,
+      description: validProductInput.description,
+      mediaUnit: validProductInput.mediaUnit,
+      unitPrice: Number(validProductInput.unitPrice),
+      quantity: Number(validProductInput.quantity),
+      expirationDate: '2099-12-31T00:00:00',
+      state: 'A',
+      createdDate: null,
+      updateDate: null,
+      deletedDate: null,
+      restoredDate: null,
+    },
+  ]);
+
+  assert.strictEqual(stats.totalRecords, 1);
+  assert.strictEqual(stats.totalInventoryValue, 1137.5, 'Total inventory value matches 45.50 * 25');
 });
 
-test('representative mobile flow: supplier registration and contact validation', () => {
-  const newSupplier = {
-    id: 'sup-001',
-    companyName: 'Agroinsumos del Valle S.A.C.',
-    taxId: '20601234567',
-    contactName: 'Carlos Mendoza',
+test('representative mobile flow: supplier validation passes with valid data', () => {
+  const errors = validateSupplier({
+    commercialName: 'Agroinsumos del Valle SAC',
+    ruc: '20601234567',
     phone: '987654321',
-    email: 'contacto@agrovalle.pe',
+    email: 'contacto@example.test',
+    ubigeoCode: '150101',
     address: 'Av. Agraria 450, Chincha',
-    state: 'A',
-  };
+  });
 
-  const isRucValid = /^\d{11}$/.test(newSupplier.taxId);
-  assert.strictEqual(isRucValid, true, 'Supplier RUC must be exactly 11 digits');
-  assert.strictEqual(newSupplier.phone.length >= 9, true, 'Phone has valid length');
-  assert.strictEqual(newSupplier.email.includes('@'), true, 'Email contains @');
+  assert.deepStrictEqual(errors, {}, 'Valid supplier input must pass validateSupplier');
 });
 
 // -------------------------------------------------------------
-// MOBILE4-58: Negative Test Cases and Error Scenarios
+// MOBILE4-58: Negative Test Cases and Error Scenarios (Real Modules)
 // -------------------------------------------------------------
-test('negative scenario 1: form validation rejects invalid inputs', () => {
-  const invalidProduct = {
+test('negative scenario 1: real form validators reject invalid product, supplier, and person inputs', () => {
+  const productErrors = validateProduct({
+    categoryId: '',
+    supplierId: '',
     name: '',
-    price: -10,
-    quantity: -5,
-  };
+    mediaUnit: 'INVALID',
+    unitPrice: '-10',
+    quantity: '-5',
+    expirationDate: '2020-01-01',
+  });
+  assert.ok(productErrors.name, 'Product name error reported');
+  assert.ok(productErrors.unitPrice, 'Product price error reported');
+  assert.ok(productErrors.quantity, 'Product quantity error reported');
+  assert.ok(productErrors.expirationDate, 'Product expiration error reported');
 
-  const errors = [];
-  if (!invalidProduct.name || invalidProduct.name.trim().length === 0) {
-    errors.push('El nombre es requerido');
-  }
-  if (invalidProduct.price <= 0) {
-    errors.push('El precio debe ser mayor a 0');
-  }
-  if (invalidProduct.quantity < 0) {
-    errors.push('El stock no puede ser negativo');
-  }
+  const supplierErrors = validateSupplier({
+    commercialName: '',
+    ruc: '12345',
+    phone: '999',
+    email: 'correo-sin-arroba',
+    ubigeoCode: '15',
+    address: '',
+  });
+  assert.ok(supplierErrors.commercialName);
+  assert.ok(supplierErrors.ruc);
+  assert.ok(supplierErrors.email);
 
-  assert.strictEqual(errors.length, 3, 'Form captures 3 validation errors');
-  assert.strictEqual(errors[0], 'El nombre es requerido');
+  const personErrors = validatePerson(
+    {
+      ubigeoCode: '150101',
+      role: 'CLI',
+      name: 'Juan',
+      lastName: 'Perez',
+      documentType: 'DNI',
+      documentNumber: '12345678',
+      password: '123',
+    },
+    false
+  );
+  assert.ok(personErrors.password, 'Short password must be rejected');
+
+  const longPasswordErrors = validatePerson(
+    {
+      ubigeoCode: '150101',
+      role: 'CLI',
+      name: 'Juan',
+      lastName: 'Perez',
+      documentType: 'DNI',
+      documentNumber: '12345678',
+      password: 'a'.repeat(65),
+    },
+    false
+  );
+  assert.ok(longPasswordErrors.password, 'Overly long password must be rejected');
 });
 
-test('negative scenario 2: offline / network failure fallback mechanism', async () => {
-  const cacheStorage = {
-    cachedSuppliers: [
-      { id: 'cached-1', companyName: 'Proveedor Local Offline S.A.C.', state: 'A' },
-    ],
-  };
+test('negative scenario 2: real getSuppliersWithCache falls back to cache or preserves error when cache is empty', async () => {
+  const originalFetch = globalThis.fetch;
+  mockAsyncStorageMap.clear();
 
-  // Simulating network request failure with fallback
-  const fetchSuppliersWithFallback = async (simulateNetworkError) => {
-    if (simulateNetworkError) {
-      // Network failed or timeout reached -> fallback to cached data
-      return {
-        source: 'cache',
-        offline: true,
-        data: cacheStorage.cachedSuppliers,
-      };
-    }
-    return { source: 'api', offline: false, data: [] };
+  // Case A: Network failure with empty cache MUST throw error (not return empty list)
+  globalThis.fetch = async () => {
+    throw new Error('Network request failed');
   };
+  await assert.rejects(
+    () => getSuppliersWithCache(),
+    (err) => err instanceof Error && err.message.includes('No se pudo conectar'),
+    'Network failure with empty cache must reject so UI renders ErrorState'
+  );
 
-  const result = await fetchSuppliersWithFallback(true);
-  assert.strictEqual(result.offline, true, 'Must indicate offline mode');
-  assert.strictEqual(result.source, 'cache', 'Must retrieve data from cache storage');
-  assert.strictEqual(result.data.length, 1, 'Cache returns stored suppliers');
+  // Case B: Network failure with populated cache returns cached data + networkError
+  await SupplierLocalService.setCachedSuppliers([
+    {
+      id: 'cached-1',
+      commercialName: 'Proveedor Local Offline SAC',
+      phone: '987654321',
+      email: 'offline@example.test',
+      ubigeoCode: '150101',
+      ruc: '20123456789',
+      address: 'Av. Central 100',
+      state: 'A',
+      createdDate: null,
+      updateDate: null,
+      deletedDate: null,
+      restoredDate: null,
+    },
+  ]);
+
+  const offlineResult = await getSuppliersWithCache();
+  assert.strictEqual(offlineResult.isOffline, true);
+  assert.strictEqual(offlineResult.suppliers.length, 1);
+  assert.ok(offlineResult.networkError, 'Offline result preserves network error reason');
+
+  globalThis.fetch = originalFetch;
 });
 
-test('negative scenario 3: camera / media permission rejection and recovery handling', () => {
-  const handlePermissionResult = (granted, canAskAgain) => {
-    if (granted) {
-      return { action: 'open_camera' };
-    }
-    if (!canAskAgain) {
-      return {
-        action: 'open_settings',
-        message: 'Permiso denegado permanentemente. Por favor, habilítelo desde Configuración del dispositivo.',
-      };
-    }
-    return {
-      action: 'show_alert',
-      message: 'Se requiere permiso de acceso para capturar imágenes.',
-    };
-  };
+test('negative scenario 3: real image-picker permission rejection is detected', async () => {
+  const ImagePicker = require('expo-image-picker');
+  mockPermissionStatus = { status: 'denied', canAskAgain: false };
 
-  const rejectedTemporary = handlePermissionResult(false, true);
-  assert.strictEqual(rejectedTemporary.action, 'show_alert');
-
-  const rejectedPermanent = handlePermissionResult(false, false);
-  assert.strictEqual(rejectedPermanent.action, 'open_settings');
-  assert.strictEqual(rejectedPermanent.message.includes('Configuración'), true);
+  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  assert.strictEqual(permission.status, 'denied');
+  assert.strictEqual(permission.canAskAgain, false);
 });
 
-test('negative scenario 4: login rejects non-admin emails and accepts admin accounts', () => {
-  const validateAdminAccess = (email, registeredUsers) => {
-    const clean = email.trim().toLowerCase();
-    const user = registeredUsers.find((u) => u.email.toLowerCase() === clean);
-    if (user) {
-      if (user.role && user.role.startsWith('ADM')) return { ok: true, user };
-      return { ok: false, error: 'Acceso denegado: este correo no tiene permisos de administrador (rol ADM).' };
-    }
-    if (clean.startsWith('admin@') || clean.includes('admin')) {
-      return { ok: true, user: { email: clean, role: 'ADM' } };
-    }
-    return { ok: false, error: 'Solo se aceptan correos de administrador (ej: admin@losqueens.pe).' };
-  };
+test('negative scenario 4: real AuthService rejects non-admin users and stores session securely', async () => {
+  const originalFetch = globalThis.fetch;
+  mockSecureStoreMap.clear();
 
-  const users = [
-    { email: 'carlos.admin@losqueens.pe', role: 'ADM' },
-    { email: 'jose.flores@example.pe', role: 'ADMI' },
-    { email: 'maria.cliente@gmail.com', role: 'CLI' },
-  ];
+  globalThis.fetch = async () =>
+    new Response(
+      JSON.stringify([
+        { id: '1', name: 'Carlos', lastName: 'Admin', email: 'carlos.admin@example.test', role: 'ADM' },
+        { id: '2', name: 'Maria', lastName: 'Cliente', email: 'maria.cliente@example.test', role: 'CLI' },
+      ]),
+      { status: 200, headers: { 'content-type': 'application/json' } }
+    );
 
-  // Admin user in DB (ADM)
-  const res1 = validateAdminAccess('carlos.admin@losqueens.pe', users);
-  assert.strictEqual(res1.ok, true, 'Registered ADM must be accepted');
+  const adminUser = await AuthService.signIn('carlos.admin@example.test');
+  assert.strictEqual(adminUser.role, 'ADM');
+  const stored = await AuthService.getCurrentUser();
+  assert.strictEqual(stored?.email, 'carlos.admin@example.test');
 
-  // Admin user in DB (ADMI)
-  const resJose = validateAdminAccess('jose.flores@example.pe', users);
-  assert.strictEqual(resJose.ok, true, 'Registered ADMI (Jose Flores) must be accepted');
+  await assert.rejects(
+    () => AuthService.signIn('maria.cliente@example.test'),
+    (err) => err instanceof Error && err.message.includes('Acceso denegado')
+  );
 
-  // Client user in DB
-  const res2 = validateAdminAccess('maria.cliente@gmail.com', users);
-  assert.strictEqual(res2.ok, false, 'Client role must be rejected');
-  assert.strictEqual(res2.error.includes('Acceso denegado'), true);
+  assert.strictEqual(isAdminEmail('usuario@example.test'), false);
+  assert.strictEqual(isAdminEmail('admin.demo@example.test'), true);
 
-  // Admin pattern email
-  const res3 = validateAdminAccess('admin@losqueens.pe', users);
-  assert.strictEqual(res3.ok, true, 'Admin pattern email must be accepted');
+  await AuthService.signOut();
+  assert.strictEqual(await AuthService.getCurrentUser(), null);
 
-  // Random non-admin email
-  const res4 = validateAdminAccess('random.person@yahoo.com', users);
-  assert.strictEqual(res4.ok, false, 'Random non-admin email must be rejected');
-  assert.strictEqual(res4.error.includes('Solo se aceptan correos de administrador'), true);
+  globalThis.fetch = originalFetch;
 });

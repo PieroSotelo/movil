@@ -8,7 +8,7 @@ export const Theme = {
     surface: Colors.surface,
     primary: Colors.primary,
     primaryDark: Colors.primaryDark,
-    primarySoft: '#E6EFEA',
+    primarySoft: Colors.primaryTint,
     gold: Colors.gold,
     text: Colors.text,
     muted: Colors.muted,

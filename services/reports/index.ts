@@ -1,4 +1,4 @@
-export * from './estadisticas.service';
+export * from './statistics.service';
 export * from './pdf-export.service';
 export * from './excel-export.service';
 export * from './csv-export.service';

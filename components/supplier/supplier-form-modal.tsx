@@ -14,10 +14,10 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { Colors } from '../../constants/colors';
 import { Theme } from '../../constants/theme';
+import { type SupplierDraft, useSupplierDraft } from '../../hooks/use-supplier-draft';
 import type { Supplier, SupplierInput } from '@/types';
-import { NativeDeviceService } from '../../services/native-device.service';
-import { SupplierDraft, SupplierLocalService } from '../../services/supplier-local.service';
 import { FormErrors, validateSupplier } from '../../utils/form-validation';
 import { showMessage } from '@/utils/feedback';
 
@@ -51,7 +51,7 @@ export default function SupplierFormModal({
   const [draftNoticeVisible, setDraftNoticeVisible] = useState(false);
   const [draftError, setDraftError] = useState<string | null>(null);
 
-  // Evitar auto-guardado mientras se inicializa
+  const { triggerHaptic, loadDraft, saveDraft, clearDraft } = useSupplierDraft();
   const isInitialized = useRef(false);
 
   const resetFields = useCallback(() => {
@@ -68,7 +68,6 @@ export default function SupplierFormModal({
   useEffect(() => {
     if (visible) {
       if (editing) {
-        // Sanitizar puntos en el nombre (el backend Spring Boot prohíbe puntos con ^[\p{L}\s-]+$)
         const cleanName = (editing.commercialName || '').replace(/\./g, '');
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setCommercialName(cleanName);
@@ -82,8 +81,7 @@ export default function SupplierFormModal({
         setDraftNoticeVisible(false);
         isInitialized.current = true;
       } else {
-        // Modo creación: verificar si existe un borrador guardado en AsyncStorage
-        void SupplierLocalService.getSupplierDraft()
+        void loadDraft()
           .then((draft) => {
             if (draft && !draft.isEditing) {
               setSavedDraft(draft);
@@ -100,16 +98,14 @@ export default function SupplierFormModal({
       isInitialized.current = false;
       setDraftNoticeVisible(false);
     }
-  }, [visible, editing, initialPhotoUri, resetFields]);
+  }, [visible, editing, initialPhotoUri, resetFields, loadDraft]);
 
-  // Guardado automático del borrador en AsyncStorage cuando cambian los valores
   useEffect(() => {
     if (!visible || !isInitialized.current || editing) return;
 
-    // Solo guardar si hay al menos un campo con datos
     if (commercialName || ruc || phone || email || ubigeoCode || address || photoUri) {
       const timer = setTimeout(() => {
-        void SupplierLocalService.saveSupplierDraft({
+        void saveDraft({
           commercialName,
           ruc,
           phone,
@@ -126,11 +122,11 @@ export default function SupplierFormModal({
       }, 400);
       return () => clearTimeout(timer);
     }
-  }, [commercialName, ruc, phone, email, ubigeoCode, address, photoUri, visible, editing]);
+  }, [commercialName, ruc, phone, email, ubigeoCode, address, photoUri, visible, editing, saveDraft]);
 
   const handleRestoreDraft = async () => {
     if (!savedDraft) return;
-    await NativeDeviceService.triggerHaptic('medium');
+    await triggerHaptic('medium');
     setCommercialName(savedDraft.commercialName || '');
     setRuc(savedDraft.ruc || '');
     setPhone(savedDraft.phone || '');
@@ -142,9 +138,9 @@ export default function SupplierFormModal({
   };
 
   const handleDiscardDraft = async () => {
-    await NativeDeviceService.triggerHaptic('light');
+    await triggerHaptic('light');
     try {
-      await SupplierLocalService.clearSupplierDraft();
+      await clearDraft();
       setSavedDraft(null);
       setDraftNoticeVisible(false);
       setDraftError(null);
@@ -153,15 +149,12 @@ export default function SupplierFormModal({
     }
   };
 
-  /**
-   * Toma foto usando la cámara nativa del dispositivo
-   */
   const handleTakePhoto = async () => {
-    await NativeDeviceService.triggerHaptic('light');
+    await triggerHaptic('light');
     try {
       const { status, canAskAgain } = await ImagePicker.requestCameraPermissionsAsync();
       if (status !== 'granted') {
-        await NativeDeviceService.triggerHaptic('error');
+        await triggerHaptic('error');
         showMessage(
           'Permiso de cámara requerido',
           canAskAgain
@@ -179,24 +172,21 @@ export default function SupplierFormModal({
       });
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
-        await NativeDeviceService.triggerHaptic('success');
+        await triggerHaptic('success');
         setPhotoUri(result.assets[0].uri);
       }
     } catch (error: unknown) {
-      await NativeDeviceService.triggerHaptic('error');
+      await triggerHaptic('error');
       showMessage('Error', error instanceof Error ? error.message : 'No se pudo abrir la cámara.');
     }
   };
 
-  /**
-   * Selecciona una imagen de la galería de fotos del dispositivo
-   */
   const handlePickFromGallery = async () => {
-    await NativeDeviceService.triggerHaptic('light');
+    await triggerHaptic('light');
     try {
       const { status, canAskAgain } = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (status !== 'granted') {
-        await NativeDeviceService.triggerHaptic('error');
+        await triggerHaptic('error');
         showMessage(
           'Permiso de galería requerido',
           canAskAgain
@@ -214,17 +204,17 @@ export default function SupplierFormModal({
       });
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
-        await NativeDeviceService.triggerHaptic('success');
+        await triggerHaptic('success');
         setPhotoUri(result.assets[0].uri);
       }
     } catch (error: unknown) {
-      await NativeDeviceService.triggerHaptic('error');
+      await triggerHaptic('error');
       showMessage('Error', error instanceof Error ? error.message : 'No se pudo acceder a la galería de fotos.');
     }
   };
 
   const handleRemovePhoto = async () => {
-    await NativeDeviceService.triggerHaptic('light');
+    await triggerHaptic('light');
     setPhotoUri(null);
   };
 
@@ -249,11 +239,11 @@ export default function SupplierFormModal({
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) {
-      await NativeDeviceService.triggerHaptic('error');
+      await triggerHaptic('error');
       return;
     }
 
-    await NativeDeviceService.triggerHaptic('medium');
+    await triggerHaptic('medium');
     const payload: SupplierInput = {
       commercialName: cleanName,
       ruc: cleanRuc,
@@ -274,211 +264,343 @@ export default function SupplierFormModal({
       >
         <View style={styles.overlay}>
           <View style={styles.modal}>
-          {/* Header */}
-          <View style={styles.header}>
-            <View style={styles.headerTextContainer}>
-              <Text style={styles.title}>{editing ? 'Editar Proveedor' : 'Nuevo Proveedor Agrícola'}</Text>
-              <Text style={styles.subtitle}>
-                {editing ? 'Actualiza los datos del proveedor homologado' : 'Registra un distribuidor o contacto de insumos'}
+            <View style={styles.header}>
+              <View style={styles.headerTextContainer}>
+                <Text style={styles.title}>{editing ? 'Editar Proveedor' : 'Nuevo Proveedor Agrícola'}</Text>
+                <Text style={styles.subtitle}>
+                  {editing ? 'Actualiza los datos del proveedor homologado' : 'Registra un distribuidor o contacto de insumos'}
+                </Text>
+              </View>
+              <Pressable
+                onPress={onClose}
+                style={styles.closeBtn}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Cerrar formulario de proveedor"
+              >
+                <Ionicons name="close" size={24} color={Theme.colors.muted} />
+              </Pressable>
+            </View>
+
+            {draftError ? (
+              <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorText}>
+                ⚠ No se pudo acceder al borrador local: {draftError}
               </Text>
-            </View>
-            <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={10}>
-              <Ionicons name="close" size={24} color={Theme.colors.muted} />
-            </Pressable>
-          </View>
-
-          {/* Banner de Borrador Inteligente */}
-          {draftError ? (
-            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorText}>
-              No se pudo acceder al borrador local: {draftError}
-            </Text>
-          ) : null}
-          {draftNoticeVisible && savedDraft && (
-            <View style={styles.draftBanner}>
-              <View style={styles.draftBannerContent}>
-                <Ionicons name="document-text-outline" size={20} color="#92400E" />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.draftBannerTitle}>Borrador no guardado disponible</Text>
-                  <Text style={styles.draftBannerSub}>
-                    Existe información previa de &quot;{savedDraft.commercialName || 'Proveedor'}&quot;.
-                  </Text>
+            ) : null}
+            {draftNoticeVisible && savedDraft && (
+              <View style={styles.draftBanner}>
+                <View style={styles.draftBannerContent}>
+                  <Ionicons name="document-text-outline" size={20} color={Colors.warningText} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.draftBannerTitle}>Borrador no guardado disponible</Text>
+                    <Text style={styles.draftBannerSub}>
+                      Existe información previa de &quot;{savedDraft.commercialName || 'Proveedor'}&quot;.
+                    </Text>
+                  </View>
                 </View>
-              </View>
-              <View style={styles.draftBannerActions}>
-                <Pressable style={styles.draftRestoreBtn} onPress={handleRestoreDraft}>
-                  <Text style={styles.draftRestoreText}>Recuperar</Text>
-                </Pressable>
-                <Pressable style={styles.draftDiscardBtn} onPress={handleDiscardDraft}>
-                  <Text style={styles.draftDiscardText}>Descartar</Text>
-                </Pressable>
-              </View>
-            </View>
-          )}
-
-          {/* Formulario */}
-          <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} keyboardShouldPersistTaps="handled">
-            {/* Sección Multimedia / Documental */}
-            <View style={styles.sectionCard}>
-              <Text style={styles.sectionTitle}>Ficha RUC / Fachada / Logo</Text>
-              <Text style={styles.sectionSubtitle}>
-                Captura una evidencia visual del proveedor para consulta en campo
-              </Text>
-
-              {photoUri ? (
-                <View style={styles.previewContainer}>
-                  <Image source={{ uri: photoUri }} style={styles.photoPreview} resizeMode="cover" />
-                  <Pressable style={styles.removePhotoButton} onPress={handleRemovePhoto}>
-                    <Ionicons name="trash-outline" size={16} color="#FFFFFF" />
-                    <Text style={styles.removePhotoText}>Quitar foto</Text>
+                <View style={styles.draftBannerActions}>
+                  <Pressable
+                    style={styles.draftRestoreBtn}
+                    onPress={handleRestoreDraft}
+                    accessibilityRole="button"
+                    accessibilityLabel="Recuperar borrador de proveedor"
+                  >
+                    <Text style={styles.draftRestoreText}>Recuperar</Text>
+                  </Pressable>
+                  <Pressable
+                    style={styles.draftDiscardBtn}
+                    onPress={handleDiscardDraft}
+                    accessibilityRole="button"
+                    accessibilityLabel="Descartar borrador de proveedor"
+                  >
+                    <Text style={styles.draftDiscardText}>Descartar</Text>
                   </Pressable>
                 </View>
-              ) : (
-                <View style={styles.photoActionsRow}>
-                  <Pressable style={styles.photoPickerBtn} onPress={handleTakePhoto}>
-                    <View style={styles.photoIconCircle}>
-                      <Ionicons name="camera-outline" size={20} color={Theme.colors.primaryDark} />
-                    </View>
-                    <Text style={styles.photoPickerLabel}>Tomar foto</Text>
-                  </Pressable>
+              </View>
+            )}
 
-                  <Pressable style={styles.photoPickerBtn} onPress={handlePickFromGallery}>
-                    <View style={styles.photoIconCircle}>
-                      <Ionicons name="images-outline" size={20} color={Theme.colors.primaryDark} />
-                    </View>
-                    <Text style={styles.photoPickerLabel}>Elegir de galería</Text>
-                  </Pressable>
-                </View>
-              )}
-            </View>
+            <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} keyboardShouldPersistTaps="handled">
+              <View style={styles.sectionCard}>
+                <Text style={styles.sectionTitle}>Ficha RUC / Fachada / Logo</Text>
+                <Text style={styles.sectionSubtitle}>
+                  Captura una evidencia visual del proveedor para consulta en campo
+                </Text>
 
-            {/* Campos de texto */}
-            <View style={styles.fieldsContainer}>
-              <View style={styles.fieldGroup}>
-                <View style={styles.labelRow}>
-                  <Text style={styles.label}>Nombre comercial *</Text>
-                  <Text style={styles.helperText}>(sin puntos, ej: EIRL o SAC)</Text>
-                </View>
-                <TextInput
-                  style={[styles.input, errors.commercialName && styles.inputError]}
-                  placeholder="Ej: Agroquimica del Valle SAC"
-                  placeholderTextColor="#9AA7A0"
-                  value={commercialName}
-                  onChangeText={(val) => {
-                    const clean = val.replace(/\./g, '');
-                    setCommercialName(clean);
-                    if (errors.commercialName) setErrors((prev) => ({ ...prev, commercialName: '' }));
-                  }}
-                />
-                {errors.commercialName ? <Text style={styles.errorText}>{errors.commercialName}</Text> : null}
+                {photoUri ? (
+                  <View style={styles.previewContainer}>
+                    <Image source={{ uri: photoUri }} style={styles.photoPreview} resizeMode="cover" />
+                    <Pressable
+                      style={styles.removePhotoButton}
+                      onPress={handleRemovePhoto}
+                      accessibilityRole="button"
+                      accessibilityLabel="Quitar foto del proveedor"
+                    >
+                      <Ionicons name="trash-outline" size={16} color={Colors.textOnDark} />
+                      <Text style={styles.removePhotoText}>Quitar foto</Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  <View style={styles.photoActionsRow}>
+                    <Pressable
+                      style={styles.photoPickerBtn}
+                      onPress={handleTakePhoto}
+                      accessibilityRole="button"
+                      accessibilityLabel="Tomar foto con cámara"
+                    >
+                      <View style={styles.photoIconCircle}>
+                        <Ionicons name="camera-outline" size={20} color={Theme.colors.primaryDark} />
+                      </View>
+                      <Text style={styles.photoPickerLabel}>Tomar foto</Text>
+                    </Pressable>
+
+                    <Pressable
+                      style={styles.photoPickerBtn}
+                      onPress={handlePickFromGallery}
+                      accessibilityRole="button"
+                      accessibilityLabel="Elegir foto de galería"
+                    >
+                      <View style={styles.photoIconCircle}>
+                        <Ionicons name="images-outline" size={20} color={Theme.colors.primaryDark} />
+                      </View>
+                      <Text style={styles.photoPickerLabel}>Elegir de galería</Text>
+                    </Pressable>
+                  </View>
+                )}
               </View>
 
-              <View style={styles.fieldGroup}>
-                <Text style={styles.label}>RUC (11 dígitos) *</Text>
-                <TextInput
-                  style={[styles.input, errors.ruc && styles.inputError]}
-                  placeholder="20123456789"
-                  placeholderTextColor="#9AA7A0"
-                  keyboardType="numeric"
-                  maxLength={11}
-                  value={ruc}
-                  onChangeText={(val) => {
-                    setRuc(val);
-                    if (errors.ruc) setErrors((prev) => ({ ...prev, ruc: '' }));
-                  }}
-                />
-                {errors.ruc ? <Text style={styles.errorText}>{errors.ruc}</Text> : null}
-              </View>
-
-              <View style={styles.rowFields}>
-                <View style={[styles.fieldGroup, styles.rowField]}>
-                  <Text style={styles.label}>Teléfono (9 dígitos) *</Text>
+              <View style={styles.fieldsContainer}>
+                <View style={styles.fieldGroup}>
+                  <View style={styles.labelRow}>
+                    <Text nativeID="supplier-commercialName-label" style={styles.label}>
+                      Nombre comercial *
+                    </Text>
+                    <Text style={styles.helperText}>(sin puntos, ej: EIRL o SAC)</Text>
+                  </View>
                   <TextInput
-                    style={[styles.input, errors.phone && styles.inputError]}
-                    placeholder="987654321"
-                    placeholderTextColor="#9AA7A0"
-                    keyboardType="phone-pad"
-                    maxLength={9}
-                    value={phone}
+                    style={[styles.input, errors.commercialName && styles.inputError]}
+                    placeholder="Ej: Agroquimica del Valle SAC"
+                    placeholderTextColor={Colors.textPlaceholder}
+                    accessibilityLabel="Nombre comercial"
+                    accessibilityRole="none"
+                    accessibilityLabelledBy={
+                      errors.commercialName
+                        ? ['supplier-commercialName-label', 'supplier-commercialName-error']
+                        : 'supplier-commercialName-label'
+                    }
+                    accessibilityHint={errors.commercialName ? `Error: ${errors.commercialName}` : undefined}
+                    value={commercialName}
                     onChangeText={(val) => {
-                      setPhone(val);
-                      if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
+                      const clean = val.replace(/\./g, '');
+                      setCommercialName(clean);
+                      if (errors.commercialName) setErrors((prev) => ({ ...prev, commercialName: '' }));
                     }}
                   />
-                  {errors.phone ? <Text style={styles.errorText}>{errors.phone}</Text> : null}
+                  {errors.commercialName ? (
+                    <Text
+                      nativeID="supplier-commercialName-error"
+                      accessibilityRole="alert"
+                      accessibilityLiveRegion="polite"
+                      style={styles.errorText}
+                    >
+                      ⚠ {errors.commercialName}
+                    </Text>
+                  ) : null}
                 </View>
 
-                <View style={[styles.fieldGroup, styles.rowField]}>
-                  <Text style={styles.label}>Código Ubigeo (6 dígitos) *</Text>
+                <View style={styles.fieldGroup}>
+                  <Text nativeID="supplier-ruc-label" style={styles.label}>RUC (11 dígitos) *</Text>
                   <TextInput
-                    style={[styles.input, errors.ubigeoCode && styles.inputError]}
-                    placeholder="150101"
-                    placeholderTextColor="#9AA7A0"
+                    style={[styles.input, errors.ruc && styles.inputError]}
+                    placeholder="20123456789"
+                    placeholderTextColor={Colors.textPlaceholder}
+                    accessibilityLabel="RUC de 11 dígitos"
+                    accessibilityRole="none"
+                    accessibilityLabelledBy={
+                      errors.ruc ? ['supplier-ruc-label', 'supplier-ruc-error'] : 'supplier-ruc-label'
+                    }
+                    accessibilityHint={errors.ruc ? `Error: ${errors.ruc}` : undefined}
                     keyboardType="numeric"
-                    maxLength={6}
-                    value={ubigeoCode}
+                    maxLength={11}
+                    value={ruc}
                     onChangeText={(val) => {
-                      setUbigeoCode(val);
-                      if (errors.ubigeoCode) setErrors((prev) => ({ ...prev, ubigeoCode: '' }));
+                      setRuc(val);
+                      if (errors.ruc) setErrors((prev) => ({ ...prev, ruc: '' }));
                     }}
                   />
-                  {errors.ubigeoCode ? <Text style={styles.errorText}>{errors.ubigeoCode}</Text> : null}
+                  {errors.ruc ? (
+                    <Text
+                      nativeID="supplier-ruc-error"
+                      accessibilityRole="alert"
+                      accessibilityLiveRegion="polite"
+                      style={styles.errorText}
+                    >
+                      ⚠ {errors.ruc}
+                    </Text>
+                  ) : null}
+                </View>
+
+                <View style={styles.rowFields}>
+                  <View style={[styles.fieldGroup, styles.rowField]}>
+                    <Text nativeID="supplier-phone-label" style={styles.label}>Teléfono (9 dígitos) *</Text>
+                    <TextInput
+                      style={[styles.input, errors.phone && styles.inputError]}
+                      placeholder="987654321"
+                      placeholderTextColor={Colors.textPlaceholder}
+                      accessibilityLabel="Teléfono de 9 dígitos"
+                      accessibilityRole="none"
+                      accessibilityLabelledBy={
+                        errors.phone ? ['supplier-phone-label', 'supplier-phone-error'] : 'supplier-phone-label'
+                      }
+                      accessibilityHint={errors.phone ? `Error: ${errors.phone}` : undefined}
+                      keyboardType="phone-pad"
+                      maxLength={9}
+                      value={phone}
+                      onChangeText={(val) => {
+                        setPhone(val);
+                        if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
+                      }}
+                    />
+                    {errors.phone ? (
+                      <Text
+                        nativeID="supplier-phone-error"
+                        accessibilityRole="alert"
+                        accessibilityLiveRegion="polite"
+                        style={styles.errorText}
+                      >
+                        ⚠ {errors.phone}
+                      </Text>
+                    ) : null}
+                  </View>
+
+                  <View style={[styles.fieldGroup, styles.rowField]}>
+                    <Text nativeID="supplier-ubigeo-label" style={styles.label}>Código Ubigeo (6 dígitos) *</Text>
+                    <TextInput
+                      style={[styles.input, errors.ubigeoCode && styles.inputError]}
+                      placeholder="150101"
+                      placeholderTextColor={Colors.textPlaceholder}
+                      accessibilityLabel="Código Ubigeo de 6 dígitos"
+                      accessibilityRole="none"
+                      accessibilityLabelledBy={
+                        errors.ubigeoCode
+                          ? ['supplier-ubigeo-label', 'supplier-ubigeo-error']
+                          : 'supplier-ubigeo-label'
+                      }
+                      accessibilityHint={errors.ubigeoCode ? `Error: ${errors.ubigeoCode}` : undefined}
+                      keyboardType="numeric"
+                      maxLength={6}
+                      value={ubigeoCode}
+                      onChangeText={(val) => {
+                        setUbigeoCode(val);
+                        if (errors.ubigeoCode) setErrors((prev) => ({ ...prev, ubigeoCode: '' }));
+                      }}
+                    />
+                    {errors.ubigeoCode ? (
+                      <Text
+                        nativeID="supplier-ubigeo-error"
+                        accessibilityRole="alert"
+                        accessibilityLiveRegion="polite"
+                        style={styles.errorText}
+                      >
+                        ⚠ {errors.ubigeoCode}
+                      </Text>
+                    ) : null}
+                  </View>
+                </View>
+
+                <View style={styles.fieldGroup}>
+                  <Text nativeID="supplier-email-label" style={styles.label}>Correo electrónico *</Text>
+                  <TextInput
+                    style={[styles.input, errors.email && styles.inputError]}
+                    placeholder="ventas@agroquimica.com"
+                    placeholderTextColor={Colors.textPlaceholder}
+                    accessibilityLabel="Correo electrónico del proveedor"
+                    accessibilityRole="none"
+                    accessibilityLabelledBy={
+                      errors.email ? ['supplier-email-label', 'supplier-email-error'] : 'supplier-email-label'
+                    }
+                    accessibilityHint={errors.email ? `Error: ${errors.email}` : undefined}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    value={email}
+                    onChangeText={(val) => {
+                      setEmail(val);
+                      if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
+                    }}
+                  />
+                  {errors.email ? (
+                    <Text
+                      nativeID="supplier-email-error"
+                      accessibilityRole="alert"
+                      accessibilityLiveRegion="polite"
+                      style={styles.errorText}
+                    >
+                      ⚠ {errors.email}
+                    </Text>
+                  ) : null}
+                </View>
+
+                <View style={styles.fieldGroup}>
+                  <Text nativeID="supplier-address-label" style={styles.label}>Dirección fiscal o almacén *</Text>
+                  <TextInput
+                    style={[styles.input, errors.address && styles.inputError]}
+                    placeholder="Carretera Panamericana Sur Km 140"
+                    placeholderTextColor={Colors.textPlaceholder}
+                    accessibilityLabel="Dirección fiscal o almacén"
+                    accessibilityRole="none"
+                    accessibilityLabelledBy={
+                      errors.address
+                        ? ['supplier-address-label', 'supplier-address-error']
+                        : 'supplier-address-label'
+                    }
+                    accessibilityHint={errors.address ? `Error: ${errors.address}` : undefined}
+                    value={address}
+                    onChangeText={(val) => {
+                      setAddress(val);
+                      if (errors.address) setErrors((prev) => ({ ...prev, address: '' }));
+                    }}
+                  />
+                  {errors.address ? (
+                    <Text
+                      nativeID="supplier-address-error"
+                      accessibilityRole="alert"
+                      accessibilityLiveRegion="polite"
+                      style={styles.errorText}
+                    >
+                      ⚠ {errors.address}
+                    </Text>
+                  ) : null}
                 </View>
               </View>
+            </ScrollView>
 
-              <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Correo electrónico *</Text>
-                <TextInput
-                  style={[styles.input, errors.email && styles.inputError]}
-                  placeholder="ventas@agroquimica.com"
-                  placeholderTextColor="#9AA7A0"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  value={email}
-                  onChangeText={(val) => {
-                    setEmail(val);
-                    if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
-                  }}
-                />
-                {errors.email ? <Text style={styles.errorText}>{errors.email}</Text> : null}
-              </View>
-
-              <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Dirección fiscal o almacén *</Text>
-                <TextInput
-                  style={[styles.input, errors.address && styles.inputError]}
-                  placeholder="Carretera Panamericana Sur Km 140"
-                  placeholderTextColor="#9AA7A0"
-                  value={address}
-                  onChangeText={(val) => {
-                    setAddress(val);
-                    if (errors.address) setErrors((prev) => ({ ...prev, address: '' }));
-                  }}
-                />
-                {errors.address ? <Text style={styles.errorText}>{errors.address}</Text> : null}
-              </View>
+            <View style={styles.footer}>
+              <Pressable
+                style={styles.cancelBtn}
+                onPress={onClose}
+                disabled={loading}
+                accessibilityRole="button"
+                accessibilityLabel="Cancelar"
+              >
+                <Text style={styles.cancelBtnText}>Cancelar</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.submitBtn, loading && styles.btnDisabled]}
+                onPress={handleSubmit}
+                disabled={loading}
+                accessibilityRole="button"
+                accessibilityLabel={editing ? 'Guardar Cambios' : 'Registrar Proveedor'}
+                accessibilityState={{ disabled: loading, busy: loading }}
+              >
+                {loading ? (
+                  <ActivityIndicator color={Colors.textOnDark} size="small" />
+                ) : (
+                  <View style={styles.submitBtnRow}>
+                    <Ionicons name="checkmark-sharp" size={18} color={Colors.textOnDark} />
+                    <Text style={styles.submitBtnText}>{editing ? 'Guardar Cambios' : 'Registrar Proveedor'}</Text>
+                  </View>
+                )}
+              </Pressable>
             </View>
-          </ScrollView>
-
-          {/* Footer */}
-          <View style={styles.footer}>
-            <Pressable style={styles.cancelBtn} onPress={onClose} disabled={loading}>
-              <Text style={styles.cancelBtnText}>Cancelar</Text>
-            </Pressable>
-            <Pressable
-              style={[styles.submitBtn, loading && styles.btnDisabled]}
-              onPress={handleSubmit}
-              disabled={loading}
-            >
-              {loading ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                <View style={styles.submitBtnRow}>
-                  <Ionicons name="checkmark-sharp" size={18} color="#FFFFFF" />
-                  <Text style={styles.submitBtnText}>{editing ? 'Guardar Cambios' : 'Registrar Proveedor'}</Text>
-                </View>
-              )}
-            </Pressable>
-          </View>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -492,7 +614,7 @@ const styles = StyleSheet.create({
   },
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 61, 46, 0.45)',
+    backgroundColor: Colors.modalOverlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
@@ -514,7 +636,7 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#EBEAE5',
+    borderBottomColor: Colors.borderWarm,
   },
   headerTextContainer: {
     flex: 1,
@@ -534,9 +656,9 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   draftBanner: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: Colors.warningSoft,
     borderBottomWidth: 1,
-    borderBottomColor: '#FDE68A',
+    borderBottomColor: Colors.warningBorder,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
@@ -548,11 +670,11 @@ const styles = StyleSheet.create({
   draftBannerTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#92400E',
+    color: Colors.warningText,
   },
   draftBannerSub: {
     fontSize: 11,
-    color: '#B45309',
+    color: Colors.warningTextMuted,
   },
   draftBannerActions: {
     flexDirection: 'row',
@@ -561,13 +683,13 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   draftRestoreBtn: {
-    backgroundColor: '#D97706',
+    backgroundColor: Colors.warningAccent,
     borderRadius: Theme.radius.sm,
     paddingVertical: 5,
     paddingHorizontal: 12,
   },
   draftRestoreText: {
-    color: '#FFFFFF',
+    color: Colors.textOnDark,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -576,7 +698,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   draftDiscardText: {
-    color: '#78350F',
+    color: Colors.warningTextDark,
     fontSize: 11,
     fontWeight: '600',
   },
@@ -588,10 +710,10 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   sectionCard: {
-    backgroundColor: '#FAF9F6',
+    backgroundColor: Colors.surfaceSubtle,
     borderRadius: Theme.radius.lg,
     borderWidth: 1,
-    borderColor: '#DFE5E2',
+    borderColor: Colors.borderInput,
     padding: 14,
   },
   sectionTitle: {
@@ -613,7 +735,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Theme.colors.surface,
     borderWidth: 1,
-    borderColor: '#C7D4CD',
+    borderColor: Colors.borderDashed,
     borderStyle: 'dashed',
     borderRadius: Theme.radius.md,
     paddingVertical: 16,
@@ -641,20 +763,20 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 160,
     borderRadius: Theme.radius.md,
-    backgroundColor: '#EBEAE5',
+    backgroundColor: Colors.borderWarm,
   },
   removePhotoButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#DC2626',
+    backgroundColor: Colors.dangerBright,
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: Theme.radius.sm,
     marginTop: 4,
   },
   removePhotoText: {
-    color: '#FFFFFF',
+    color: Colors.textOnDark,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -689,9 +811,9 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   input: {
-    backgroundColor: '#FAF9F6',
+    backgroundColor: Colors.surfaceSubtle,
     borderWidth: 1,
-    borderColor: '#DFE5E2',
+    borderColor: Colors.borderInput,
     borderRadius: Theme.radius.md,
     paddingVertical: 10,
     paddingHorizontal: 14,
@@ -701,7 +823,7 @@ const styles = StyleSheet.create({
   },
   inputError: {
     borderColor: Theme.colors.danger,
-    backgroundColor: '#FDF2F2',
+    backgroundColor: Colors.dangerSoftBg,
   },
   errorText: {
     fontSize: 11,
@@ -716,8 +838,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: '#EBEAE5',
-    backgroundColor: '#FAF9F6',
+    borderTopColor: Colors.borderWarm,
+    backgroundColor: Colors.surfaceSubtle,
   },
   cancelBtn: {
     paddingVertical: 10,
@@ -747,7 +869,7 @@ const styles = StyleSheet.create({
   submitBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Colors.textOnDark,
   },
   btnDisabled: {
     opacity: 0.6,
