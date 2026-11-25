@@ -124,7 +124,13 @@ export function ToastFeedback({
           {message}
         </Text>
       </View>
-      <Pressable onPress={dismiss} hitSlop={8} style={styles.closeButton}>
+      <Pressable
+        onPress={dismiss}
+        hitSlop={8}
+        style={styles.closeButton}
+        accessibilityRole="button"
+        accessibilityLabel="Cerrar aviso"
+      >
         <Ionicons name="close" size={18} color={styleProps.text} />
       </Pressable>
     </Animated.View>

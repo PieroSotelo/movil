@@ -1,6 +1,6 @@
 # Los Queens Agro S.A.C. — Aplicación Móvil (`vg-ms-los-queens-agro-mobile`)
 
-Sistema Móvil Integrado de Gestión Agrícola desarrollado con **React Native**, **Expo SDK 57**, **TypeScript** y **Expo Router**.
+Sistema Móvil Integrado de Gestión Agrícola desarrollado con **React Native**, **Expo SDK 58**, **TypeScript** y **Expo Router**.
 
 ---
 
@@ -15,7 +15,9 @@ Aplicación móvil empresarial diseñada para la gestión integral de operacione
 La aplicación cuenta con una arquitectura de red centralizada con control de tiempo de espera (`API_TIMEOUT_MS = 10000`) y fallback resiliente a almacenamiento local mediante `@react-native-async-storage/async-storage`.
 
 ### Variables de Entorno y Conectividad
-- **URL Base por defecto:** `http://localhost:8082/api` (o la IP asignada en red local para dispositivos móviles físicos, ej. `http://192.168.1.100:8082/api`).
+- **API en Expo Go:** Se usa el host de desarrollo detectado por Expo; como último recurso, la aplicación usa `http://192.168.1.6:8082`.
+- **API en Web:** Por defecto, las solicitudes usan el mismo origen del sitio. Si el backend está en otro origen, configura `EXPO_PUBLIC_API_URL` en `.env.local` con el origen del backend (sin `/api`), por ejemplo `EXPO_PUBLIC_API_URL=http://localhost:8081`.
+- **API en otras instalaciones:** Configura `EXPO_PUBLIC_API_URL` con un origen accesible desde el dispositivo o despliega frontend y API bajo el mismo origen.
 - **Variable de configuración:** Definida centralizadamente en `constants/config.ts` (`API_BASE_URL` y `API_TIMEOUT_MS`).
 - **Puerto de desarrollo:** Estandarizado en el puerto `8082` para el servidor de desarrollo Expo y los comandos multiplataforma.
 - **Políticas de Transporte:**

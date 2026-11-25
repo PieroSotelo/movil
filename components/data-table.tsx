@@ -1,19 +1,19 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-export interface Column {
+export interface Column<T extends object> {
   key: string;
   title: string;
   /** Ancho de la columna en px. Por defecto 160. */
   width?: number;
-  render?: (item: any) => React.ReactNode | string | number;
+  render?: (item: T) => React.ReactNode;
 }
 
-interface DataTableProps {
-  columns: Column[];
-  data: any[];
-  renderActions?: (item: any) => React.ReactNode;
-  keyExtractor?: (item: any) => string;
+interface DataTableProps<T extends object> {
+  columns: Column<T>[];
+  data: T[];
+  renderActions?: (item: T) => React.ReactNode;
+  keyExtractor?: (item: T) => string;
 }
 
 /**
@@ -21,22 +21,37 @@ interface DataTableProps {
  * Soporta scroll horizontal cuando el contenido supera el ancho disponible.
  * Exige claves estables derivadas de los datos de cada registro para evitar re-renders innecesarios.
  */
-export default function DataTable({ columns, data, renderActions, keyExtractor }: DataTableProps) {
-  const tableColumns = renderActions
+function getValue(item: object, key: string): unknown {
+  return Object.getOwnPropertyDescriptor(item, key)?.value;
+}
+
+function getRowKey<T extends object>(row: T, keyExtractor?: (item: T) => string): string {
+  if (keyExtractor) return keyExtractor(row);
+
+  for (const field of [
+    'id',
+    'ruc',
+    'documentNumber',
+    'code',
+    'email',
+    'commercialName',
+    'name',
+  ]) {
+    const value = getValue(row, field);
+    if (value !== null && value !== undefined) return String(value);
+  }
+  return JSON.stringify(row) ?? 'row';
+}
+
+export default function DataTable<T extends object>({
+  columns,
+  data,
+  renderActions,
+  keyExtractor,
+}: DataTableProps<T>) {
+  const tableColumns: Column<T>[] = renderActions
     ? [...columns, { key: 'actions', title: 'Acciones', width: 110, render: renderActions }]
     : columns;
-
-  const getRowKey = (row: any): string => {
-    if (keyExtractor) return keyExtractor(row);
-    if (row.id != null) return String(row.id);
-    if (row.ruc != null) return String(row.ruc);
-    if (row.documentNumber != null) return String(row.documentNumber);
-    if (row.code != null) return String(row.code);
-    if (row.email != null) return String(row.email);
-    if (row.commercialName != null) return String(row.commercialName);
-    if (row.name != null) return String(row.name);
-    return JSON.stringify(row);
-  };
 
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -62,7 +77,7 @@ export default function DataTable({ columns, data, renderActions, keyExtractor }
         <View style={styles.body}>
           {data.map((row, rowIndex) => (
             <View
-              key={getRowKey(row)}
+              key={getRowKey(row, keyExtractor)}
               style={[
                 styles.row,
                 rowIndex % 2 === 1 && styles.rowAlt,
@@ -70,7 +85,7 @@ export default function DataTable({ columns, data, renderActions, keyExtractor }
               ]}
             >
               {tableColumns.map((col, colIndex) => {
-                const content = col.render ? col.render(row) : row[col.key];
+                const content = col.render ? col.render(row) : getValue(row, col.key);
 
                 return (
                   <View
@@ -83,10 +98,10 @@ export default function DataTable({ columns, data, renderActions, keyExtractor }
                   >
                     {typeof content === 'string' || typeof content === 'number' ? (
                       <Text style={styles.cellText} numberOfLines={2}>
-                        {content != null ? String(content) : '-'}
+                        {String(content)}
                       </Text>
-                    ) : (
-                      content ?? <Text style={styles.cellText}>-</Text>
+                    ) : React.isValidElement(content) ? content : (
+                      <Text style={styles.cellText}>{content == null ? '-' : String(content)}</Text>
                     )}
                   </View>
                 );

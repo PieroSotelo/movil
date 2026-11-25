@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Theme } from '../constants/theme';
 
 export interface FormField {
@@ -59,8 +59,12 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.modal}>
+      <KeyboardAvoidingView
+        style={styles.keyboardAvoiding}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <View style={styles.overlay}>
+          <View style={styles.modal}>
           <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
             <Pressable
@@ -168,13 +172,15 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
               {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{submitLabel}</Text>}
             </Pressable>
           </View>
+          </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  keyboardAvoiding: { flex: 1 },
   overlay: { alignItems: 'center', backgroundColor: 'rgba(15, 28, 20, 0.55)', flex: 1, justifyContent: 'center', padding: 14 },
   modal: { backgroundColor: Theme.colors.surface, borderRadius: 18, maxHeight: '92%', maxWidth: 760, overflow: 'hidden', width: '100%' },
   header: { alignItems: 'center', borderBottomColor: Theme.colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 20 },

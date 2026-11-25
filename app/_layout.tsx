@@ -26,7 +26,7 @@ function RootNavigator() {
   // Gestión del ciclo de vida de listeners de notificaciones con limpieza
   useEffect(() => {
     const cleanup = NotificationService.registerNotificationListeners((destination) => {
-      router.push(destination as any);
+      router.push(destination);
     });
     return cleanup;
   }, []);

@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -13,13 +13,17 @@ import {
   View,
 } from 'react-native';
 import { ScreenContainer } from '@/components/common';
+import ErrorState from '@/components/error-state';
+import LoadingState from '@/components/loading-state';
 import TopBar from '@/components/top-bar';
 import { EstadisticasPanel } from '@/components/reportes/estadisticas-panel';
 import { ReporteDetalladoList } from '@/components/reportes/reporte-detallado-list';
 import { KpiItem, ReporteGeneralCard } from '@/components/reportes/reporte-general-card';
 import { Theme } from '@/constants/theme';
-import { useBreakpoint } from '@/hooks/useBreakpoint';
-import { Category, Person, Product, Supplier } from '@/services';
+import { showMessage } from '@/utils/feedback';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
+import { useResource } from '@/hooks/use-resource';
+import type { Category, Person, Product, Supplier } from '@/types';
 import {
   exportConsolidatedReportCsv,
   exportPersonReportCsv,
@@ -48,38 +52,24 @@ import {
 
 type ReportTab = 'productos' | 'proveedores' | 'personas' | 'consolidado';
 
+const EMPTY_PRODUCTS: Product[] = [];
+const EMPTY_SUPPLIERS: Supplier[] = [];
+const EMPTY_PEOPLE: Person[] = [];
+const EMPTY_CATEGORIES: Category[] = [];
+
 export default function ReportesScreen() {
   const [activeTab, setActiveTab] = useState<ReportTab>('productos');
-  const [productos, setProductos] = useState<Product[]>([]);
-  const [proveedores, setProveedores] = useState<Supplier[]>([]);
-  const [personas, setPersonas] = useState<Person[]>([]);
-  const [categorias, setCategorias] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isOffline, setIsOffline] = useState(false);
   const [exporting, setExporting] = useState<'PDF' | 'EXCEL' | 'CSV' | null>(null);
-
+  const reportResource = useResource(DataSyncService.loadAllReportData);
+  const reportData = reportResource.data;
+  const productos = reportData?.products ?? EMPTY_PRODUCTS;
+  const proveedores = reportData?.suppliers ?? EMPTY_SUPPLIERS;
+  const personas = reportData?.people ?? EMPTY_PEOPLE;
+  const categorias = reportData?.categories ?? EMPTY_CATEGORIES;
+  const isOffline = reportData?.isOffline ?? false;
+  const loading = reportResource.loading;
+  const loadData = reportResource.reload;
   const { isDesktop } = useBreakpoint();
-
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const bundle = await DataSyncService.loadAllReportData();
-      setProductos(bundle.productos);
-      setProveedores(bundle.proveedores);
-      setPersonas(bundle.personas);
-      setCategorias(bundle.categorias);
-      setIsOffline(bundle.isOffline);
-    } catch {
-      Alert.alert('Aviso', 'Se cargaron los datos almacenados en el dispositivo.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadData();
-  }, [loadData]);
 
   // Cálculos estadísticos reactivos
   const statsProd = useMemo(
@@ -126,7 +116,7 @@ export default function ReportesScreen() {
         Alert.alert('Éxito', `Reporte en formato ${formato} preparado correctamente.`);
       }
     } catch (err: unknown) {
-      Alert.alert(
+      showMessage(
         'Error al exportar',
         err instanceof Error ? err.message : 'No se pudo generar el archivo de reporte.'
       );
@@ -198,6 +188,14 @@ export default function ReportesScreen() {
           />
         }
       >
+        {!reportData ? (
+          loading ? (
+            <LoadingState label="Cargando reportes..." />
+          ) : reportResource.error ? (
+            <ErrorState message={reportResource.error.message} onRetry={loadData} />
+          ) : null
+        ) : (
+          <>
         {/* Banner de Modo Offline si aplica */}
         {isOffline && (
           <View style={styles.offlineBanner}>
@@ -759,6 +757,8 @@ export default function ReportesScreen() {
               productos={productos}
               categorias={categorias}
             />
+          </>
+        )}
           </>
         )}
       </ScrollView>

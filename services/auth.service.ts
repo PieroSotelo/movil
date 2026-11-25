@@ -1,7 +1,8 @@
 import { getStoredValue, removeStoredValue, setStoredValue } from '@/utils/storage';
 import { isAdminEmail } from '@/utils/validators';
-import { get } from './api';
+import { ApiError, get } from './api';
 import type { AuthUser } from '@/types';
+import { decodePeople } from '@/utils/api-validation';
 
 const AUTH_STORAGE_KEY = 'auth_user';
 
@@ -22,12 +23,7 @@ export const AuthService = {
 
     // 1. Intentar validar contra el padrón de personas del backend si hay conexión
     try {
-      const people = await get<{
-        email?: string | null;
-        role?: string | null;
-        name?: string;
-        lastName?: string | null;
-      }[]>('/api/person');
+      const people = await get('/api/person', decodePeople);
 
       if (Array.isArray(people) && people.length > 0) {
         const found = people.find(
@@ -50,10 +46,8 @@ export const AuthService = {
         }
       }
     } catch (err: unknown) {
-      if (err instanceof Error && err.message.includes('Acceso denegado')) {
-        throw err;
-      }
-      // Si la API no está disponible o no se encuentra el registro, verificar por formato admin
+      if (!(err instanceof ApiError) || err.status !== undefined) throw err;
+      // Si la API no está disponible, verificar por formato admin.
     }
 
     // 2. Validación por patrón de correo de administrador

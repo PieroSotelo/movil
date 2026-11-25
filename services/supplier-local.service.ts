@@ -1,5 +1,5 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Supplier } from './index';
+import type { Supplier } from '@/types';
+import { getStoredValue, removeStoredValue, setStoredValue } from '@/utils/storage';
 
 const SUPPLIERS_CACHE_KEY = '@los_queens_agro:suppliers_cache';
 const SUPPLIERS_CACHE_TIMESTAMP_KEY = '@los_queens_agro:suppliers_cache_ts';
@@ -24,103 +24,68 @@ export const SupplierLocalService = {
    * Obtiene la lista de proveedores guardada en caché local.
    */
   async getCachedSuppliers(): Promise<{ suppliers: Supplier[]; savedAt: string | null } | null> {
-    try {
-      const json = await AsyncStorage.getItem(SUPPLIERS_CACHE_KEY);
-      if (!json) return null;
-      const suppliers = JSON.parse(json) as Supplier[];
-      const savedAt = await AsyncStorage.getItem(SUPPLIERS_CACHE_TIMESTAMP_KEY);
-      return { suppliers, savedAt };
-    } catch {
-      return null;
-    }
+    const suppliers = await getStoredValue<Supplier[]>(SUPPLIERS_CACHE_KEY);
+    if (!suppliers) return null;
+    const savedAt = await getStoredValue<string>(SUPPLIERS_CACHE_TIMESTAMP_KEY);
+    return { suppliers, savedAt };
   },
 
   /**
    * Guarda la lista de proveedores en caché para navegación offline.
    */
   async setCachedSuppliers(suppliers: Supplier[]): Promise<void> {
-    try {
-      await AsyncStorage.setItem(SUPPLIERS_CACHE_KEY, JSON.stringify(suppliers));
-      await AsyncStorage.setItem(SUPPLIERS_CACHE_TIMESTAMP_KEY, new Date().toISOString());
-    } catch {
-      // Manejo silencioso en caso de límite de almacenamiento
-    }
+    await setStoredValue(SUPPLIERS_CACHE_KEY, suppliers);
+    await setStoredValue(SUPPLIERS_CACHE_TIMESTAMP_KEY, new Date().toISOString());
   },
 
   /**
    * Obtiene el borrador no guardado del formulario de proveedor.
    */
   async getSupplierDraft(): Promise<SupplierDraft | null> {
-    try {
-      const json = await AsyncStorage.getItem(SUPPLIER_DRAFT_KEY);
-      return json ? (JSON.parse(json) as SupplierDraft) : null;
-    } catch {
-      return null;
-    }
+    return getStoredValue<SupplierDraft>(SUPPLIER_DRAFT_KEY);
   },
 
   /**
    * Guarda automáticamente el borrador mientras el usuario llena el formulario.
    */
   async saveSupplierDraft(draft: Omit<SupplierDraft, 'savedAt'>): Promise<void> {
-    try {
-      const payload: SupplierDraft = {
-        ...draft,
-        savedAt: new Date().toISOString(),
-      };
-      await AsyncStorage.setItem(SUPPLIER_DRAFT_KEY, JSON.stringify(payload));
-    } catch {
-      // Ignorar fallo de almacenamiento
-    }
+    const payload: SupplierDraft = {
+      ...draft,
+      savedAt: new Date().toISOString(),
+    };
+    await setStoredValue(SUPPLIER_DRAFT_KEY, payload);
   },
 
   /**
    * Elimina el borrador tras guardar con éxito o descarte explícito.
    */
   async clearSupplierDraft(): Promise<void> {
-    try {
-      await AsyncStorage.removeItem(SUPPLIER_DRAFT_KEY);
-    } catch {
-      // Ignorar fallo
-    }
+    await removeStoredValue(SUPPLIER_DRAFT_KEY);
   },
 
   /**
    * Obtiene el mapa completo de fotos de proveedores guardadas en el dispositivo.
    */
   async getSupplierPhotosMap(): Promise<Record<string, string>> {
-    try {
-      const json = await AsyncStorage.getItem(SUPPLIER_PHOTOS_KEY);
-      return json ? (JSON.parse(json) as Record<string, string>) : {};
-    } catch {
-      return {};
-    }
+    return (await getStoredValue<Record<string, string>>(SUPPLIER_PHOTOS_KEY)) ?? {};
   },
 
   /**
    * Asocia una foto/documento capturado con un proveedor por su ID.
    */
   async saveSupplierPhoto(supplierId: string, photoUri: string): Promise<void> {
-    try {
-      const current = await this.getSupplierPhotosMap();
-      current[supplierId] = photoUri;
-      await AsyncStorage.setItem(SUPPLIER_PHOTOS_KEY, JSON.stringify(current));
-    } catch {
-      // Ignorar fallo
-    }
+    const current = await this.getSupplierPhotosMap();
+    current[supplierId] = photoUri;
+    await setStoredValue(SUPPLIER_PHOTOS_KEY, current);
   },
 
   /**
    * Elimina la foto asociada a un proveedor.
    */
   async deleteSupplierPhoto(supplierId: string): Promise<void> {
-    try {
-      const current = await this.getSupplierPhotosMap();
-      delete current[supplierId];
-      await AsyncStorage.setItem(SUPPLIER_PHOTOS_KEY, JSON.stringify(current));
-    } catch {
-      // Ignorar fallo
-    }
+    const current = await this.getSupplierPhotosMap();
+    delete current[supplierId];
+    await setStoredValue(SUPPLIER_PHOTOS_KEY, current);
   },
 };
 

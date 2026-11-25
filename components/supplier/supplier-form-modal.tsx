@@ -3,9 +3,10 @@ import * as ImagePicker from 'expo-image-picker';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Image,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,10 +15,11 @@ import {
   View,
 } from 'react-native';
 import { Theme } from '../../constants/theme';
-import { Supplier, SupplierInput } from '../../services';
+import type { Supplier, SupplierInput } from '@/types';
 import { NativeDeviceService } from '../../services/native-device.service';
 import { SupplierDraft, SupplierLocalService } from '../../services/supplier-local.service';
 import { FormErrors, validateSupplier } from '../../utils/form-validation';
+import { showMessage } from '@/utils/feedback';
 
 interface SupplierFormModalProps {
   visible: boolean;
@@ -47,6 +49,7 @@ export default function SupplierFormModal({
   const [errors, setErrors] = useState<FormErrors>({});
   const [savedDraft, setSavedDraft] = useState<SupplierDraft | null>(null);
   const [draftNoticeVisible, setDraftNoticeVisible] = useState(false);
+  const [draftError, setDraftError] = useState<string | null>(null);
 
   // Evitar auto-guardado mientras se inicializa
   const isInitialized = useRef(false);
@@ -80,12 +83,16 @@ export default function SupplierFormModal({
         isInitialized.current = true;
       } else {
         // Modo creación: verificar si existe un borrador guardado en AsyncStorage
-        SupplierLocalService.getSupplierDraft().then((draft) => {
-          if (draft && !draft.isEditing) {
-            setSavedDraft(draft);
-            setDraftNoticeVisible(true);
-          }
-        });
+        void SupplierLocalService.getSupplierDraft()
+          .then((draft) => {
+            if (draft && !draft.isEditing) {
+              setSavedDraft(draft);
+              setDraftNoticeVisible(true);
+            }
+          })
+          .catch((error: unknown) => {
+            setDraftError(error instanceof Error ? error.message : 'No se pudo leer el borrador local.');
+          });
         resetFields();
         isInitialized.current = true;
       }
@@ -102,7 +109,7 @@ export default function SupplierFormModal({
     // Solo guardar si hay al menos un campo con datos
     if (commercialName || ruc || phone || email || ubigeoCode || address || photoUri) {
       const timer = setTimeout(() => {
-        SupplierLocalService.saveSupplierDraft({
+        void SupplierLocalService.saveSupplierDraft({
           commercialName,
           ruc,
           phone,
@@ -111,7 +118,11 @@ export default function SupplierFormModal({
           address,
           photoUri,
           isEditing: false,
-        });
+        })
+          .then(() => setDraftError(null))
+          .catch((error: unknown) => {
+            setDraftError(error instanceof Error ? error.message : 'No se pudo guardar el borrador local.');
+          });
       }, 400);
       return () => clearTimeout(timer);
     }
@@ -132,9 +143,14 @@ export default function SupplierFormModal({
 
   const handleDiscardDraft = async () => {
     await NativeDeviceService.triggerHaptic('light');
-    await SupplierLocalService.clearSupplierDraft();
-    setSavedDraft(null);
-    setDraftNoticeVisible(false);
+    try {
+      await SupplierLocalService.clearSupplierDraft();
+      setSavedDraft(null);
+      setDraftNoticeVisible(false);
+      setDraftError(null);
+    } catch (error: unknown) {
+      setDraftError(error instanceof Error ? error.message : 'No se pudo descartar el borrador local.');
+    }
   };
 
   /**
@@ -146,7 +162,7 @@ export default function SupplierFormModal({
       const { status, canAskAgain } = await ImagePicker.requestCameraPermissionsAsync();
       if (status !== 'granted') {
         await NativeDeviceService.triggerHaptic('error');
-        Alert.alert(
+        showMessage(
           'Permiso de cámara requerido',
           canAskAgain
             ? 'Para fotografiar la ficha RUC o fachada del proveedor, permite el acceso a la cámara.'
@@ -166,9 +182,9 @@ export default function SupplierFormModal({
         await NativeDeviceService.triggerHaptic('success');
         setPhotoUri(result.assets[0].uri);
       }
-    } catch {
+    } catch (error: unknown) {
       await NativeDeviceService.triggerHaptic('error');
-      Alert.alert('Error', 'No se pudo abrir la cámara.');
+      showMessage('Error', error instanceof Error ? error.message : 'No se pudo abrir la cámara.');
     }
   };
 
@@ -181,7 +197,7 @@ export default function SupplierFormModal({
       const { status, canAskAgain } = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (status !== 'granted') {
         await NativeDeviceService.triggerHaptic('error');
-        Alert.alert(
+        showMessage(
           'Permiso de galería requerido',
           canAskAgain
             ? 'Para adjuntar documentos o logos del proveedor, concede permiso de acceso a la galería.'
@@ -201,9 +217,9 @@ export default function SupplierFormModal({
         await NativeDeviceService.triggerHaptic('success');
         setPhotoUri(result.assets[0].uri);
       }
-    } catch {
+    } catch (error: unknown) {
       await NativeDeviceService.triggerHaptic('error');
-      Alert.alert('Error', 'No se pudo acceder a la galería de fotos.');
+      showMessage('Error', error instanceof Error ? error.message : 'No se pudo acceder a la galería de fotos.');
     }
   };
 
@@ -252,8 +268,12 @@ export default function SupplierFormModal({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.modal}>
+      <KeyboardAvoidingView
+        style={styles.keyboardAvoiding}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <View style={styles.overlay}>
+          <View style={styles.modal}>
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerTextContainer}>
@@ -268,6 +288,11 @@ export default function SupplierFormModal({
           </View>
 
           {/* Banner de Borrador Inteligente */}
+          {draftError ? (
+            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorText}>
+              No se pudo acceder al borrador local: {draftError}
+            </Text>
+          ) : null}
           {draftNoticeVisible && savedDraft && (
             <View style={styles.draftBanner}>
               <View style={styles.draftBannerContent}>
@@ -365,7 +390,7 @@ export default function SupplierFormModal({
               </View>
 
               <View style={styles.rowFields}>
-                <View style={[styles.fieldGroup, { flex: 1 }]}>
+                <View style={[styles.fieldGroup, styles.rowField]}>
                   <Text style={styles.label}>Teléfono (9 dígitos) *</Text>
                   <TextInput
                     style={[styles.input, errors.phone && styles.inputError]}
@@ -382,7 +407,7 @@ export default function SupplierFormModal({
                   {errors.phone ? <Text style={styles.errorText}>{errors.phone}</Text> : null}
                 </View>
 
-                <View style={[styles.fieldGroup, { flex: 1 }]}>
+                <View style={[styles.fieldGroup, styles.rowField]}>
                   <Text style={styles.label}>Código Ubigeo (6 dígitos) *</Text>
                   <TextInput
                     style={[styles.input, errors.ubigeoCode && styles.inputError]}
@@ -454,13 +479,17 @@ export default function SupplierFormModal({
               )}
             </Pressable>
           </View>
+          </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  keyboardAvoiding: {
+    flex: 1,
+  },
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(15, 61, 46, 0.45)',
@@ -634,7 +663,12 @@ const styles = StyleSheet.create({
   },
   rowFields: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 12,
+  },
+  rowField: {
+    flex: 1,
+    minWidth: 200,
   },
   fieldGroup: {
     gap: 5,

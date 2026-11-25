@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
-import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Theme } from '../../constants/theme';
-import { Supplier } from '../../services';
+import type { Supplier } from '@/types';
 import { NativeDeviceService } from '../../services/native-device.service';
 import { displayValue } from '../../utils/format';
+import { confirmAction } from '@/utils/feedback';
 import StatusBadge from '../status-badge';
 
 interface SupplierCardProps {
@@ -44,7 +45,10 @@ export default function SupplierCard({
       onFeedback('Este proveedor no tiene número telefónico para WhatsApp.', 'warning');
       return;
     }
-    await NativeDeviceService.openWhatsApp(supplier.phone, supplier.commercialName);
+    const success = await NativeDeviceService.openWhatsApp(supplier.phone, supplier.commercialName);
+    if (!success) {
+      onFeedback('No se pudo abrir WhatsApp en este dispositivo o navegador.', 'info');
+    }
   };
 
   const handleEmail = async () => {
@@ -52,43 +56,37 @@ export default function SupplierCard({
       onFeedback('Este proveedor no tiene correo registrado.', 'warning');
       return;
     }
-    await NativeDeviceService.sendEmail(supplier.email, supplier.commercialName);
+    const success = await NativeDeviceService.sendEmail(supplier.email, supplier.commercialName);
+    if (!success) {
+      onFeedback('No se pudo abrir una aplicación de correo en este dispositivo o navegador.', 'info');
+    }
   };
 
   const confirmDelete = () => {
-    NativeDeviceService.triggerHaptic('warning');
-    Alert.alert(
+    void NativeDeviceService.triggerHaptic('warning');
+    confirmAction(
       'Inactivar proveedor',
       `¿Deseas inactivar a ${supplier.commercialName}?`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Inactivar',
-          style: 'destructive',
-          onPress: async () => {
-            await NativeDeviceService.triggerHaptic('heavy');
-            onDelete(supplier.id);
-          },
-        },
-      ]
+      'Inactivar',
+      true,
+      () => {
+        void NativeDeviceService.triggerHaptic('heavy');
+        onDelete(supplier.id);
+      },
     );
   };
 
   const confirmRestore = () => {
-    NativeDeviceService.triggerHaptic('light');
-    Alert.alert(
+    void NativeDeviceService.triggerHaptic('light');
+    confirmAction(
       'Restaurar proveedor',
       `¿Deseas restaurar a ${supplier.commercialName}?`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Restaurar',
-          onPress: async () => {
-            await NativeDeviceService.triggerHaptic('medium');
-            onRestore(supplier.id);
-          },
-        },
-      ]
+      'Restaurar',
+      false,
+      () => {
+        void NativeDeviceService.triggerHaptic('medium');
+        onRestore(supplier.id);
+      },
     );
   };
 

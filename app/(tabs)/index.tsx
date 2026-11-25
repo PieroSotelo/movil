@@ -10,10 +10,13 @@ import SectionHeader from '@/components/section-header';
 import StatCard from '@/components/stat-card';
 import { ScreenContainer } from '@/components/common';
 import TopBar from '@/components/top-bar';
-import { useResource } from '@/hooks/useResource';
-import { useBreakpoint } from '@/hooks/useBreakpoint';
-import { getPeople, getProducts, getSuppliers } from '@/services';
+import { useResource } from '@/hooks/use-resource';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
+import { getPeople } from '@/services/people.service';
+import { getProducts } from '@/services/products.service';
+import { getSuppliers } from '@/services/suppliers.service';
 import { displayValue, formatPrice } from '@/utils/format';
+import { Colors } from '@/constants/colors';
 import { Theme } from '@/constants/theme';
 import { router } from 'expo-router';
 
@@ -52,7 +55,7 @@ export default function HomeScreen() {
               Exporta reportes en PDF, Excel (.xlsx) y CSV con indicadores y estadísticas en tiempo real.
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color="#0F3D2E" />
+          <Ionicons name="chevron-forward" size={20} color={Colors.primary} />
         </Pressable>
 
         <View style={[styles.sectionsContainer, isDesktop && styles.sectionsContainerDesktop]}>
@@ -95,15 +98,15 @@ const styles = StyleSheet.create({
   reportBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E8F5EC',
+    backgroundColor: Colors.successSoft,
     borderWidth: 1.5,
-    borderColor: '#A8D5B5',
+    borderColor: Colors.successBorder,
     borderRadius: 14,
     padding: 14,
     gap: 12,
   },
   reportBannerIcon: {
-    backgroundColor: '#0F3D2E',
+    backgroundColor: Colors.primary,
     width: 44,
     height: 44,
     borderRadius: 12,
@@ -113,11 +116,11 @@ const styles = StyleSheet.create({
   reportBannerTitle: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#0F3D2E',
+    color: Colors.primary,
   },
   reportBannerSubtitle: {
     fontSize: 11,
-    color: '#2D6A4F',
+    color: Colors.successMuted,
     marginTop: 2,
     lineHeight: 15,
   },

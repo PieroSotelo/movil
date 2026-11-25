@@ -2,7 +2,7 @@ import * as XLSX from 'xlsx';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
-import { Category, Person, Product, Supplier } from '../index';
+import type { Category, Person, Product, Supplier } from '@/types';
 import {
   calculateConsolidatedStats,
   calculatePersonStats,

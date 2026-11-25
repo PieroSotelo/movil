@@ -1,14 +1,8 @@
 import { getStoredValue, setStoredValue } from '@/utils/storage';
-import {
-  Category,
-  getCategories,
-  getPeople,
-  getProducts,
-  getSuppliers,
-  Person,
-  Product,
-  Supplier,
-} from '../index';
+import { getCategories, getProducts } from '../products.service';
+import { getPeople } from '../people.service';
+import { getSuppliers } from '../suppliers.service';
+import type { Category, Person, Product, Supplier } from '@/types';
 
 const STORAGE_KEYS = {
   PRODUCTS: '@los_queens_agro:cached_products',

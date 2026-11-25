@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import { Theme } from '../../constants/theme';
-import { Supplier } from '../../services';
+import type { Supplier } from '@/types';
 import { NativeDeviceService } from '../../services/native-device.service';
 import { NotificationService } from '../../services/notification.service';
 
@@ -45,7 +46,9 @@ export default function SupplierAuditModal({
   const handleSchedule = async () => {
     setScheduling(true);
     try {
-      await NativeDeviceService.triggerHaptic('medium');
+      if (Platform.OS !== 'web') {
+        await NativeDeviceService.triggerHaptic('medium');
+      }
       const id = await NotificationService.scheduleSupplierAuditReminder(
         supplier.commercialName,
         supplier.ruc,
@@ -56,16 +59,22 @@ export default function SupplierAuditModal({
       if (id) {
         await NativeDeviceService.triggerHaptic('success');
         const option = PRESET_OPTIONS.find((o) => o.seconds === selectedSeconds);
-        onScheduled(`Recordatorio de auditoría programado para ${supplier.commercialName} (${option?.label ?? ''}).`);
+        onScheduled(
+          `Recordatorio de auditoría programado para ${supplier.commercialName} (${option?.label ?? ''})${Platform.OS === 'web' ? '. Mantén esta pestaña abierta para que el navegador lo envíe.' : '.'}`,
+        );
         onClose();
         setNote('');
       } else {
         await NativeDeviceService.triggerHaptic('error');
         onScheduled('No se pudo programar el recordatorio. Revisa los permisos de notificaciones.');
       }
-    } catch {
+    } catch (error) {
       await NativeDeviceService.triggerHaptic('error');
-      onScheduled('Error al programar recordatorio nativo.');
+      onScheduled(
+        error instanceof Error
+          ? `No se pudo programar el recordatorio: ${error.message}`
+          : 'No se pudo programar el recordatorio nativo.',
+      );
     } finally {
       setScheduling(false);
     }

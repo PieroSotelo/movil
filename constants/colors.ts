@@ -38,6 +38,10 @@ export const Colors = {
 
   // ── Semánticos ────────────────────────────────────────────
   success: '#2E8B57',        // Verde éxito
+  successSoft: '#E8F5EC',
+  successBorder: '#A8D5B5',
+  successText: '#1C6635',
+  successMuted: '#2D6A4F',
   warning: '#D4A03A',        // Dorado advertencia
   error: '#C0392B',          // Rojo error
   danger: '#C0392B',         // Alias error / peligro

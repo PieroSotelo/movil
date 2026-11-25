@@ -29,6 +29,7 @@ export interface ButtonProps {
   loading?: boolean;
   icon?: string;
   style?: ViewStyle;
+  labelStyle?: TextStyle;
   accessibilityLabel?: string;
 }
 
@@ -40,6 +41,7 @@ export function AppButton({
   loading = false,
   icon,
   style,
+  labelStyle,
   accessibilityLabel,
 }: ButtonProps) {
   const variantStyles = variants[variant];
@@ -67,7 +69,7 @@ export function AppButton({
       ) : (
         <>
           {icon && <Text style={[styles.icon, variantStyles.text]}>{icon}</Text>}
-          <Text style={[styles.label, variantStyles.text]}>{title}</Text>
+          <Text style={[styles.label, variantStyles.text, labelStyle]}>{title}</Text>
         </>
       )}
     </Pressable>

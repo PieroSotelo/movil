@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { Platform } from 'react-native';
 import { Colors } from '@/constants/colors';
-import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
 
 const tabs = [
   { name: 'index', title: 'Inicio', icon: 'home-outline' as const, activeIcon: 'home' as const },

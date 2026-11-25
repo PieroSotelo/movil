@@ -2,9 +2,9 @@ import * as ImagePicker from 'expo-image-picker';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import DataCard from '@/components/data-card';
-import DataTable, { Column } from '@/components/data-table';
+import DataTable, { type Column } from '@/components/data-table';
 import EmptyState from '@/components/empty-state';
 import EntityFormModal, { FormField } from '@/components/entity-form-modal';
 import ErrorState from '@/components/error-state';
@@ -17,12 +17,15 @@ import { ScreenContainer } from '@/components/common';
 import StatusBadge from '@/components/status-badge';
 import TopBar from '@/components/top-bar';
 import { Theme } from '@/constants/theme';
-import { useBreakpoint } from '@/hooks/useBreakpoint';
-import { useResource } from '@/hooks/useResource';
-import { Category, createProduct, deleteProduct, getCategories, getProducts, getSuppliers, Product, Supplier, restoreProduct, updateProduct } from '@/services';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
+import { useResource } from '@/hooks/use-resource';
+import { createProduct, deleteProduct, getCategories, getProducts, restoreProduct, updateProduct } from '@/services/products.service';
+import { getSuppliers } from '@/services/suppliers.service';
+import type { Category, Product, Supplier } from '@/types';
 import { displayValue, formatDate, formatPrice } from '@/utils/format';
 import { validateProduct } from '@/utils/form-validation';
 import { getProductImages, setProductImage } from '@/utils/product-images';
+import { showMessage } from '@/utils/feedback';
 
 const blankProduct = { categoryId: '', supplierId: '', name: '', description: '', mediaUnit: 'L', unitPrice: '', quantity: '0', expirationDate: '', imageUri: '' };
 const toDateInput = (value: string | null) => value ? value.slice(0, 10) : '';
@@ -40,7 +43,7 @@ export default function ProductsScreen() {
   const { isDesktop } = useBreakpoint();
   useEffect(() => {
     getProductImages().then(setProductImages).catch((error: unknown) => {
-      Alert.alert('No se pudieron cargar las imágenes', error instanceof Error ? error.message : 'Intenta nuevamente.');
+      showMessage('No se pudieron cargar las imágenes', error instanceof Error ? error.message : 'Intenta nuevamente.');
     });
   }, []);
   const items = useMemo(() => resource.data?.filter((item) => {
@@ -65,7 +68,7 @@ export default function ProductsScreen() {
   const pickImage = async () => {
     const { status, canAskAgain } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert(
+      showMessage(
         'Permiso de galería requerido',
         canAskAgain
           ? 'Para seleccionar una imagen de referencia del producto, permite el acceso a la galería de fotos.'
@@ -97,17 +100,42 @@ export default function ProductsScreen() {
     try {
       const payload = { categoryId: values.categoryId, supplierId: values.supplierId, name: values.name, description: values.description || null, mediaUnit: values.mediaUnit || null, unitPrice: Number(values.unitPrice) || 0, quantity: Number(values.quantity) || 0, expirationDate: values.expirationDate ? `${values.expirationDate}T00:00:00` : null };
       const saved = editing ? await updateProduct(editing.id, payload) : await createProduct(payload);
-      await setProductImage(saved.id, values.imageUri || null);
-      setProductImages(await getProductImages());
       setFormVisible(false);
       resource.reload();
-    } catch (error) { Alert.alert('No se pudo guardar', error instanceof Error ? error.message : 'Intenta nuevamente.'); }
+      try {
+        await setProductImage(saved.id, values.imageUri || null);
+        setProductImages(await getProductImages());
+      } catch (error) {
+        showMessage(
+          'Producto guardado',
+          `Los datos se guardaron, pero no se pudo actualizar su imagen local. ${error instanceof Error ? error.message : 'Intenta nuevamente.'}`,
+        );
+      }
+    } catch (error) { showMessage('No se pudo guardar', error instanceof Error ? error.message : 'Intenta nuevamente.'); }
     finally { setSaving(false); }
   };
-  const remove = async (id: string) => { try { await deleteProduct(id); await setProductImage(id, null); setProductImages(await getProductImages()); resource.reload(); } catch (error) { Alert.alert('No se pudo eliminar', error instanceof Error ? error.message : 'Intenta nuevamente.'); } };
-  const restore = async (id: string) => { try { await restoreProduct(id); resource.reload(); } catch (error) { Alert.alert('No se pudo restaurar', error instanceof Error ? error.message : 'Intenta nuevamente.'); } };
+  const remove = async (id: string) => {
+    try {
+      await deleteProduct(id);
+    } catch (error) {
+      showMessage('No se pudo eliminar', error instanceof Error ? error.message : 'Intenta nuevamente.');
+      return;
+    }
+
+    resource.reload();
+    try {
+      await setProductImage(id, null);
+      setProductImages(await getProductImages());
+    } catch (error) {
+      showMessage(
+        'Producto eliminado',
+        `No se pudo limpiar su imagen local. ${error instanceof Error ? error.message : 'Intenta nuevamente.'}`,
+      );
+    }
+  };
+  const restore = async (id: string) => { try { await restoreProduct(id); resource.reload(); } catch (error) { showMessage('No se pudo restaurar', error instanceof Error ? error.message : 'Intenta nuevamente.'); } };
   const actions = (item: Product) => <RecordActions active={item.state === 'A'} onEdit={() => openEdit(item)} onDelete={() => remove(item.id)} onRestore={() => restore(item.id)} />;
-  const columns: Column[] = [
+  const columns: Column<Product>[] = [
     { key: 'name', title: 'Nombre', width: 200, render: (item) => <Text style={styles.strong}>{item.name}</Text> },
     { key: 'description', title: 'Descripción', width: 240, render: (item) => <Text style={styles.cell} numberOfLines={2}>{item.description}</Text> },
     { key: 'unitPrice', title: 'Precio', width: 110, render: (item) => formatPrice(item.unitPrice) },

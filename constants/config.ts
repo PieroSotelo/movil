@@ -15,7 +15,7 @@ const getHostUrl = (): string => {
   const hostUri = Constants.expoConfig?.hostUri;
   if (hostUri) {
     const host = hostUri.split(':')[0];
-    return `http://${host}:8082`;
+    return `http://23.21.64.89:30001`;
   }
 
   // 2. debuggerHost de Expo Go (Expo SDK 50+)
@@ -25,14 +25,15 @@ const getHostUrl = (): string => {
     (Constants as any).manifest?.debuggerHost;
   if (debuggerHost) {
     const host = String(debuggerHost).split(':')[0];
-    return `http://${host}:8082`;
+    return `http://23.21.64.89:30001`;
   }
 
   // 3. Fallback a la IP de la máquina de desarrollo
-  return 'http://192.168.1.6:8082';
+  return 'http://23.21.64.89:30001';
 };
 
-export const API_BASE_URL = getHostUrl();
+const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
+export const API_BASE_URL = configuredApiUrl || getHostUrl();
 
 // ── Tiempo de espera máximo (Timeout) ────────────────────────────────
 export const API_TIMEOUT_MS = 10000;

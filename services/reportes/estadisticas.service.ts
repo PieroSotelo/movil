@@ -1,4 +1,4 @@
-import { Category, Person, Product, Supplier } from '../index';
+import type { Category, Person, Product, Supplier } from '@/types';
 
 export interface ProductStats {
   totalRecords: number;

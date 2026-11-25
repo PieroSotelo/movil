@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { Theme } from '@/constants/theme';
-import { Category, Person, Product, Supplier } from '@/services';
+import type { Category, Person, Product, Supplier } from '@/types';
 
 export type DetailedReportEntityType = 'products' | 'suppliers' | 'people' | 'productos' | 'proveedores' | 'personas';
 export type ReporteEntidadTipo = DetailedReportEntityType;

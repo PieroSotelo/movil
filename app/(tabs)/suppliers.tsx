@@ -1,16 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   Image,
   Pressable,
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import DataTable, { Column } from '@/components/data-table';
+import DataTable, { type Column } from '@/components/data-table';
 import EmptyState from '@/components/empty-state';
 import ErrorState from '@/components/error-state';
 import FilterChips from '@/components/filter-chips';
@@ -26,27 +27,32 @@ import SupplierAuditModal from '@/components/supplier/supplier-audit-modal';
 import SupplierCard from '@/components/supplier/supplier-card';
 import SupplierFormModal from '@/components/supplier/supplier-form-modal';
 import { Theme } from '@/constants/theme';
-import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
+import { useResource } from '@/hooks/use-resource';
 import {
   createSupplier,
   deleteSupplier,
-  getSuppliers,
+  getSuppliersWithCache,
   restoreSupplier,
-  Supplier,
-  SupplierInput,
   updateSupplier,
-} from '@/services';
+} from '@/services/suppliers.service';
 import { NativeDeviceService } from '@/services/native-device.service';
 import { NotificationService } from '@/services/notification.service';
 import { SupplierLocalService } from '@/services/supplier-local.service';
+import type { Supplier, SupplierInput } from '@/types';
 import { displayValue } from '@/utils/format';
 
 export default function SuppliersScreen() {
-  const [data, setData] = useState<Supplier[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-  const [isOffline, setIsOffline] = useState(false);
-  const [cacheDate, setCacheDate] = useState<string | null>(null);
+  const suppliersResource = useResource(getSuppliersWithCache);
+  const data = suppliersResource.data?.suppliers ?? EMPTY_SUPPLIERS;
+  const loading = suppliersResource.loading;
+  const error = suppliersResource.error;
+  const isOffline = suppliersResource.data?.isOffline ?? false;
+  const cacheDate = suppliersResource.data?.cacheDate ?? null;
+  const cacheError = suppliersResource.data?.cacheError ?? null;
+  const loadData = suppliersResource.reload;
+  const photosResource = useResource(SupplierLocalService.getSupplierPhotosMap);
+  const photosMap = photosResource.data ?? EMPTY_PHOTOS;
 
   // Filtros y búsqueda
   const [query, setQuery] = useState('');
@@ -57,9 +63,6 @@ export default function SuppliersScreen() {
   const [editing, setEditing] = useState<Supplier | null>(null);
   const [auditTarget, setAuditTarget] = useState<Supplier | null>(null);
   const [saving, setSaving] = useState(false);
-
-  // Fotos locales mapeadas por supplier.id
-  const [photosMap, setPhotosMap] = useState<Record<string, string>>({});
 
   // Toast Feedback no bloqueante
   const [toastVisible, setToastVisible] = useState(false);
@@ -73,44 +76,6 @@ export default function SuppliersScreen() {
     setToastType(type);
     setToastVisible(true);
   }, []);
-
-  // Carga inicial y fotos locales
-  const loadPhotos = useCallback(async () => {
-    const photos = await SupplierLocalService.getSupplierPhotosMap();
-    setPhotosMap(photos);
-  }, []);
-
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await getSuppliers();
-      setData(response);
-      setIsOffline(false);
-      // Persistir en caché local para soporte offline
-      await SupplierLocalService.setCachedSuppliers(response);
-      await loadPhotos();
-    } catch (err) {
-      // Fallback a caché offline si la red falla
-      const cached = await SupplierLocalService.getCachedSuppliers();
-      if (cached && cached.suppliers && cached.suppliers.length > 0) {
-        setData(cached.suppliers);
-        setIsOffline(true);
-        setCacheDate(cached.savedAt);
-        await loadPhotos();
-      } else {
-        setError(err instanceof Error ? err : new Error('No se pudo conectar con el servidor.'));
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [loadPhotos]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadData();
-    NotificationService.init();
-  }, [loadData]);
 
   // Filtrado reactivo por texto y estado
   const filteredItems = useMemo(() => {
@@ -127,40 +92,65 @@ export default function SuppliersScreen() {
   // Guardado (Creación / Edición)
   const handleSubmit = async (payload: SupplierInput, photoUri: string | null) => {
     setSaving(true);
+    let targetId: string;
     try {
-      let targetId: string | undefined;
-
       if (editing) {
         await updateSupplier(editing.id, payload);
         targetId = editing.id;
-        showToast(`Proveedor "${payload.commercialName}" actualizado exitosamente.`, 'success');
       } else {
         const created = await createSupplier(payload);
-        targetId = created?.id;
-        showToast(`Proveedor "${payload.commercialName}" registrado exitosamente.`, 'success');
+        targetId = created.id;
       }
 
-      // Guardar o eliminar foto local asociada al proveedor
-      if (targetId) {
-        if (photoUri) {
-          await SupplierLocalService.saveSupplierPhoto(targetId, photoUri);
-        } else {
-          await SupplierLocalService.deleteSupplierPhoto(targetId);
-        }
-      }
-
-      // Limpiar borrador tras guardar satisfactoriamente
-      await SupplierLocalService.clearSupplierDraft();
-
-      // Disparar notificación local inmediata
-      await NotificationService.notifySupplierSaved(payload.commercialName, payload.ruc, !!editing);
-
-      setFormVisible(false);
-      setEditing(null);
-      await loadData();
     } catch (err) {
       await NativeDeviceService.triggerHaptic('error');
       showToast(err instanceof Error ? err.message : 'No se pudo guardar el proveedor.', 'error');
+      setSaving(false);
+      return;
+    }
+
+    setFormVisible(false);
+    setEditing(null);
+    loadData();
+    showToast(
+      `Proveedor "${payload.commercialName}" ${editing ? 'actualizado' : 'registrado'} exitosamente.`,
+      'success',
+    );
+
+    try {
+      if (photoUri) {
+        await SupplierLocalService.saveSupplierPhoto(targetId, photoUri);
+      } else {
+        await SupplierLocalService.deleteSupplierPhoto(targetId);
+      }
+      await SupplierLocalService.clearSupplierDraft();
+      photosResource.reload();
+    } catch (err) {
+      showToast(
+        `Proveedor guardado, pero falló la actualización local: ${err instanceof Error ? err.message : 'Intenta nuevamente.'}`,
+        'warning',
+      );
+    }
+
+    try {
+      const notificationId = await NotificationService.notifySupplierSaved(
+        payload.commercialName,
+        payload.ruc,
+        !!editing,
+      );
+      if (!notificationId) {
+        showToast(
+          Platform.OS === 'web'
+            ? 'Proveedor guardado. Las notificaciones locales solo están disponibles en dispositivos móviles.'
+            : 'Proveedor guardado, pero no se concedió permiso para enviar notificaciones.',
+          'warning',
+        );
+      }
+    } catch (err) {
+      showToast(
+        `Proveedor guardado, pero no se pudo enviar la notificación: ${err instanceof Error ? err.message : 'Intenta nuevamente.'}`,
+        'warning',
+      );
     } finally {
       setSaving(false);
     }
@@ -171,7 +161,7 @@ export default function SuppliersScreen() {
     try {
       await deleteSupplier(id);
       showToast('Proveedor inactivado correctamente.', 'info');
-      await loadData();
+      loadData();
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'No se pudo inactivar el proveedor.', 'error');
     }
@@ -182,7 +172,7 @@ export default function SuppliersScreen() {
     try {
       await restoreSupplier(id);
       showToast('Proveedor restaurado correctamente.', 'success');
-      await loadData();
+      loadData();
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'No se pudo restaurar el proveedor.', 'error');
     }
@@ -195,6 +185,7 @@ export default function SuppliersScreen() {
         style={styles.desktopActionBtn}
         onPress={() => setAuditTarget(item)}
         accessibilityLabel="Recordatorio de auditoría"
+        accessibilityRole="button"
       >
         <Ionicons name="notifications-outline" size={17} color="#D97706" />
       </Pressable>
@@ -210,7 +201,7 @@ export default function SuppliersScreen() {
     </View>
   );
 
-  const desktopColumns: Column[] = [
+  const desktopColumns: Column<Supplier>[] = [
     {
       key: 'photo',
       title: 'Foto / Logo',
@@ -325,6 +316,17 @@ export default function SuppliersScreen() {
             </View>
           </View>
         )}
+        {cacheError ? (
+          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.cacheWarning}>
+            Proveedores cargados, pero no se pudo actualizar la caché local: {cacheError}
+          </Text>
+        ) : null}
+        {photosResource.error ? (
+          <ErrorState
+            message={`No se pudieron cargar las fotos locales: ${photosResource.error.message}`}
+            onRetry={photosResource.reload}
+          />
+        ) : null}
 
         {/* Encabezado y búsqueda móvil */}
         {!isDesktop && (
@@ -426,6 +428,9 @@ export default function SuppliersScreen() {
   );
 }
 
+const EMPTY_SUPPLIERS: Supplier[] = [];
+const EMPTY_PHOTOS: Record<string, string> = {};
+
 const styles = StyleSheet.create({
   content: {
     alignSelf: 'center',
@@ -511,6 +516,10 @@ const styles = StyleSheet.create({
   offlineBannerSub: {
     fontSize: 11,
     color: '#B45309',
+  },
+  cacheWarning: {
+    color: Theme.colors.danger,
+    fontSize: 12,
   },
   desktopActionsRow: {
     flexDirection: 'row',

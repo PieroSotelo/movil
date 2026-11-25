@@ -1,9 +1,9 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Alert, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DataCard from '@/components/data-card';
-import DataTable, { Column } from '@/components/data-table';
+import DataTable, { type Column } from '@/components/data-table';
 import EmptyState from '@/components/empty-state';
 import EntityFormModal, { FormField } from '@/components/entity-form-modal';
 import ErrorState from '@/components/error-state';
@@ -11,15 +11,17 @@ import LoadingState from '@/components/loading-state';
 import RecordActions from '@/components/record-actions';
 import SearchBar from '@/components/search-bar';
 import SectionHeader from '@/components/section-header';
-import { ScreenContainer } from '@/components/common';
+import { AppButton, ScreenContainer } from '@/components/common';
 import StatusBadge from '@/components/status-badge';
 import TopBar from '@/components/top-bar';
 import { Theme } from '@/constants/theme';
-import { useBreakpoint } from '@/hooks/useBreakpoint';
-import { useResource } from '@/hooks/useResource';
-import { createPerson, deletePerson, getPeople, Person, restorePerson, updatePerson } from '@/services';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
+import { useResource } from '@/hooks/use-resource';
+import { createPerson, deletePerson, getPeople, restorePerson, updatePerson } from '@/services/people.service';
+import type { Person } from '@/types';
 import { displayValue } from '@/utils/format';
 import { validatePerson } from '@/utils/form-validation';
+import { showMessage } from '@/utils/feedback';
 
 const blank = { ubigeoCode: '', name: '', lastName: '', documentType: 'DNI', documentNumber: '', phone: '', email: '', role: 'CLI', street: '', password: '' };
 
@@ -100,7 +102,7 @@ export default function PeopleScreen() {
           : `${values.name} ${values.lastName} se registró correctamente.`,
       );
       setVisible(false); resource.reload();
-    } catch (error) { Alert.alert('No se pudo guardar', error instanceof Error ? error.message : 'Intenta nuevamente.'); }
+    } catch (error) { showMessage('No se pudo guardar', error instanceof Error ? error.message : 'Intenta nuevamente.'); }
     finally { setSaving(false); }
   };
   const remove = async (person: Person) => {
@@ -112,18 +114,18 @@ export default function PeopleScreen() {
         `${person.name} ${person.lastName ?? ''} ahora está inactiva.`,
       );
       resource.reload();
-    } catch (error) { Alert.alert('No se pudo eliminar', error instanceof Error ? error.message : 'Intenta nuevamente.'); }
+    } catch (error) { showMessage('No se pudo eliminar', error instanceof Error ? error.message : 'Intenta nuevamente.'); }
   };
-  const restore = async (id: string) => { try { await restorePerson(id); resource.reload(); } catch (error) { Alert.alert('No se pudo restaurar', error instanceof Error ? error.message : 'Intenta nuevamente.'); } };
+  const restore = async (id: string) => { try { await restorePerson(id); resource.reload(); } catch (error) { showMessage('No se pudo restaurar', error instanceof Error ? error.message : 'Intenta nuevamente.'); } };
   const actions = (item: Person) => <RecordActions active={item.state === 'A'} onEdit={() => openEdit(item)} onDelete={() => remove(item)} onRestore={() => restore(item.id)} />;
-  const columns: Column[] = [
+  const columns: Column<Person>[] = [
     { key: 'name', title: 'Nombre completo', render: (item) => <Text style={styles.strong}>{item.name} {item.lastName}</Text> },
     { key: 'document', title: 'Documento', render: (item) => `${item.documentType ?? '-'} - ${item.documentNumber ?? '-'}` },
     { key: 'phone', title: 'Teléfono' }, { key: 'email', title: 'Correo' }, { key: 'role', title: 'Rol' },
     { key: 'state', title: 'Estado', render: (item) => <StatusBadge state={item.state} /> },
   ];
   return <ScreenContainer>
-    <TopBar title="Personas" subtitle="Personas registradas en el sistema" rightElement={<View style={styles.toolbar}><View style={styles.search}><SearchBar value={query} onChangeText={setQuery} placeholder="Buscar..." /></View>{notificationButton}<Pressable style={styles.reportButton} onPress={() => router.push('/reportes')}><Ionicons name="document-text-outline" size={16} color="#0F3D2E" /><Text style={styles.reportText}>Reportes</Text></Pressable><Pressable style={styles.addButton} onPress={() => { setNotification(null); setEditing(null); setVisible(true); }}><Text style={styles.addText}>+ Nueva persona</Text></Pressable></View>} />
+    <TopBar title="Personas" subtitle="Personas registradas en el sistema" rightElement={<View style={styles.toolbar}><View style={styles.search}><SearchBar value={query} onChangeText={setQuery} placeholder="Buscar..." /></View>{notificationButton}<Pressable style={styles.reportButton} onPress={() => router.push('/reportes')}><Ionicons name="document-text-outline" size={16} color="#0F3D2E" /><Text style={styles.reportText}>Reportes</Text></Pressable><AppButton title="+ Nueva persona" variant="secondary" style={styles.addButton} labelStyle={styles.addText} onPress={() => { setNotification(null); setEditing(null); setVisible(true); }} /></View>} />
     <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]} refreshControl={<RefreshControl refreshing={resource.loading} onRefresh={resource.reload} tintColor={Theme.colors.primary} />}>
       {!isDesktop && <View style={styles.mobileActions}><Pressable style={styles.reportButtonMobile} onPress={() => router.push('/reportes')}><Ionicons name="document-text-outline" size={15} color="#0F3D2E" /><Text style={styles.reportText}>Ver Reportes</Text></Pressable></View>}
       {!isDesktop && <SectionHeader title="Personas" subtitle="Personas registradas en el sistema" rightElement={notificationButton} actionLabel="+ Nueva persona" onAction={() => { setNotification(null); setEditing(null); setVisible(true); }} />}
