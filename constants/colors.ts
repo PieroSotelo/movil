@@ -5,7 +5,7 @@
  * y tonos neutros cálidos para fondos y texto.
  */
 
-export const Colors = {
+export const colors = {
   // ── Primarios ─────────────────────────────────────────────
   primary: '#0F3D2E',        // Verde bosque oscuro  – header, fondos principales
   primaryDark: '#0A2A1F',    // Verde muy oscuro
@@ -146,4 +146,4 @@ export const Colors = {
   black: '#000000',
 } as const;
 
-export type ColorKey = keyof typeof Colors;
+export type ColorKey = keyof typeof colors;

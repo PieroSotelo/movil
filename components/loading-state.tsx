@@ -1,13 +1,13 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { Colors } from '../constants/colors';
+import { colors } from '../constants/colors';
 import { FontSizes } from '../constants/fonts';
 
 export default function LoadingState({ label = 'Cargando información...' }: { label?: string }) {
   return (
     <View style={styles.container}>
-      <ActivityIndicator color={Colors.accent} />
+      <ActivityIndicator color={colors.accent} />
       <Text style={styles.label}>{label}</Text>
     </View>
   );
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     paddingVertical: 32,
   },
   label: {
-    color: Colors.textMuted,
+    color: colors.textMuted,
     fontSize: FontSizes.sm,
   },
 });

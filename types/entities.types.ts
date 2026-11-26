@@ -26,7 +26,6 @@ export interface Person {
   email: string | null;
   role: string | null;
   street: string | null;
-  password: string | null;
   state: string | null;
   createdDate: string | null;
   updateDate: string | null;
@@ -62,7 +61,9 @@ export type ProductInput = Omit<
 export type PersonInput = Omit<
   Person,
   'id' | 'state' | 'createdDate' | 'updateDate' | 'deletedDate' | 'restoredDate'
->;
+> & {
+  password?: string | null;
+};
 export type SupplierInput = Omit<
   Supplier,
   'id' | 'state' | 'createdDate' | 'updateDate' | 'deletedDate' | 'restoredDate'

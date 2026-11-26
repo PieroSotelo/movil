@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Colors } from '../constants/colors';
+import { colors } from '../constants/colors';
 import { Theme } from '../constants/theme';
 
 export interface FormField {
@@ -59,7 +59,14 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={() => {
+        if (!loading) onClose();
+      }}
+    >
       <KeyboardAvoidingView
         style={styles.keyboardAvoiding}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -70,8 +77,10 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
               <Text style={styles.title}>{title}</Text>
               <Pressable
                 onPress={onClose}
+                disabled={loading}
                 accessibilityLabel="Cerrar formulario"
                 accessibilityRole="button"
+                accessibilityState={{ disabled: Boolean(loading) }}
               >
                 <Text style={styles.close}>×</Text>
               </Pressable>
@@ -151,7 +160,7 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
                         value={values[field.key] ?? ''}
                         onChangeText={(value) => setValue(field.key, value)}
                         placeholder={field.placeholder}
-                        placeholderTextColor={Colors.textPlaceholder}
+                        placeholderTextColor={colors.textPlaceholder}
                         accessibilityLabel={field.label}
                         accessibilityRole="none"
                         accessibilityLabelledBy={labelledBy}
@@ -181,6 +190,7 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
                 disabled={loading}
                 accessibilityRole="button"
                 accessibilityLabel="Cancelar"
+                accessibilityState={{ disabled: Boolean(loading) }}
               >
                 <Text style={styles.cancelText}>Cancelar</Text>
               </Pressable>
@@ -190,8 +200,9 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
                 disabled={loading}
                 accessibilityRole="button"
                 accessibilityLabel={submitLabel}
+                accessibilityState={{ disabled: Boolean(loading), busy: Boolean(loading) }}
               >
-                {loading ? <ActivityIndicator color={Colors.textOnDark} /> : <Text style={styles.submitText}>{submitLabel}</Text>}
+                {loading ? <ActivityIndicator color={colors.textOnDark} /> : <Text style={styles.submitText}>{submitLabel}</Text>}
               </Pressable>
             </View>
           </View>
@@ -203,32 +214,32 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
 
 const styles = StyleSheet.create({
   keyboardAvoiding: { flex: 1 },
-  overlay: { alignItems: 'center', backgroundColor: Colors.modalOverlayDark, flex: 1, justifyContent: 'center', padding: 14 },
+  overlay: { alignItems: 'center', backgroundColor: colors.modalOverlayDark, flex: 1, justifyContent: 'center', padding: 14 },
   modal: { backgroundColor: Theme.colors.surface, borderRadius: 18, maxHeight: '92%', maxWidth: 760, overflow: 'hidden', width: '100%' },
   header: { alignItems: 'center', borderBottomColor: Theme.colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 20 },
   title: { color: Theme.colors.text, fontSize: 20, fontWeight: '800' },
-  close: { color: Colors.textCloseMuted, fontSize: 30, lineHeight: 30 },
+  close: { color: colors.textCloseMuted, fontSize: 30, lineHeight: 30 },
   form: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, padding: 18 },
   field: { flexGrow: 1, flexBasis: '100%', minWidth: 160, zIndex: 1 },
-  label: { color: Colors.textLabelDark, fontSize: 13, fontWeight: '700', marginBottom: 7 },
-  input: { alignItems: 'center', borderColor: Colors.borderField, borderRadius: 10, borderWidth: 1, color: Theme.colors.text, flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 14, paddingVertical: 12 },
-  inputError: { backgroundColor: Colors.dangerInputBg, borderColor: Colors.dangerInputBorder },
-  imagePicker: { borderColor: Colors.borderField, borderRadius: 10, borderWidth: 1, gap: 12, padding: 12 },
+  label: { color: colors.textLabelDark, fontSize: 13, fontWeight: '700', marginBottom: 7 },
+  input: { alignItems: 'center', borderColor: colors.borderField, borderRadius: 10, borderWidth: 1, color: Theme.colors.text, flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 14, paddingVertical: 12 },
+  inputError: { backgroundColor: colors.dangerInputBg, borderColor: colors.dangerInputBorder },
+  imagePicker: { borderColor: colors.borderField, borderRadius: 10, borderWidth: 1, gap: 12, padding: 12 },
   imagePreview: { alignSelf: 'flex-start', borderRadius: 8, height: 110, width: 110 },
   imageActions: { alignItems: 'center', flexDirection: 'row', gap: 14 },
   imageButton: { backgroundColor: Theme.colors.primarySoft, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10 },
   imageButtonText: { color: Theme.colors.primaryDark, fontSize: 13, fontWeight: '700' },
   removeImage: { color: Theme.colors.danger, fontSize: 13, fontWeight: '700' },
   inputText: { color: Theme.colors.text, flex: 1, fontSize: 14 },
-  placeholder: { color: Colors.textPlaceholder, flex: 1, fontSize: 14 },
+  placeholder: { color: colors.textPlaceholder, flex: 1, fontSize: 14 },
   chevron: { color: Theme.colors.text, fontSize: 20 },
-  options: { backgroundColor: Colors.surface, borderColor: Colors.borderField, borderWidth: 1, elevation: 4, marginTop: 2, position: 'absolute', width: '100%', zIndex: 100, ...Platform.select({ web: { boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.15)' }, default: {} }) },
+  options: { backgroundColor: colors.surface, borderColor: colors.borderField, borderWidth: 1, elevation: 4, marginTop: 2, position: 'absolute', width: '100%', zIndex: 100, ...Platform.select({ web: { boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.15)' }, default: {} }) },
   openField: { zIndex: 1000 },
-  option: { borderBottomColor: Colors.borderGreenRow, borderBottomWidth: 1, padding: 13 },
+  option: { borderBottomColor: colors.borderGreenRow, borderBottomWidth: 1, padding: 13 },
   footer: { borderTopColor: Theme.colors.border, borderTopWidth: 1, flexDirection: 'row', gap: 10, justifyContent: 'flex-end', padding: 18 },
-  cancel: { backgroundColor: Colors.surfaceDisabled, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 12 },
-  cancelText: { color: Colors.textCancelDark, fontWeight: '700' },
+  cancel: { backgroundColor: colors.surfaceDisabled, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 12 },
+  cancelText: { color: colors.textCancelDark, fontWeight: '700' },
   submit: { backgroundColor: Theme.colors.primary, borderRadius: 10, minWidth: 120, paddingHorizontal: 20, paddingVertical: 12 },
-  submitText: { color: Colors.textOnDark, fontWeight: '800', textAlign: 'center' },
-  error: { color: Colors.dangerTextBright, fontSize: 11, fontWeight: '700', marginTop: 5 },
+  submitText: { color: colors.textOnDark, fontWeight: '800', textAlign: 'center' },
+  error: { color: colors.dangerTextBright, fontSize: 11, fontWeight: '700', marginTop: 5 },
 });

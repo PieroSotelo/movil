@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton, AppInput } from '@/components/common';
-import { Colors } from '@/constants/colors';
+import { colors } from '@/constants/colors';
 import { APP_NAME, APP_ROUTES } from '@/constants/config';
 import { useAuth } from '@/hooks/use-auth';
 import { isEmail } from '@/utils/validators';
@@ -103,7 +103,7 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   safeArea: {
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     flex: 1,
   },
   keyboardContainer: {
@@ -115,12 +115,12 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   card: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     padding: 26,
-    shadowColor: Colors.shadowColor,
+    shadowColor: colors.shadowColor,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 12,
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   },
   logoBadge: {
     alignItems: 'center',
-    backgroundColor: Colors.primaryTint,
+    backgroundColor: colors.primaryTint,
     borderRadius: 14,
     height: 52,
     justifyContent: 'center',
@@ -139,27 +139,27 @@ const styles = StyleSheet.create({
     fontSize: 26,
   },
   title: {
-    color: Colors.primary,
+    color: colors.primary,
     fontSize: 26,
     fontWeight: '800',
     marginBottom: 6,
   },
   subtitle: {
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     fontSize: 14,
     marginBottom: 16,
   },
   adminBadge: {
-    backgroundColor: Colors.surfaceSlateMuted,
+    backgroundColor: colors.surfaceSlateMuted,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: Colors.borderSlate,
+    borderColor: colors.borderSlate,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginBottom: 20,
   },
   adminBadgeText: {
-    color: Colors.textSlateDark,
+    color: colors.textSlateDark,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -167,17 +167,17 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   inputContainer: {
-    backgroundColor: Colors.surfaceInput,
-    borderColor: Colors.border,
+    backgroundColor: colors.surfaceInput,
+    borderColor: colors.border,
   },
   button: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     borderRadius: 12,
     marginTop: 8,
     paddingVertical: 16,
   },
   buttonText: {
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
     fontSize: 15,
     fontWeight: '700',
   },

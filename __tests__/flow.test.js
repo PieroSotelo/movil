@@ -74,10 +74,21 @@ registerTsAndMocks();
 
 const { validateProduct, validatePerson, validateSupplier } = require('../utils/form-validation.ts');
 const { isAdminEmail } = require('../utils/validators.ts');
+const { decodePerson } = require('../utils/api-validation.ts');
 const { calculateProductStats } = require('../services/reports/statistics.service.ts');
 const { getSuppliersWithCache } = require('../services/suppliers.service.ts');
 const { SupplierLocalService } = require('../services/supplier-local.service.ts');
 const { AuthService } = require('../services/auth.service.ts');
+
+test('person response decoding never retains password fields', () => {
+  const person = decodePerson({
+    id: 'person-001',
+    name: 'Ana',
+    password: 'a-secret-value',
+  });
+
+  assert.strictEqual(Object.prototype.hasOwnProperty.call(person, 'password'), false);
+});
 
 // -------------------------------------------------------------
 // MOBILE4-57: Representative Mobile Flow Protocol (Real Modules)

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { usePathname, router } from 'expo-router';
-import { Colors } from '@/constants/colors';
+import { colors } from '@/constants/colors';
 import { APP_NAME, APP_ROUTES, APP_SUFFIX } from '@/constants/config';
 
 const menuItems = [
@@ -20,7 +20,7 @@ export default function Sidebar() {
     <View style={styles.sidebar}>
       <View style={styles.logoContainer}>
         <View style={styles.logoBadge}>
-          <Ionicons name="leaf" size={24} color={Colors.primary} />
+          <Ionicons name="leaf" size={24} color={colors.primary} />
         </View>
         <Text style={styles.logoText}>{APP_NAME}</Text>
         <Text style={styles.logoSubText}>{APP_SUFFIX}</Text>
@@ -41,7 +41,7 @@ export default function Sidebar() {
               <Ionicons
                 name={item.icon}
                 size={22}
-                color={isActive ? Colors.brandGold : Colors.textOnDark}
+                color={isActive ? colors.brandGold : colors.textOnDark}
               />
               <Text style={[styles.navText, isActive && styles.navTextActive]}>
                 {item.name}
@@ -57,7 +57,7 @@ export default function Sidebar() {
 const styles = StyleSheet.create({
   sidebar: {
     width: 240,
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     paddingVertical: 32,
     paddingHorizontal: 16,
   },
@@ -66,18 +66,18 @@ const styles = StyleSheet.create({
     marginBottom: 48,
   },
   logoBadge: {
-    backgroundColor: Colors.brandGold,
+    backgroundColor: colors.brandGold,
     padding: 12,
     borderRadius: 16,
     marginBottom: 12,
   },
   logoText: {
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
     fontSize: 18,
     fontWeight: '700',
   },
   logoSubText: {
-    color: Colors.textGreenMuted,
+    color: colors.textGreenMuted,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -94,15 +94,15 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   navItemActive: {
-    backgroundColor: Colors.brandGoldTint,
+    backgroundColor: colors.brandGoldTint,
   },
   navText: {
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
     fontSize: 15,
     fontWeight: '600',
   },
   navTextActive: {
-    color: Colors.brandGold,
+    color: colors.brandGold,
     fontWeight: '700',
   },
 });

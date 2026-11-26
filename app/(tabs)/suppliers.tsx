@@ -26,7 +26,7 @@ import { ToastFeedback, type ToastType } from '@/components/common/toast-feedbac
 import SupplierAuditModal from '@/components/supplier/supplier-audit-modal';
 import SupplierCard from '@/components/supplier/supplier-card';
 import SupplierFormModal from '@/components/supplier/supplier-form-modal';
-import { Colors } from '@/constants/colors';
+import { colors } from '@/constants/colors';
 import { APP_ROUTES } from '@/constants/config';
 import { Theme } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
@@ -87,64 +87,65 @@ export default function SuppliersScreen() {
 
   const handleSubmit = async (payload: SupplierInput, photoUri: string | null) => {
     setSaving(true);
-    let targetId: string;
     try {
-      if (editing) {
-        await updateSupplier(editing.id, payload);
-        targetId = editing.id;
-      } else {
-        const created = await createSupplier(payload);
-        targetId = created.id;
+      let targetId: string;
+      try {
+        if (editing) {
+          await updateSupplier(editing.id, payload);
+          targetId = editing.id;
+        } else {
+          const created = await createSupplier(payload);
+          targetId = created.id;
+        }
+      } catch (err) {
+        await triggerHaptic('error');
+        showToast(err instanceof Error ? err.message : 'No se pudo guardar el proveedor.', 'error');
+        return;
       }
-    } catch (err) {
-      await triggerHaptic('error');
-      showToast(err instanceof Error ? err.message : 'No se pudo guardar el proveedor.', 'error');
-      setSaving(false);
-      return;
-    }
 
-    setFormVisible(false);
-    setEditing(null);
-    loadData();
-    showToast(
-      `Proveedor "${payload.commercialName}" ${editing ? 'actualizado' : 'registrado'} exitosamente.`,
-      'success',
-    );
-
-    try {
-      if (photoUri) {
-        await SupplierLocalService.saveSupplierPhoto(targetId, photoUri);
-      } else {
-        await SupplierLocalService.deleteSupplierPhoto(targetId);
-      }
-      await SupplierLocalService.clearSupplierDraft();
-      photosResource.reload();
-    } catch (err) {
+      setFormVisible(false);
+      setEditing(null);
+      loadData();
       showToast(
-        `Proveedor guardado, pero falló la actualización local: ${err instanceof Error ? err.message : 'Intenta nuevamente.'}`,
-        'warning',
+        `Proveedor "${payload.commercialName}" ${editing ? 'actualizado' : 'registrado'} exitosamente.`,
+        'success',
       );
-    }
 
-    try {
-      const notificationId = await NotificationService.notifySupplierSaved(
-        payload.commercialName,
-        payload.ruc,
-        !!editing,
-      );
-      if (!notificationId) {
+      try {
+        if (photoUri) {
+          await SupplierLocalService.saveSupplierPhoto(targetId, photoUri);
+        } else {
+          await SupplierLocalService.deleteSupplierPhoto(targetId);
+        }
+        await SupplierLocalService.clearSupplierDraft();
+        photosResource.reload();
+      } catch (err) {
         showToast(
-          Platform.OS === 'web'
-            ? 'Proveedor guardado. Las notificaciones locales solo están disponibles en dispositivos móviles.'
-            : 'Proveedor guardado, pero no se concedió permiso para enviar notificaciones.',
+          `Proveedor guardado, pero falló la actualización local: ${err instanceof Error ? err.message : 'Intenta nuevamente.'}`,
           'warning',
         );
       }
-    } catch (err) {
-      showToast(
-        `Proveedor guardado, pero no se pudo enviar la notificación: ${err instanceof Error ? err.message : 'Intenta nuevamente.'}`,
-        'warning',
-      );
+
+      try {
+        const notificationId = await NotificationService.notifySupplierSaved(
+          payload.commercialName,
+          payload.ruc,
+          !!editing,
+        );
+        if (!notificationId) {
+          showToast(
+            Platform.OS === 'web'
+              ? 'Proveedor guardado. Las notificaciones locales solo están disponibles en dispositivos móviles.'
+              : 'Proveedor guardado, pero no se concedió permiso para enviar notificaciones.',
+            'warning',
+          );
+        }
+      } catch (err) {
+        showToast(
+          `Proveedor guardado, pero no se pudo enviar la notificación: ${err instanceof Error ? err.message : 'Intenta nuevamente.'}`,
+          'warning',
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -178,7 +179,7 @@ export default function SuppliersScreen() {
         accessibilityLabel="Recordatorio de auditoría"
         accessibilityRole="button"
       >
-        <Ionicons name="notifications-outline" size={17} color={Colors.warningAccent} />
+        <Ionicons name="notifications-outline" size={17} color={colors.warningAccent} />
       </Pressable>
       <RecordActions
         active={item.state === 'A'}
@@ -271,7 +272,7 @@ export default function SuppliersScreen() {
               accessibilityRole="button"
               accessibilityLabel="Ir a reportes"
             >
-              <Ionicons name="document-text-outline" size={16} color={Colors.primary} />
+              <Ionicons name="document-text-outline" size={16} color={colors.primary} />
               <Text style={styles.reportText}>Reportes</Text>
             </Pressable>
             <AppButton
@@ -300,7 +301,7 @@ export default function SuppliersScreen() {
       >
         {isOffline && (
           <View style={styles.offlineBanner}>
-            <Ionicons name="cloud-offline-outline" size={20} color={Colors.warningText} />
+            <Ionicons name="cloud-offline-outline" size={20} color={colors.warningText} />
             <View style={{ flex: 1 }}>
               <Text style={styles.offlineBannerTitle}>Modo sin conexión activado</Text>
               <Text style={styles.offlineBannerSub}>
@@ -331,7 +332,7 @@ export default function SuppliersScreen() {
               accessibilityRole="button"
               accessibilityLabel="Ver reportes"
             >
-              <Ionicons name="document-text-outline" size={15} color={Colors.primary} />
+              <Ionicons name="document-text-outline" size={15} color={colors.primary} />
               <Text style={styles.reportText}>Ver Reportes</Text>
             </Pressable>
           </View>
@@ -458,7 +459,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   addText: {
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -466,8 +467,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: Colors.successSoft,
-    borderColor: Colors.successBorder,
+    backgroundColor: colors.successSoft,
+    borderColor: colors.successBorder,
     borderWidth: 1,
     borderRadius: 10,
     paddingHorizontal: 13,
@@ -478,8 +479,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: Colors.successSoft,
-    borderColor: Colors.successBorder,
+    backgroundColor: colors.successSoft,
+    borderColor: colors.successBorder,
     borderWidth: 1,
     borderRadius: 8,
     paddingVertical: 8,
@@ -491,7 +492,7 @@ const styles = StyleSheet.create({
     marginBottom: -5,
   },
   reportText: {
-    color: Colors.primary,
+    color: colors.primary,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -499,8 +500,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: Colors.warningSoft,
-    borderColor: Colors.warningBorder,
+    backgroundColor: colors.warningSoft,
+    borderColor: colors.warningBorder,
     borderWidth: 1,
     borderRadius: Theme.radius.md,
     padding: 12,
@@ -508,11 +509,11 @@ const styles = StyleSheet.create({
   offlineBannerTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.warningText,
+    color: colors.warningText,
   },
   offlineBannerSub: {
     fontSize: 11,
-    color: Colors.warningTextMuted,
+    color: colors.warningTextMuted,
   },
   cacheWarning: {
     color: Theme.colors.danger,
@@ -544,7 +545,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   strongText: {
-    color: Colors.primary,
+    color: colors.primary,
     fontSize: 14,
     fontWeight: '700',
   },

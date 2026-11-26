@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors } from '../../constants/colors';
+import { colors } from '../../constants/colors';
 import { Theme } from '../../constants/theme';
 import { useSupplierActions } from '../../hooks/use-supplier-actions';
 import type { Supplier } from '@/types';
@@ -149,7 +149,7 @@ export default function SupplierCard({
             accessibilityRole="button"
             accessibilityLabel="Llamar al proveedor"
           >
-            <Ionicons name="call" size={14} color={Colors.primary} />
+            <Ionicons name="call" size={14} color={colors.primary} />
             <Text style={styles.actionPillText}>Llamar</Text>
           </Pressable>
 
@@ -160,8 +160,8 @@ export default function SupplierCard({
             accessibilityRole="button"
             accessibilityLabel="WhatsApp al proveedor"
           >
-            <Ionicons name="logo-whatsapp" size={14} color={Colors.whatsappText} />
-            <Text style={[styles.actionPillText, { color: Colors.whatsappText }]}>WhatsApp</Text>
+            <Ionicons name="logo-whatsapp" size={14} color={colors.whatsappText} />
+            <Text style={[styles.actionPillText, { color: colors.whatsappText }]}>WhatsApp</Text>
           </Pressable>
 
           <Pressable
@@ -171,7 +171,7 @@ export default function SupplierCard({
             accessibilityRole="button"
             accessibilityLabel="Enviar correo"
           >
-            <Ionicons name="mail-outline" size={14} color={Colors.primary} />
+            <Ionicons name="mail-outline" size={14} color={colors.primary} />
             <Text style={styles.actionPillText}>Email</Text>
           </Pressable>
         </View>
@@ -183,7 +183,7 @@ export default function SupplierCard({
             accessibilityRole="button"
             accessibilityLabel="Programar recordatorio de auditoría"
           >
-            <Ionicons name="notifications-outline" size={18} color={Colors.warningAccent} />
+            <Ionicons name="notifications-outline" size={18} color={colors.warningAccent} />
           </Pressable>
 
           <Pressable
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
-    backgroundColor: Colors.surfaceSubtle,
+    backgroundColor: colors.surfaceSubtle,
     padding: 12,
     borderRadius: Theme.radius.md,
   },
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: Colors.borderWarmLight,
+    borderTopColor: colors.borderWarmLight,
     flexWrap: 'wrap',
     gap: 8,
   },
@@ -317,12 +317,12 @@ const styles = StyleSheet.create({
     borderRadius: Theme.radius.full,
   },
   whatsappPill: {
-    backgroundColor: Colors.successBadgeBg,
+    backgroundColor: colors.successBadgeBg,
   },
   actionPillText: {
     fontSize: 11,
     fontWeight: '700',
-    color: Colors.primary,
+    color: colors.primary,
   },
   actionPillDisabled: {
     opacity: 0.4,

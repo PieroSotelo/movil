@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Colors } from '../constants/colors';
+import { colors } from '../constants/colors';
 import { useBreakpoint } from '../hooks/use-breakpoint';
 
 interface TopBarProps {
@@ -34,18 +34,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 24,
     paddingHorizontal: 32,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.borderGreen,
+    borderBottomColor: colors.borderGreen,
   },
   title: {
     fontSize: 24,
     fontWeight: '700',
-    color: Colors.primary,
+    color: colors.primary,
   },
   subtitle: {
     fontSize: 14,
-    color: Colors.textGreenMuted,
+    color: colors.textGreenMuted,
     marginTop: 4,
     fontWeight: '500',
   },

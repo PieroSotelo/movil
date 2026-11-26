@@ -15,7 +15,7 @@ import ErrorState from '@/components/error-state';
 import LoadingState from '@/components/loading-state';
 import TopBar from '@/components/top-bar';
 import { DetailedReportList, GeneralReportCard, type KpiItem, StatisticsPanel } from '@/components/reports';
-import { Colors } from '@/constants/colors';
+import { colors } from '@/constants/colors';
 import { APP_NAME, APP_SUFFIX } from '@/constants/config';
 import { Theme } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
@@ -72,39 +72,39 @@ export default function ReportsScreen() {
   };
 
   const productKpis: KpiItem[] = [
-    { value: productStats.totalRecords, label: 'Total Productos', color: Colors.infoBright },
-    { value: productStats.available, label: 'En Stock (>5)', color: Colors.successBright, sublabel: 'Existencias óptimas' },
-    { value: productStats.lowStock, label: `Stock Bajo (≤${productStats.lowStockThreshold})`, color: Colors.warningAccent, sublabel: 'Alerta reposición' },
-    { value: productStats.outOfStock, label: 'Agotados (0)', color: Colors.dangerBright, sublabel: 'Quiebre de inventario' },
-    { value: `S/ ${productStats.totalInventoryValue.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, label: 'Valor Inventario', color: Colors.primary },
-    { value: productStats.active, label: 'Registros Activos', color: Colors.tealAccent },
+    { value: productStats.totalRecords, label: 'Total Productos', color: colors.infoBright },
+    { value: productStats.available, label: 'En Stock (>5)', color: colors.successBright, sublabel: 'Existencias óptimas' },
+    { value: productStats.lowStock, label: `Stock Bajo (≤${productStats.lowStockThreshold})`, color: colors.warningAccent, sublabel: 'Alerta reposición' },
+    { value: productStats.outOfStock, label: 'Agotados (0)', color: colors.dangerBright, sublabel: 'Quiebre de inventario' },
+    { value: `S/ ${productStats.totalInventoryValue.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, label: 'Valor Inventario', color: colors.primary },
+    { value: productStats.active, label: 'Registros Activos', color: colors.tealAccent },
   ];
 
   const supplierKpis: KpiItem[] = [
-    { value: supplierStats.totalRecords, label: 'Total Proveedores', color: Colors.infoBright },
-    { value: supplierStats.active, label: 'Proveedores Activos', color: Colors.successBright },
-    { value: `${supplierStats.activityRate}%`, label: 'Tasa Homologación', color: Colors.tealAccent, sublabel: 'En operación' },
-    { value: supplierStats.withPhone, label: 'Con Teléfono', color: Colors.purpleAccent },
-    { value: supplierStats.withEmail, label: 'Con Correo', color: Colors.pinkAccent },
-    { value: `${supplierStats.contactCompleteness}%`, label: 'Contacto Completo', color: Colors.primary },
+    { value: supplierStats.totalRecords, label: 'Total Proveedores', color: colors.infoBright },
+    { value: supplierStats.active, label: 'Proveedores Activos', color: colors.successBright },
+    { value: `${supplierStats.activityRate}%`, label: 'Tasa Homologación', color: colors.tealAccent, sublabel: 'En operación' },
+    { value: supplierStats.withPhone, label: 'Con Teléfono', color: colors.purpleAccent },
+    { value: supplierStats.withEmail, label: 'Con Correo', color: colors.pinkAccent },
+    { value: `${supplierStats.contactCompleteness}%`, label: 'Contacto Completo', color: colors.primary },
   ];
 
   const personKpis: KpiItem[] = [
-    { value: personStats.totalRecords, label: 'Total Usuarios', color: Colors.infoBright },
-    { value: personStats.clients, label: 'Clientes Agrícolas', color: Colors.successBright },
-    { value: personStats.administrators, label: 'Administradores', color: Colors.purpleAccent },
-    { value: personStats.active, label: 'Usuarios Activos', color: Colors.tealAccent },
-    { value: personStats.withDni, label: 'Documentos DNI', color: Colors.warningAccent },
-    { value: personStats.withCe, label: 'Carné Extranjería', color: Colors.textSlateMuted },
+    { value: personStats.totalRecords, label: 'Total Usuarios', color: colors.infoBright },
+    { value: personStats.clients, label: 'Clientes Agrícolas', color: colors.successBright },
+    { value: personStats.administrators, label: 'Administradores', color: colors.purpleAccent },
+    { value: personStats.active, label: 'Usuarios Activos', color: colors.tealAccent },
+    { value: personStats.withDni, label: 'Documentos DNI', color: colors.warningAccent },
+    { value: personStats.withCe, label: 'Carné Extranjería', color: colors.textSlateMuted },
   ];
 
   const consolidatedKpis: KpiItem[] = [
-    { value: consolidatedStats.totalEntities, label: 'Total Entidades', color: Colors.primary },
-    { value: `S/ ${productStats.totalInventoryValue.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, label: 'Valor Inventario', color: Colors.successBright },
-    { value: `${productStats.totalRecords} ítems`, label: 'Catálogo Productos', color: Colors.infoBright },
-    { value: `${supplierStats.active} de ${supplierStats.totalRecords}`, label: 'Proveedores Activos', color: Colors.warningAccent },
-    { value: `${personStats.clients} Clientes`, label: 'Padrón Clientes', color: Colors.purpleAccent },
-    { value: `${personStats.administrators} Admin`, label: 'Equipo Gestión', color: Colors.tealAccent },
+    { value: consolidatedStats.totalEntities, label: 'Total Entidades', color: colors.primary },
+    { value: `S/ ${productStats.totalInventoryValue.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, label: 'Valor Inventario', color: colors.successBright },
+    { value: `${productStats.totalRecords} ítems`, label: 'Catálogo Productos', color: colors.infoBright },
+    { value: `${supplierStats.active} de ${supplierStats.totalRecords}`, label: 'Proveedores Activos', color: colors.warningAccent },
+    { value: `${personStats.clients} Clientes`, label: 'Padrón Clientes', color: colors.purpleAccent },
+    { value: `${personStats.administrators} Admin`, label: 'Equipo Gestión', color: colors.tealAccent },
   ];
 
   const tabLabel =
@@ -128,7 +128,7 @@ export default function ReportsScreen() {
             accessibilityRole="button"
             accessibilityLabel="Actualizar reportes"
           >
-            <Ionicons name="refresh" size={18} color={Colors.textOnDark} />
+            <Ionicons name="refresh" size={18} color={colors.textOnDark} />
           </TouchableOpacity>
         }
       />
@@ -153,7 +153,7 @@ export default function ReportsScreen() {
           <>
             {isOffline && (
               <View style={styles.offlineBanner}>
-                <Ionicons name="cloud-offline-outline" size={18} color={Colors.warningText} />
+                <Ionicons name="cloud-offline-outline" size={18} color={colors.warningText} />
                 <Text style={styles.offlineBannerText}>
                   Modo sin conexión: Reporte calculado con datos locales sincronizados.
                 </Text>
@@ -175,7 +175,7 @@ export default function ReportsScreen() {
                   accessibilityLabel="Actualizar reportes"
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="refresh" size={17} color={Colors.primary} />
+                  <Ionicons name="refresh" size={17} color={colors.primary} />
                 </TouchableOpacity>
               </View>
             )}
@@ -192,7 +192,7 @@ export default function ReportsScreen() {
                   <Ionicons
                     name="leaf"
                     size={15}
-                    color={activeTab === 'products' ? Colors.textOnDark : Colors.textSlate}
+                    color={activeTab === 'products' ? colors.textOnDark : colors.textSlate}
                   />
                   <Text style={[styles.tabText, activeTab === 'products' && styles.tabTextActive]}>
                     Productos
@@ -209,7 +209,7 @@ export default function ReportsScreen() {
                   <Ionicons
                     name="storefront"
                     size={15}
-                    color={activeTab === 'suppliers' ? Colors.textOnDark : Colors.textSlate}
+                    color={activeTab === 'suppliers' ? colors.textOnDark : colors.textSlate}
                   />
                   <Text style={[styles.tabText, activeTab === 'suppliers' && styles.tabTextActive]}>
                     Proveedores
@@ -226,7 +226,7 @@ export default function ReportsScreen() {
                   <Ionicons
                     name="people"
                     size={15}
-                    color={activeTab === 'people' ? Colors.textOnDark : Colors.textSlate}
+                    color={activeTab === 'people' ? colors.textOnDark : colors.textSlate}
                   />
                   <Text style={[styles.tabText, activeTab === 'people' && styles.tabTextActive]}>
                     Personas
@@ -243,7 +243,7 @@ export default function ReportsScreen() {
                   <Ionicons
                     name="bar-chart"
                     size={15}
-                    color={activeTab === 'consolidated' ? Colors.textOnDark : Colors.textSlate}
+                    color={activeTab === 'consolidated' ? colors.textOnDark : colors.textSlate}
                   />
                   <Text style={[styles.tabText, activeTab === 'consolidated' && styles.tabTextActive]}>
                     Global
@@ -263,7 +263,7 @@ export default function ReportsScreen() {
                     <Ionicons
                       name="leaf"
                       size={16}
-                      color={activeTab === 'products' ? Colors.textOnDark : Colors.primary}
+                      color={activeTab === 'products' ? colors.textOnDark : colors.primary}
                     />
                     <Text style={[styles.tabTextMobile, activeTab === 'products' && styles.tabTextActiveMobile]}>
                       Productos
@@ -280,7 +280,7 @@ export default function ReportsScreen() {
                     <Ionicons
                       name="storefront"
                       size={16}
-                      color={activeTab === 'suppliers' ? Colors.textOnDark : Colors.primary}
+                      color={activeTab === 'suppliers' ? colors.textOnDark : colors.primary}
                     />
                     <Text style={[styles.tabTextMobile, activeTab === 'suppliers' && styles.tabTextActiveMobile]}>
                       Proveedores
@@ -299,7 +299,7 @@ export default function ReportsScreen() {
                     <Ionicons
                       name="people"
                       size={16}
-                      color={activeTab === 'people' ? Colors.textOnDark : Colors.primary}
+                      color={activeTab === 'people' ? colors.textOnDark : colors.primary}
                     />
                     <Text style={[styles.tabTextMobile, activeTab === 'people' && styles.tabTextActiveMobile]}>
                       Personas
@@ -316,7 +316,7 @@ export default function ReportsScreen() {
                     <Ionicons
                       name="bar-chart"
                       size={16}
-                      color={activeTab === 'consolidated' ? Colors.textOnDark : Colors.primary}
+                      color={activeTab === 'consolidated' ? colors.textOnDark : colors.primary}
                     />
                     <Text style={[styles.tabTextMobile, activeTab === 'consolidated' && styles.tabTextActiveMobile]}>
                       Global
@@ -331,51 +331,51 @@ export default function ReportsScreen() {
                 <Text style={styles.exportTitle}>Exportar Reporte ({tabLabel}):</Text>
                 <View style={styles.exportRow}>
                   <TouchableOpacity
-                    style={[styles.exportBtn, { backgroundColor: Colors.dangerBright }]}
+                    style={[styles.exportBtn, { backgroundColor: colors.dangerBright }]}
                     onPress={() => handleExport('PDF')}
                     disabled={exporting !== null}
                     accessibilityRole="button"
                     accessibilityLabel="Exportar reporte en PDF"
                   >
                     {exporting === 'PDF' ? (
-                      <ActivityIndicator color={Colors.textOnDark} size="small" />
+                      <ActivityIndicator color={colors.textOnDark} size="small" />
                     ) : (
                       <View style={styles.exportBtnContent}>
-                        <Ionicons name="document-text" size={16} color={Colors.textOnDark} />
+                        <Ionicons name="document-text" size={16} color={colors.textOnDark} />
                         <Text style={styles.exportBtnText}>PDF</Text>
                       </View>
                     )}
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    style={[styles.exportBtn, { backgroundColor: Colors.successBright }]}
+                    style={[styles.exportBtn, { backgroundColor: colors.successBright }]}
                     onPress={() => handleExport('EXCEL')}
                     disabled={exporting !== null}
                     accessibilityRole="button"
                     accessibilityLabel="Exportar reporte en Excel"
                   >
                     {exporting === 'EXCEL' ? (
-                      <ActivityIndicator color={Colors.textOnDark} size="small" />
+                      <ActivityIndicator color={colors.textOnDark} size="small" />
                     ) : (
                       <View style={styles.exportBtnContent}>
-                        <Ionicons name="grid" size={16} color={Colors.textOnDark} />
+                        <Ionicons name="grid" size={16} color={colors.textOnDark} />
                         <Text style={styles.exportBtnText}>Excel</Text>
                       </View>
                     )}
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    style={[styles.exportBtn, { backgroundColor: Colors.infoBright }]}
+                    style={[styles.exportBtn, { backgroundColor: colors.infoBright }]}
                     onPress={() => handleExport('CSV')}
                     disabled={exporting !== null}
                     accessibilityRole="button"
                     accessibilityLabel="Exportar reporte en CSV"
                   >
                     {exporting === 'CSV' ? (
-                      <ActivityIndicator color={Colors.textOnDark} size="small" />
+                      <ActivityIndicator color={colors.textOnDark} size="small" />
                     ) : (
                       <View style={styles.exportBtnContent}>
-                        <Ionicons name="code-download" size={16} color={Colors.textOnDark} />
+                        <Ionicons name="code-download" size={16} color={colors.textOnDark} />
                         <Text style={styles.exportBtnText}>CSV</Text>
                       </View>
                     )}
@@ -386,7 +386,7 @@ export default function ReportsScreen() {
               <View style={styles.mobileExportCard}>
                 <View style={styles.mobileExportHeader}>
                   <View style={styles.mobileExportIconCircle}>
-                    <Ionicons name="download-outline" size={16} color={Colors.primary} />
+                    <Ionicons name="download-outline" size={16} color={colors.primary} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.mobileExportTitle}>Exportar Reporte</Text>
@@ -415,10 +415,10 @@ export default function ReportsScreen() {
                     accessibilityLabel="Exportar reporte en PDF"
                   >
                     {exporting === 'PDF' ? (
-                      <ActivityIndicator color={Colors.textOnDark} size="small" />
+                      <ActivityIndicator color={colors.textOnDark} size="small" />
                     ) : (
                       <>
-                        <Ionicons name="document-text" size={16} color={Colors.textOnDark} />
+                        <Ionicons name="document-text" size={16} color={colors.textOnDark} />
                         <Text style={styles.mobileExportBtnText}>PDF</Text>
                       </>
                     )}
@@ -433,10 +433,10 @@ export default function ReportsScreen() {
                     accessibilityLabel="Exportar reporte en Excel"
                   >
                     {exporting === 'EXCEL' ? (
-                      <ActivityIndicator color={Colors.textOnDark} size="small" />
+                      <ActivityIndicator color={colors.textOnDark} size="small" />
                     ) : (
                       <>
-                        <Ionicons name="grid" size={16} color={Colors.textOnDark} />
+                        <Ionicons name="grid" size={16} color={colors.textOnDark} />
                         <Text style={styles.mobileExportBtnText}>Excel</Text>
                       </>
                     )}
@@ -451,10 +451,10 @@ export default function ReportsScreen() {
                     accessibilityLabel="Exportar reporte en CSV"
                   >
                     {exporting === 'CSV' ? (
-                      <ActivityIndicator color={Colors.textOnDark} size="small" />
+                      <ActivityIndicator color={colors.textOnDark} size="small" />
                     ) : (
                       <>
-                        <Ionicons name="code-download" size={16} color={Colors.textOnDark} />
+                        <Ionicons name="code-download" size={16} color={colors.textOnDark} />
                         <Text style={styles.mobileExportBtnText}>CSV</Text>
                       </>
                     )}
@@ -511,7 +511,7 @@ export default function ReportsScreen() {
                         label: u.unit,
                         count: u.count,
                         percentage: u.percentage,
-                        color: Colors.brandGold,
+                        color: colors.brandGold,
                       })),
                     },
                   ]}
@@ -563,7 +563,7 @@ export default function ReportsScreen() {
                         label: r.region,
                         count: r.count,
                         percentage: r.percentage,
-                        color: Colors.infoBright,
+                        color: colors.infoBright,
                       })),
                     },
                   ]}
@@ -610,7 +610,7 @@ export default function ReportsScreen() {
                         label: r.roleName,
                         count: r.count,
                         percentage: r.percentage,
-                        color: r.role === 'ADM' ? Colors.purpleAccent : Colors.successBright,
+                        color: r.role === 'ADM' ? colors.purpleAccent : colors.successBright,
                       })),
                     },
                     {
@@ -619,7 +619,7 @@ export default function ReportsScreen() {
                         label: d.documentType,
                         count: d.count,
                         percentage: d.percentage,
-                        color: Colors.primary,
+                        color: colors.primary,
                       })),
                     },
                   ]}
@@ -669,7 +669,7 @@ export default function ReportsScreen() {
                           percentage: consolidatedStats.totalEntities
                             ? Math.round((productStats.totalRecords / consolidatedStats.totalEntities) * 100)
                             : 0,
-                          color: Colors.successBright,
+                          color: colors.successBright,
                         },
                         {
                           label: 'Proveedores Homologados',
@@ -677,7 +677,7 @@ export default function ReportsScreen() {
                           percentage: consolidatedStats.totalEntities
                             ? Math.round((supplierStats.totalRecords / consolidatedStats.totalEntities) * 100)
                             : 0,
-                          color: Colors.infoBright,
+                          color: colors.infoBright,
                         },
                         {
                           label: 'Usuarios y Clientes',
@@ -685,7 +685,7 @@ export default function ReportsScreen() {
                           percentage: consolidatedStats.totalEntities
                             ? Math.round((personStats.totalRecords / consolidatedStats.totalEntities) * 100)
                             : 0,
-                          color: Colors.purpleAccent,
+                          color: colors.purpleAccent,
                         },
                       ],
                     },
@@ -727,21 +727,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: Colors.warningSoft,
-    borderColor: Colors.warningBorder,
+    backgroundColor: colors.warningSoft,
+    borderColor: colors.warningBorder,
     borderWidth: 1,
     borderRadius: 8,
     padding: 10,
   },
   offlineBannerText: {
     fontSize: 11,
-    color: Colors.warningText,
+    color: colors.warningText,
     fontWeight: '600',
     flex: 1,
   },
   tabSelector: {
     flexDirection: 'row',
-    backgroundColor: Colors.borderSlate,
+    backgroundColor: colors.borderSlate,
     padding: 4,
     borderRadius: 10,
     gap: 4,
@@ -756,8 +756,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   tabButtonActive: {
-    backgroundColor: Colors.primary,
-    shadowColor: Colors.black,
+    backgroundColor: colors.primary,
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 3,
@@ -766,23 +766,23 @@ const styles = StyleSheet.create({
   tabText: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textSlate,
+    color: colors.textSlate,
   },
   tabTextActive: {
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
   },
   exportSection: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: Colors.borderSlate,
+    borderColor: colors.borderSlate,
     gap: 10,
   },
   exportTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.textSlateDark,
+    color: colors.textSlateDark,
   },
   exportRow: {
     flexDirection: 'row',
@@ -801,7 +801,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   exportBtnText: {
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
     fontWeight: '700',
     fontSize: 12,
   },
@@ -809,13 +809,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: Colors.borderSlate,
-    shadowColor: Colors.shadowColor,
+    borderColor: colors.borderSlate,
+    shadowColor: colors.shadowColor,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 5,
@@ -827,11 +827,11 @@ const styles = StyleSheet.create({
   mobileHeaderTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: Colors.primary,
+    color: colors.primary,
   },
   mobileHeaderSubtitle: {
     fontSize: 11,
-    color: Colors.textSlateMuted,
+    color: colors.textSlateMuted,
     fontWeight: '500',
     marginTop: 1,
   },
@@ -839,11 +839,11 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 10,
-    backgroundColor: Colors.successSoft,
+    backgroundColor: colors.successSoft,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: Colors.borderSuccessTint,
+    borderColor: colors.borderSuccessTint,
   },
   tabGridMobile: {
     gap: 8,
@@ -858,16 +858,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     paddingVertical: 11,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: Colors.borderSlate,
+    borderColor: colors.borderSlate,
   },
   tabButtonActiveMobile: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-    shadowColor: Colors.shadowColor,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+    shadowColor: colors.shadowColor,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
@@ -876,18 +876,18 @@ const styles = StyleSheet.create({
   tabTextMobile: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textSlate,
+    color: colors.textSlate,
   },
   tabTextActiveMobile: {
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
   },
   mobileExportCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 13,
     borderWidth: 1,
-    borderColor: Colors.borderSlate,
-    shadowColor: Colors.shadowColor,
+    borderColor: colors.borderSlate,
+    shadowColor: colors.shadowColor,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 5,
@@ -903,22 +903,22 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 9,
-    backgroundColor: Colors.successSoft,
+    backgroundColor: colors.successSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   mobileExportTitle: {
     fontSize: 13,
     fontWeight: '800',
-    color: Colors.textHeading,
+    color: colors.textHeading,
   },
   mobileExportSubtitle: {
     fontSize: 11,
-    color: Colors.textSlateMuted,
+    color: colors.textSlateMuted,
     marginTop: 1,
   },
   mobileExportBadge: {
-    backgroundColor: Colors.surfaceIconMuted,
+    backgroundColor: colors.surfaceIconMuted,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
@@ -926,7 +926,7 @@ const styles = StyleSheet.create({
   mobileExportBadgeText: {
     fontSize: 9,
     fontWeight: '800',
-    color: Colors.primary,
+    color: colors.primary,
   },
   mobileExportButtonsRow: {
     flexDirection: 'row',
@@ -946,19 +946,19 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   mobileExportBtnPdf: {
-    backgroundColor: Colors.dangerBright,
-    shadowColor: Colors.dangerBright,
+    backgroundColor: colors.dangerBright,
+    shadowColor: colors.dangerBright,
   },
   mobileExportBtnExcel: {
-    backgroundColor: Colors.successBright,
-    shadowColor: Colors.successBright,
+    backgroundColor: colors.successBright,
+    shadowColor: colors.successBright,
   },
   mobileExportBtnCsv: {
-    backgroundColor: Colors.infoBright,
-    shadowColor: Colors.infoBright,
+    backgroundColor: colors.infoBright,
+    shadowColor: colors.infoBright,
   },
   mobileExportBtnText: {
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
     fontWeight: '800',
     fontSize: 12,
   },

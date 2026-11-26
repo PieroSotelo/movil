@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Colors } from '../constants/colors';
+import { colors } from '../constants/colors';
 import { useBreakpoint } from '../hooks/use-breakpoint';
 import Sidebar from './sidebar';
 
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   desktopContainer: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: Colors.surfaceShell,
+    backgroundColor: colors.surfaceShell,
   },
   mainContent: {
     flex: 1,

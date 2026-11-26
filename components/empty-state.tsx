@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colors } from '../constants/colors';
+import { colors } from '../constants/colors';
 import { FontSizes, FontWeights } from '../constants/fonts';
 
 export default function EmptyState({ label }: { label: string }) {
@@ -20,11 +20,11 @@ const styles = StyleSheet.create({
     paddingVertical: 32,
   },
   icon: {
-    color: Colors.accent,
+    color: colors.accent,
     fontSize: 30,
   },
   label: {
-    color: Colors.textMuted,
+    color: colors.textMuted,
     fontSize: FontSizes.sm,
     fontWeight: FontWeights.medium,
   },

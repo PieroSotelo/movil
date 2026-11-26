@@ -16,7 +16,7 @@ import SectionHeader from '@/components/section-header';
 import { AppButton, ScreenContainer } from '@/components/common';
 import StatusBadge from '@/components/status-badge';
 import TopBar from '@/components/top-bar';
-import { Colors } from '@/constants/colors';
+import { colors } from '@/constants/colors';
 import { APP_ROUTES } from '@/constants/config';
 import { Theme } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
@@ -208,7 +208,7 @@ export default function ProductsScreen() {
               accessibilityRole="button"
               accessibilityLabel="Ir a reportes"
             >
-              <Ionicons name="document-text-outline" size={16} color={Colors.primary} />
+              <Ionicons name="document-text-outline" size={16} color={colors.primary} />
               <Text style={styles.reportText}>Reportes</Text>
             </Pressable>
             <AppButton
@@ -233,7 +233,7 @@ export default function ProductsScreen() {
               accessibilityRole="button"
               accessibilityLabel="Ver reportes"
             >
-              <Ionicons name="document-text-outline" size={15} color={Colors.primary} />
+              <Ionicons name="document-text-outline" size={15} color={colors.primary} />
               <Text style={styles.reportText}>Ver Reportes</Text>
             </Pressable>
           </View>
@@ -291,13 +291,13 @@ const styles = StyleSheet.create({
   toolbar: { alignItems: 'center', flexDirection: 'row', gap: 16 },
   search: { width: 260 },
   addButton: { backgroundColor: Theme.colors.primary, borderRadius: 10, paddingHorizontal: 15, paddingVertical: 11 },
-  addText: { color: Colors.textOnDark, fontSize: 12, fontWeight: '800' },
+  addText: { color: colors.textOnDark, fontSize: 12, fontWeight: '800' },
   reportButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: Colors.successSoft,
-    borderColor: Colors.successBorder,
+    backgroundColor: colors.successSoft,
+    borderColor: colors.successBorder,
     borderWidth: 1,
     borderRadius: 10,
     paddingHorizontal: 13,
@@ -308,8 +308,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: Colors.successSoft,
-    borderColor: Colors.successBorder,
+    backgroundColor: colors.successSoft,
+    borderColor: colors.successBorder,
     borderWidth: 1,
     borderRadius: 8,
     paddingVertical: 8,
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     marginBottom: -5,
   },
-  reportText: { color: Colors.primary, fontSize: 12, fontWeight: '700' },
-  strong: { color: Colors.primary, fontSize: 14, fontWeight: '700' },
-  cell: { color: Colors.textGreenDark, fontSize: 14, fontWeight: '500' },
+  reportText: { color: colors.primary, fontSize: 12, fontWeight: '700' },
+  strong: { color: colors.primary, fontSize: 14, fontWeight: '700' },
+  cell: { color: colors.textGreenDark, fontSize: 14, fontWeight: '500' },
 });

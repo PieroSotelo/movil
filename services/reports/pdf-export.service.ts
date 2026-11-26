@@ -2,7 +2,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
-import { Colors } from '@/constants/colors';
+import { colors } from '@/constants/colors';
 import { APP_NAME, APP_RUC, APP_SUFFIX } from '@/constants/config';
 import type { Category, Person, Product, Supplier } from '@/types';
 import {
@@ -20,38 +20,38 @@ function getBaseStyles(): string {
   return `
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
-      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: ${Colors.textBody}; background: ${Colors.surface}; padding: 24px; font-size: 12px; }
-      .header { border-bottom: 3px solid ${Colors.primary}; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start; }
-      .brand-title { color: ${Colors.primary}; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
-      .brand-sub { color: ${Colors.textSlate}; font-size: 11px; margin-top: 3px; font-weight: 500; }
-      .report-badge { background: ${Colors.primary}; color: ${Colors.textOnDark}; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 4px; display: inline-block; margin-bottom: 4px; }
-      .report-title { font-size: 16px; font-weight: 700; color: ${Colors.textHeading}; margin: 4px 0 2px 0; }
-      .meta { font-size: 10px; color: ${Colors.textSlateMuted}; }
+      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: ${colors.textBody}; background: ${colors.surface}; padding: 24px; font-size: 12px; }
+      .header { border-bottom: 3px solid ${colors.primary}; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start; }
+      .brand-title { color: ${colors.primary}; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+      .brand-sub { color: ${colors.textSlate}; font-size: 11px; margin-top: 3px; font-weight: 500; }
+      .report-badge { background: ${colors.primary}; color: ${colors.textOnDark}; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 4px; display: inline-block; margin-bottom: 4px; }
+      .report-title { font-size: 16px; font-weight: 700; color: ${colors.textHeading}; margin: 4px 0 2px 0; }
+      .meta { font-size: 10px; color: ${colors.textSlateMuted}; }
 
       .kpi-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-      .kpi-card { flex: 1 1 calc(25% - 10px); min-width: 120px; background: ${Colors.surfaceSlate}; border: 1px solid ${Colors.borderSlate}; border-left: 4px solid ${Colors.primary}; padding: 10px 12px; border-radius: 6px; }
-      .kpi-value { font-size: 18px; font-weight: 800; color: ${Colors.textHeading}; }
-      .kpi-label { font-size: 10px; color: ${Colors.textSlateMuted}; font-weight: 600; text-transform: uppercase; margin-top: 2px; }
+      .kpi-card { flex: 1 1 calc(25% - 10px); min-width: 120px; background: ${colors.surfaceSlate}; border: 1px solid ${colors.borderSlate}; border-left: 4px solid ${colors.primary}; padding: 10px 12px; border-radius: 6px; }
+      .kpi-value { font-size: 18px; font-weight: 800; color: ${colors.textHeading}; }
+      .kpi-label { font-size: 10px; color: ${colors.textSlateMuted}; font-weight: 600; text-transform: uppercase; margin-top: 2px; }
 
-      .section-heading { font-size: 13px; font-weight: 700; color: ${Colors.primary}; margin: 16px 0 8px 0; text-transform: uppercase; letter-spacing: 0.5px; border-left: 3px solid ${Colors.brandGold}; padding-left: 8px; }
+      .section-heading { font-size: 13px; font-weight: 700; color: ${colors.primary}; margin: 16px 0 8px 0; text-transform: uppercase; letter-spacing: 0.5px; border-left: 3px solid ${colors.brandGold}; padding-left: 8px; }
 
       table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; }
-      th { background-color: ${Colors.primary}; color: ${Colors.textOnDark}; font-weight: 700; text-align: left; padding: 7px 8px; font-size: 10px; text-transform: uppercase; }
-      td { padding: 7px 8px; border-bottom: 1px solid ${Colors.borderSlate}; vertical-align: middle; }
-      tr:nth-child(even) td { background-color: ${Colors.surfaceSlate}; }
+      th { background-color: ${colors.primary}; color: ${colors.textOnDark}; font-weight: 700; text-align: left; padding: 7px 8px; font-size: 10px; text-transform: uppercase; }
+      td { padding: 7px 8px; border-bottom: 1px solid ${colors.borderSlate}; vertical-align: middle; }
+      tr:nth-child(even) td { background-color: ${colors.surfaceSlate}; }
       .text-right { text-align: right; }
       .text-center { text-align: center; }
       .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; }
-      .badge-success { background: ${Colors.successBadgeBg}; color: ${Colors.successBadgeText}; }
-      .badge-danger { background: ${Colors.dangerBadgeBg}; color: ${Colors.dangerBadgeText}; }
-      .badge-warning { background: ${Colors.warningBadgeBg}; color: ${Colors.warningText}; }
-      .badge-info { background: ${Colors.infoBadgeBg}; color: ${Colors.infoBadgeText}; }
+      .badge-success { background: ${colors.successBadgeBg}; color: ${colors.successBadgeText}; }
+      .badge-danger { background: ${colors.dangerBadgeBg}; color: ${colors.dangerBadgeText}; }
+      .badge-warning { background: ${colors.warningBadgeBg}; color: ${colors.warningText}; }
+      .badge-info { background: ${colors.infoBadgeBg}; color: ${colors.infoBadgeText}; }
 
-      .footer { margin-top: 24px; padding-top: 10px; border-top: 1px solid ${Colors.borderSlateStrong}; display: flex; justify-content: space-between; font-size: 9px; color: ${Colors.textSlateMuted}; }
+      .footer { margin-top: 24px; padding-top: 10px; border-top: 1px solid ${colors.borderSlateStrong}; display: flex; justify-content: space-between; font-size: 9px; color: ${colors.textSlateMuted}; }
 
       @media print {
         @page { size: A4 portrait; margin: 10mm 12mm; }
-        body { padding: 0 !important; background: ${Colors.surface} !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        body { padding: 0 !important; background: ${colors.surface} !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         .header { margin-bottom: 12px !important; }
         .kpi-grid { gap: 8px !important; margin-bottom: 14px !important; }
         tr { page-break-inside: avoid !important; }
@@ -102,7 +102,7 @@ async function emitPdf(html: string, fileName: string): Promise<void> {
         scale: 2,
         useCORS: true,
         logging: false,
-        backgroundColor: Colors.surface,
+        backgroundColor: colors.surface,
         windowWidth: 794,
         height: Math.max(scrollHeight, 1123),
       });
@@ -199,11 +199,11 @@ export async function exportProductReportPdf(
     return `
       <tr>
         <td class="text-center">${idx + 1}</td>
-        <td><strong>${p.name}</strong><br/><span style="font-size:9px;color:${Colors.textSlateMuted};">${p.description || '-'}</span></td>
+        <td><strong>${p.name}</strong><br/><span style="font-size:9px;color:${colors.textSlateMuted};">${p.description || '-'}</span></td>
         <td>${categoryName}</td>
         <td class="text-center">${p.mediaUnit || '-'}</td>
         <td class="text-right">S/ ${price.toFixed(2)}</td>
-        <td class="text-right" style="font-weight:700; ${stock === 0 ? `color:${Colors.dangerBright};` : stock <= 5 ? `color:${Colors.warningAccent};` : ''}">${stock}</td>
+        <td class="text-right" style="font-weight:700; ${stock === 0 ? `color:${colors.dangerBright};` : stock <= 5 ? `color:${colors.warningAccent};` : ''}">${stock}</td>
         <td class="text-right">S/ ${totalItem.toFixed(2)}</td>
         <td class="text-center">${statusBadge}</td>
       </tr>
@@ -241,27 +241,27 @@ export async function exportProductReportPdf(
         </div>
 
         <div class="kpi-grid">
-          <div class="kpi-card" style="border-left-color: ${Colors.infoBright};">
+          <div class="kpi-card" style="border-left-color: ${colors.infoBright};">
             <div class="kpi-value">${stats.totalRecords}</div>
             <div class="kpi-label">Total Productos</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.successBright};">
+          <div class="kpi-card" style="border-left-color: ${colors.successBright};">
             <div class="kpi-value">${stats.available}</div>
             <div class="kpi-label">Disponibles</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.warningAccent};">
+          <div class="kpi-card" style="border-left-color: ${colors.warningAccent};">
             <div class="kpi-value">${stats.lowStock}</div>
             <div class="kpi-label">Stock Bajo (&le; ${stats.lowStockThreshold})</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.dangerBright};">
+          <div class="kpi-card" style="border-left-color: ${colors.dangerBright};">
             <div class="kpi-value">${stats.outOfStock}</div>
             <div class="kpi-label">Agotados (0 Stock)</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.primary};">
+          <div class="kpi-card" style="border-left-color: ${colors.primary};">
             <div class="kpi-value">S/ ${stats.totalInventoryValue.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
             <div class="kpi-label">Valor Total Inventario</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.purpleAccent};">
+          <div class="kpi-card" style="border-left-color: ${colors.purpleAccent};">
             <div class="kpi-value">S/ ${stats.averagePrice.toFixed(2)}</div>
             <div class="kpi-label">Precio Unitario Promedio</div>
           </div>
@@ -334,8 +334,8 @@ export async function exportSupplierReportPdf(suppliers: Supplier[]): Promise<vo
         <td class="text-center">${idx + 1}</td>
         <td><strong>${s.commercialName}</strong></td>
         <td class="text-center">${s.ruc || '-'}</td>
-        <td>${s.phone || `<span style="color:${Colors.textSlateLight};">Sin teléfono</span>`}</td>
-        <td>${s.email || `<span style="color:${Colors.textSlateLight};">Sin correo</span>`}</td>
+        <td>${s.phone || `<span style="color:${colors.textSlateLight};">Sin teléfono</span>`}</td>
+        <td>${s.email || `<span style="color:${colors.textSlateLight};">Sin correo</span>`}</td>
         <td class="text-center">${s.ubigeoCode || '-'}</td>
         <td>${s.address || '-'}</td>
         <td class="text-center">${statusBadge}</td>
@@ -365,27 +365,27 @@ export async function exportSupplierReportPdf(suppliers: Supplier[]): Promise<vo
         </div>
 
         <div class="kpi-grid">
-          <div class="kpi-card" style="border-left-color: ${Colors.infoBright};">
+          <div class="kpi-card" style="border-left-color: ${colors.infoBright};">
             <div class="kpi-value">${stats.totalRecords}</div>
             <div class="kpi-label">Total Proveedores</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.successBright};">
+          <div class="kpi-card" style="border-left-color: ${colors.successBright};">
             <div class="kpi-value">${stats.active}</div>
             <div class="kpi-label">Proveedores Activos</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.tealAccent};">
+          <div class="kpi-card" style="border-left-color: ${colors.tealAccent};">
             <div class="kpi-value">${stats.activityRate}%</div>
             <div class="kpi-label">Tasa de Homologación</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.purpleAccent};">
+          <div class="kpi-card" style="border-left-color: ${colors.purpleAccent};">
             <div class="kpi-value">${stats.withPhone}</div>
             <div class="kpi-label">Con Teléfono Válido</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.pinkAccent};">
+          <div class="kpi-card" style="border-left-color: ${colors.pinkAccent};">
             <div class="kpi-value">${stats.withEmail}</div>
             <div class="kpi-label">Con Correo Electrónico</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.primary};">
+          <div class="kpi-card" style="border-left-color: ${colors.primary};">
             <div class="kpi-value">${stats.contactCompleteness}%</div>
             <div class="kpi-label">Completitud de Contacto</div>
           </div>
@@ -498,27 +498,27 @@ export async function exportPersonReportPdf(people: Person[]): Promise<void> {
         </div>
 
         <div class="kpi-grid">
-          <div class="kpi-card" style="border-left-color: ${Colors.infoBright};">
+          <div class="kpi-card" style="border-left-color: ${colors.infoBright};">
             <div class="kpi-value">${stats.totalRecords}</div>
             <div class="kpi-label">Total Registrados</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.successBright};">
+          <div class="kpi-card" style="border-left-color: ${colors.successBright};">
             <div class="kpi-value">${stats.clients}</div>
             <div class="kpi-label">Clientes Agrícolas</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.purpleAccent};">
+          <div class="kpi-card" style="border-left-color: ${colors.purpleAccent};">
             <div class="kpi-value">${stats.administrators}</div>
             <div class="kpi-label">Administradores</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.tealAccent};">
+          <div class="kpi-card" style="border-left-color: ${colors.tealAccent};">
             <div class="kpi-value">${stats.active}</div>
             <div class="kpi-label">Personas Activas</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.primary};">
+          <div class="kpi-card" style="border-left-color: ${colors.primary};">
             <div class="kpi-value">${stats.withDni} DNI / ${stats.withCe} CE</div>
             <div class="kpi-label">Tipo de Documento</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.warningAccent};">
+          <div class="kpi-card" style="border-left-color: ${colors.warningAccent};">
             <div class="kpi-value">${stats.activityRate}%</div>
             <div class="kpi-label">Tasa de Actividad</div>
           </div>
@@ -619,30 +619,30 @@ export async function exportConsolidatedReportPdf(
             <div class="brand-sub">${SYSTEM_SUBTITLE} • ${COMPANY_RUC_LABEL}</div>
           </div>
           <div style="text-align: right;">
-            <span class="report-badge" style="background:${Colors.brandGold};color:${Colors.primary};">INFORME DE GERENCIA</span>
+            <span class="report-badge" style="background:${colors.brandGold};color:${colors.primary};">INFORME DE GERENCIA</span>
             <div class="report-title">Reporte Ejecutivo Consolidado Empresarial</div>
             <div class="meta">Fecha de emisión: ${generatedAt}</div>
           </div>
         </div>
 
         <div class="kpi-grid">
-          <div class="kpi-card" style="border-left-color: ${Colors.primary};">
+          <div class="kpi-card" style="border-left-color: ${colors.primary};">
             <div class="kpi-value">${stats.totalEntities}</div>
             <div class="kpi-label">Total Registros en el Sistema</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.successBright};">
+          <div class="kpi-card" style="border-left-color: ${colors.successBright};">
             <div class="kpi-value">S/ ${stats.products.totalInventoryValue.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
             <div class="kpi-label">Valor del Inventario Agrícola</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.infoBright};">
+          <div class="kpi-card" style="border-left-color: ${colors.infoBright};">
             <div class="kpi-value">${stats.products.totalRecords} (${stats.products.available} Disp.)</div>
             <div class="kpi-label">Productos en Catálogo</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.warningAccent};">
+          <div class="kpi-card" style="border-left-color: ${colors.warningAccent};">
             <div class="kpi-value">${stats.suppliers.active} / ${stats.suppliers.totalRecords}</div>
             <div class="kpi-label">Proveedores Activos</div>
           </div>
-          <div class="kpi-card" style="border-left-color: ${Colors.purpleAccent};">
+          <div class="kpi-card" style="border-left-color: ${colors.purpleAccent};">
             <div class="kpi-value">${stats.people.clients} Clientes / ${stats.people.administrators} Adm.</div>
             <div class="kpi-label">Usuarios del Sistema</div>
           </div>

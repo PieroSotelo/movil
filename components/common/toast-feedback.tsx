@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors } from '../../constants/colors';
+import { colors } from '../../constants/colors';
 import { Theme } from '../../constants/theme';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
@@ -71,36 +71,36 @@ export function ToastFeedback({
     switch (type) {
       case 'success':
         return {
-          bg: Colors.successToastBg,
-          border: Colors.successToastBorder,
-          text: Colors.primary,
+          bg: colors.successToastBg,
+          border: colors.successToastBorder,
+          text: colors.primary,
           icon: 'checkmark-circle' as const,
-          iconColor: Colors.successToastBorder,
+          iconColor: colors.successToastBorder,
         };
       case 'error':
         return {
-          bg: Colors.dangerSoftBg,
-          border: Colors.dangerToastBorder,
-          text: Colors.dangerToastText,
+          bg: colors.dangerSoftBg,
+          border: colors.dangerToastBorder,
+          text: colors.dangerToastText,
           icon: 'alert-circle' as const,
-          iconColor: Colors.dangerToastBorder,
+          iconColor: colors.dangerToastBorder,
         };
       case 'warning':
         return {
-          bg: Colors.warningSoft,
-          border: Colors.warningAccent,
-          text: Colors.warningText,
+          bg: colors.warningSoft,
+          border: colors.warningAccent,
+          text: colors.warningText,
           icon: 'warning' as const,
-          iconColor: Colors.warningAccent,
+          iconColor: colors.warningAccent,
         };
       case 'info':
       default:
         return {
-          bg: Colors.infoToastBg,
-          border: Colors.infoBright,
-          text: Colors.infoToastText,
+          bg: colors.infoToastBg,
+          border: colors.infoBright,
+          text: colors.infoToastText,
           icon: 'information-circle' as const,
-          iconColor: Colors.infoBright,
+          iconColor: colors.infoBright,
         };
     }
   };
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    shadowColor: Colors.black,
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12,
     shadowRadius: 8,

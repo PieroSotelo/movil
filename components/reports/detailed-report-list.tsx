@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Colors } from '@/constants/colors';
+import { colors } from '@/constants/colors';
 import { LOW_STOCK_THRESHOLD } from '@/constants/config';
 import { Theme } from '@/constants/theme';
 import type { Category, Person, Product, Supplier } from '@/types';
@@ -133,7 +133,7 @@ export const DetailedReportList: React.FC<DetailedReportListProps> = ({
       <TextInput
         style={styles.input}
         placeholder={searchPlaceholder}
-        placeholderTextColor={Colors.textSlateLight}
+        placeholderTextColor={colors.textSlateLight}
         value={searchQuery}
         onChangeText={setSearchQuery}
         accessibilityLabel={searchPlaceholder}
@@ -207,10 +207,10 @@ export const DetailedReportList: React.FC<DetailedReportListProps> = ({
                         fontWeight: '800',
                         color:
                           stock === 0
-                            ? Colors.dangerBright
+                            ? colors.dangerBright
                             : stock <= LOW_STOCK_THRESHOLD
-                            ? Colors.warningAccent
-                            : Colors.textBody,
+                            ? colors.warningAccent
+                            : colors.textBody,
                       },
                     ]}
                   >
@@ -370,13 +370,13 @@ export const DetailedReportList: React.FC<DetailedReportListProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 16,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: Colors.borderSlate,
-    shadowColor: Colors.shadowColor,
+    borderColor: colors.borderSlate,
+    shadowColor: colors.shadowColor,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 6,
@@ -385,18 +385,18 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: Colors.textHeading,
+    color: colors.textHeading,
     marginBottom: 10,
   },
   input: {
     borderWidth: 1,
-    borderColor: Colors.borderSlateStrong,
+    borderColor: colors.borderSlateStrong,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 13,
-    color: Colors.textBody,
-    backgroundColor: Colors.surfaceSlate,
+    color: colors.textBody,
+    backgroundColor: colors.surfaceSlate,
     marginBottom: 10,
   },
   chipRow: {
@@ -408,35 +408,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: Colors.surfaceSlateMuted,
+    backgroundColor: colors.surfaceSlateMuted,
   },
   chipActive: {
     backgroundColor: Theme.colors.primary,
   },
   chipText: {
     fontSize: 12,
-    color: Colors.textSlate,
+    color: colors.textSlate,
     fontWeight: '600',
   },
   chipTextActive: {
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
     fontWeight: '700',
   },
   tableContainer: {
     borderRadius: 8,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: Colors.borderSlate,
+    borderColor: colors.borderSlate,
   },
   tableHeader: {
     flexDirection: 'row',
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     paddingVertical: 9,
     paddingHorizontal: 10,
     alignItems: 'center',
   },
   th: {
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
     fontSize: 11,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -447,30 +447,30 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 10,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.surfaceSlateMuted,
-    backgroundColor: Colors.surface,
+    borderBottomColor: colors.surfaceSlateMuted,
+    backgroundColor: colors.surface,
   },
   tableRowAlt: {
-    backgroundColor: Colors.surfaceSlate,
+    backgroundColor: colors.surfaceSlate,
   },
   nameText: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textHeading,
+    color: colors.textHeading,
   },
   subText: {
     fontSize: 11,
-    color: Colors.textSlateMuted,
+    color: colors.textSlateMuted,
     marginTop: 2,
   },
   contactText: {
     fontSize: 11,
-    color: Colors.textSlateDark,
+    color: colors.textSlateDark,
     fontWeight: '500',
   },
   td: {
     fontSize: 12,
-    color: Colors.textSlateDark,
+    color: colors.textSlateDark,
   },
   badge: {
     paddingHorizontal: 7,
@@ -478,20 +478,20 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   badgeSuccess: {
-    backgroundColor: Colors.successBadgeBg,
+    backgroundColor: colors.successBadgeBg,
   },
   badgeDanger: {
-    backgroundColor: Colors.dangerBadgeBg,
+    backgroundColor: colors.dangerBadgeBg,
   },
   badgeText: {
     fontSize: 10,
     fontWeight: '700',
   },
   badgeTextSuccess: {
-    color: Colors.successBadgeText,
+    color: colors.successBadgeText,
   },
   badgeTextDanger: {
-    color: Colors.dangerBadgeText,
+    color: colors.dangerBadgeText,
   },
   roleBadge: {
     paddingHorizontal: 7,
@@ -499,24 +499,24 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   roleBadgeAdm: {
-    backgroundColor: Colors.roleAdmBg,
+    backgroundColor: colors.roleAdmBg,
   },
   roleBadgeCli: {
-    backgroundColor: Colors.warningBadgeBg,
+    backgroundColor: colors.warningBadgeBg,
   },
   roleBadgeText: {
     fontSize: 10,
     fontWeight: '700',
   },
   roleBadgeTextAdm: {
-    color: Colors.roleAdmText,
+    color: colors.roleAdmText,
   },
   roleBadgeTextCli: {
-    color: Colors.warningText,
+    color: colors.warningText,
   },
   emptyText: {
     textAlign: 'center',
-    color: Colors.textSlateMuted,
+    color: colors.textSlateMuted,
     paddingVertical: 24,
     fontSize: 12,
   },

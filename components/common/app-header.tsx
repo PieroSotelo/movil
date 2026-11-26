@@ -8,7 +8,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colors } from '../../constants/colors';
+import { colors } from '../../constants/colors';
 import { BorderRadius, Spacing } from '../../constants/config';
 import { FontSizes, FontWeights, LetterSpacing } from '../../constants/fonts';
 
@@ -47,7 +47,7 @@ export default AppHeader;
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     borderRadius: BorderRadius['2xl'],
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   },
   logoMark: {
     alignItems: 'center',
-    backgroundColor: Colors.primaryLight,
+    backgroundColor: colors.primaryLight,
     borderRadius: BorderRadius.md,
     height: 40,
     justifyContent: 'center',
@@ -74,27 +74,27 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   companyName: {
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
     fontSize: FontSizes.lg,
     fontWeight: FontWeights.bold,
     letterSpacing: LetterSpacing.tight,
   },
   companySuffix: {
-    color: Colors.accentLight,
+    color: colors.accentLight,
     fontSize: FontSizes.xs,
     fontWeight: FontWeights.semibold,
     letterSpacing: LetterSpacing.widest,
   },
   avatar: {
     alignItems: 'center',
-    backgroundColor: Colors.accent,
+    backgroundColor: colors.accent,
     borderRadius: BorderRadius.full,
     height: 42,
     justifyContent: 'center',
     width: 42,
   },
   avatarText: {
-    color: Colors.primary,
+    color: colors.primary,
     fontSize: FontSizes.sm,
     fontWeight: FontWeights.bold,
   },

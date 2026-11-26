@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { Platform } from 'react-native';
-import { Colors } from '@/constants/colors';
+import { colors } from '@/constants/colors';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 
 const tabs = [
@@ -18,8 +18,8 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors.primary,
-        tabBarInactiveTintColor: Colors.textMuted,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
         headerShown: false,
         tabBarStyle: (isDesktop || Platform.OS === 'web') ? { display: 'none' } : undefined,
       }}
@@ -34,7 +34,7 @@ export default function TabsLayout() {
               <Ionicons
                 name={focused ? tab.activeIcon : tab.icon}
                 size={size}
-                color={typeof color === 'string' ? color : Colors.textMuted}
+                color={typeof color === 'string' ? color : colors.textMuted}
               />
             ),
           }}

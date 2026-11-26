@@ -8,7 +8,7 @@
 import React, { useId, useState } from 'react';
 import { StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 
-import { Colors } from '../../constants/colors';
+import { colors } from '../../constants/colors';
 import { BorderRadius, Spacing } from '../../constants/config';
 import { FontSizes, FontWeights } from '../../constants/fonts';
 
@@ -52,7 +52,7 @@ export function AppInput({
         {icon && <Text style={styles.icon}>{icon}</Text>}
         <TextInput
           style={[styles.input, style]}
-          placeholderTextColor={Colors.textLight}
+          placeholderTextColor={colors.textLight}
           accessibilityLabel={label || rest.placeholder}
           accessibilityRole="none"
           accessibilityLabelledBy={error ? [labelId, errorId] : label ? labelId : undefined}
@@ -84,15 +84,15 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   label: {
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     fontSize: FontSizes.sm,
     fontWeight: FontWeights.semibold,
     marginLeft: Spacing.xs,
   },
   inputContainer: {
     alignItems: 'center',
-    backgroundColor: Colors.surface,
-    borderColor: Colors.border,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
     borderRadius: BorderRadius.md,
     borderWidth: 1.5,
     flexDirection: 'row',
@@ -100,24 +100,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
   },
   inputFocused: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.surface,
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
   },
   inputError: {
-    borderColor: Colors.error,
-    backgroundColor: Colors.dangerSoftBg,
+    borderColor: colors.error,
+    backgroundColor: colors.dangerSoftBg,
   },
   icon: {
     fontSize: FontSizes.lg,
   },
   input: {
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     flex: 1,
     fontSize: FontSizes.md,
     paddingVertical: Spacing.md + 2,
   },
   errorText: {
-    color: Colors.error,
+    color: colors.error,
     fontSize: FontSizes.xs,
     fontWeight: FontWeights.semibold,
     marginLeft: Spacing.xs,

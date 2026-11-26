@@ -1,20 +1,20 @@
-import { Colors } from './colors';
+import { colors } from './colors';
 import { BorderRadius, Shadows, Spacing } from './config';
 
 export const Theme = {
   colors: {
-    ...Colors,
-    background: Colors.background,
-    surface: Colors.surface,
-    primary: Colors.primary,
-    primaryDark: Colors.primaryDark,
-    primarySoft: Colors.primaryTint,
-    gold: Colors.gold,
-    text: Colors.text,
-    muted: Colors.muted,
-    border: Colors.border,
-    danger: Colors.danger,
-    dangerSoft: Colors.dangerSoft,
+    ...colors,
+    background: colors.background,
+    surface: colors.surface,
+    primary: colors.primary,
+    primaryDark: colors.primaryDark,
+    primarySoft: colors.primaryTint,
+    gold: colors.gold,
+    text: colors.text,
+    muted: colors.muted,
+    border: colors.border,
+    danger: colors.danger,
+    dangerSoft: colors.dangerSoft,
   },
   radius: {
     sm: BorderRadius.sm,
@@ -29,5 +29,5 @@ export const Theme = {
 } as const;
 
 export type ThemeType = typeof Theme;
-export { Colors } from './colors';
+export { colors } from './colors';
 export { API_BASE_URL, API_TIMEOUT_MS, APP_NAME, BorderRadius, Shadows, Spacing } from './config';

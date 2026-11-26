@@ -1,17 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import React from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import DataCard from '@/components/data-card';
-import EmptyState from '@/components/empty-state';
-import ErrorState from '@/components/error-state';
 import HeroBanner from '@/components/hero-banner';
-import LoadingState from '@/components/loading-state';
-import SectionHeader from '@/components/section-header';
+import HomeSection from '@/components/home-section';
 import StatCard from '@/components/stat-card';
 import { ScreenContainer } from '@/components/common';
 import TopBar from '@/components/top-bar';
-import { Colors } from '@/constants/colors';
+import { colors } from '@/constants/colors';
 import { APP_ROUTES } from '@/constants/config';
 import { Theme } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
@@ -58,7 +54,7 @@ export default function HomeScreen() {
           accessibilityLabel="Ir al módulo de reportes ejecutivos"
         >
           <View style={styles.reportBannerIcon}>
-            <Ionicons name="document-text" size={24} color={Colors.textOnDark} />
+            <Ionicons name="document-text" size={24} color={colors.textOnDark} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.reportBannerTitle}>Módulo de Reportes Ejecutivos</Text>
@@ -66,7 +62,7 @@ export default function HomeScreen() {
               Exporta reportes en PDF, Excel (.xlsx) y CSV con indicadores y estadísticas en tiempo real.
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={Colors.primary} />
+          <Ionicons name="chevron-forward" size={20} color={colors.primary} />
         </Pressable>
 
         <View style={[styles.sectionsContainer, isDesktop && styles.sectionsContainerDesktop]}>
@@ -119,62 +115,31 @@ export default function HomeScreen() {
   );
 }
 
-function HomeSection({
-  title,
-  actionLabel,
-  onAction,
-  loading,
-  error,
-  empty,
-  retry,
-  children,
-}: {
-  title: string;
-  actionLabel: string;
-  onAction: () => void;
-  loading: boolean;
-  error: Error | null;
-  empty: boolean;
-  retry: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <View>
-      <SectionHeader title={title} actionLabel={actionLabel} onAction={onAction} />
-      {loading ? <LoadingState /> : null}
-      {!loading && error ? <ErrorState message={error.message} onRetry={retry} /> : null}
-      {!loading && !error && empty ? <EmptyState label="No hay registros disponibles." /> : null}
-      {!loading && !error && !empty ? <View style={styles.list}>{children}</View> : null}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   content: { gap: 22, maxWidth: 480, padding: 20, width: '100%', alignSelf: 'center' },
   contentDesktop: { maxWidth: 1200, padding: 32 },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   greeting: { color: Theme.colors.muted, fontSize: 13 },
   brand: { color: Theme.colors.primaryDark, fontSize: 20, fontWeight: '800', marginTop: 3 },
-  avatar: { alignItems: 'center', backgroundColor: Colors.brandMint, borderRadius: 25, height: 50, justifyContent: 'center', width: 50 },
+  avatar: { alignItems: 'center', backgroundColor: colors.brandMint, borderRadius: 25, height: 50, justifyContent: 'center', width: 50 },
   stats: { flexDirection: 'row', gap: 10 },
   statsDesktop: { gap: 16 },
   sectionsContainer: { gap: 22 },
   sectionsContainerDesktop: { flexDirection: 'row', gap: 32 },
   sectionDesktop: { flex: 1 },
   heroDesktop: { height: 160, overflow: 'hidden', borderRadius: 12 },
-  list: { gap: 10 },
   reportBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.successSoft,
+    backgroundColor: colors.successSoft,
     borderWidth: 1.5,
-    borderColor: Colors.successBorder,
+    borderColor: colors.successBorder,
     borderRadius: 14,
     padding: 14,
     gap: 12,
   },
   reportBannerIcon: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     width: 44,
     height: 44,
     borderRadius: 12,
@@ -184,11 +149,11 @@ const styles = StyleSheet.create({
   reportBannerTitle: {
     fontSize: 14,
     fontWeight: '800',
-    color: Colors.primary,
+    color: colors.primary,
   },
   reportBannerSubtitle: {
     fontSize: 11,
-    color: Colors.successMuted,
+    color: colors.successMuted,
     marginTop: 2,
     lineHeight: 15,
   },

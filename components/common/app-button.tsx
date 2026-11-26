@@ -15,7 +15,7 @@ import {
   ViewStyle,
 } from 'react-native';
 
-import { Colors } from '../../constants/colors';
+import { colors } from '../../constants/colors';
 import { BorderRadius, Spacing } from '../../constants/config';
 import { FontSizes, FontWeights, LetterSpacing } from '../../constants/fonts';
 
@@ -64,7 +64,7 @@ export function AppButton({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={variant === 'primary' ? Colors.textOnDark : Colors.primary}
+          color={variant === 'primary' ? colors.textOnDark : colors.primary}
         />
       ) : (
         <>
@@ -108,37 +108,37 @@ const variants: Record<ButtonVariant, {
 }> = {
   primary: {
     container: {
-      backgroundColor: Colors.accent,
+      backgroundColor: colors.accent,
     },
     pressed: {
-      backgroundColor: Colors.accentWarm,
+      backgroundColor: colors.accentWarm,
     },
     text: {
-      color: Colors.primary,
+      color: colors.primary,
     },
   },
   secondary: {
     container: {
-      backgroundColor: Colors.primaryLight,
+      backgroundColor: colors.primaryLight,
     },
     pressed: {
-      backgroundColor: Colors.primarySoft,
+      backgroundColor: colors.primarySoft,
     },
     text: {
-      color: Colors.textOnDark,
+      color: colors.textOnDark,
     },
   },
   outline: {
     container: {
       backgroundColor: 'transparent',
-      borderColor: Colors.border,
+      borderColor: colors.border,
       borderWidth: 1.5,
     },
     pressed: {
-      backgroundColor: Colors.surfaceMuted,
+      backgroundColor: colors.surfaceMuted,
     },
     text: {
-      color: Colors.textPrimary,
+      color: colors.textPrimary,
     },
   },
   ghost: {
@@ -146,10 +146,10 @@ const variants: Record<ButtonVariant, {
       backgroundColor: 'transparent',
     },
     pressed: {
-      backgroundColor: Colors.surfaceMuted,
+      backgroundColor: colors.surfaceMuted,
     },
     text: {
-      color: Colors.primarySoft,
+      color: colors.primarySoft,
     },
   },
 };

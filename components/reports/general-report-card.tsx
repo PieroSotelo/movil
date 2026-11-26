@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import { Colors } from '@/constants/colors';
+import { colors } from '@/constants/colors';
 import { Theme } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 
@@ -74,13 +74,13 @@ export default GeneralReportCard;
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: Colors.borderSlate,
-    shadowColor: Colors.shadowColor,
+    borderColor: colors.borderSlate,
+    shadowColor: colors.shadowColor,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 6,
@@ -88,14 +88,14 @@ const styles = StyleSheet.create({
   },
   header: {
     borderBottomWidth: 1,
-    borderBottomColor: Colors.surfaceSlateMuted,
+    borderBottomColor: colors.surfaceSlateMuted,
     paddingBottom: 10,
     marginBottom: 14,
   },
   title: {
     fontSize: 17,
     fontWeight: '800',
-    color: Colors.textHeading,
+    color: colors.textHeading,
   },
   subtitle: {
     fontSize: 12,
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   },
   date: {
     fontSize: 11,
-    color: Colors.textSlateMuted,
+    color: colors.textSlateMuted,
     marginTop: 4,
   },
   grid: {
@@ -116,28 +116,28 @@ const styles = StyleSheet.create({
   kpiBox: {
     width: '48%',
     flexGrow: 1,
-    backgroundColor: Colors.surfaceSlate,
+    backgroundColor: colors.surfaceSlate,
     paddingVertical: 12,
     paddingHorizontal: 12,
     borderRadius: 8,
     borderLeftWidth: 4,
     borderWidth: 1,
-    borderColor: Colors.borderSlateLight,
+    borderColor: colors.borderSlateLight,
   },
   kpiValue: {
     fontSize: 20,
     fontWeight: '800',
-    color: Colors.textHeading,
+    color: colors.textHeading,
   },
   kpiLabel: {
     fontSize: 11,
-    color: Colors.textSlate,
+    color: colors.textSlate,
     marginTop: 2,
     fontWeight: '600',
   },
   kpiSublabel: {
     fontSize: 10,
-    color: Colors.textSlateLight,
+    color: colors.textSlateLight,
     marginTop: 2,
   },
 });

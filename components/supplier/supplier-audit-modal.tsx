@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../constants/colors';
+import { colors } from '../../constants/colors';
 import { Theme } from '../../constants/theme';
 import { useSupplierAudit } from '../../hooks/use-supplier-audit';
 import type { Supplier } from '@/types';
@@ -141,7 +141,7 @@ export default function SupplierAuditModal({
                 <TextInput
                   style={styles.input}
                   placeholder="Ej: Validar vigencia de ficha RUC y certificado SENASA"
-                  placeholderTextColor={Colors.textPlaceholder}
+                  placeholderTextColor={colors.textPlaceholder}
                   accessibilityLabel="Nota o motivo de revisión"
                   accessibilityLabelledBy="audit-note-label"
                   accessibilityRole="none"
@@ -171,10 +171,10 @@ export default function SupplierAuditModal({
                   accessibilityState={{ disabled: scheduling, busy: scheduling }}
                 >
                   {scheduling ? (
-                    <ActivityIndicator color={Colors.textOnDark} size="small" />
+                    <ActivityIndicator color={colors.textOnDark} size="small" />
                   ) : (
                     <View style={styles.buttonContent}>
-                      <Ionicons name="alarm-outline" size={17} color={Colors.textOnDark} />
+                      <Ionicons name="alarm-outline" size={17} color={colors.textOnDark} />
                       <Text style={styles.confirmText}>Programar Alerta</Text>
                     </View>
                   )}
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   },
   overlay: {
     flex: 1,
-    backgroundColor: Colors.modalOverlay,
+    backgroundColor: colors.modalOverlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 18,
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.borderWarm,
+    borderBottomColor: colors.borderWarm,
   },
   titleRow: {
     flexDirection: 'row',
@@ -267,8 +267,8 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: Theme.radius.md,
     borderWidth: 1,
-    borderColor: Colors.borderInput,
-    backgroundColor: Colors.surfaceSubtle,
+    borderColor: colors.borderInput,
+    backgroundColor: colors.surfaceSubtle,
     gap: 12,
   },
   optionCardSelected: {
@@ -290,9 +290,9 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: Colors.borderInput,
+    borderColor: colors.borderInput,
     borderRadius: Theme.radius.md,
-    backgroundColor: Colors.surfaceSubtle,
+    backgroundColor: colors.surfaceSubtle,
     padding: 12,
     fontSize: 13,
     color: Theme.colors.text,
@@ -306,8 +306,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: Colors.borderWarm,
-    backgroundColor: Colors.surfaceSubtle,
+    borderTopColor: colors.borderWarm,
+    backgroundColor: colors.surfaceSubtle,
   },
   cancelButton: {
     paddingVertical: 10,
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
   confirmText: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
   },
   buttonContent: {
     flexDirection: 'row',

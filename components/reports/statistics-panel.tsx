@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Colors } from '@/constants/colors';
+import { colors } from '@/constants/colors';
 import { Theme } from '@/constants/theme';
 
 export interface StatDistributionItem {
@@ -97,13 +97,13 @@ export default StatisticsPanel;
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: Colors.borderSlate,
-    shadowColor: Colors.shadowColor,
+    borderColor: colors.borderSlate,
+    shadowColor: colors.shadowColor,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 6,
@@ -112,10 +112,10 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.textHeading,
+    color: colors.textHeading,
     marginBottom: 14,
     borderLeftWidth: 3,
-    borderLeftColor: Colors.brandGold,
+    borderLeftColor: colors.brandGold,
     paddingLeft: 8,
   },
   highlightsGrid: {
@@ -127,39 +127,39 @@ const styles = StyleSheet.create({
   highlightCard: {
     flex: 1,
     minWidth: 130,
-    backgroundColor: Colors.surfaceSlate,
+    backgroundColor: colors.surfaceSlate,
     borderRadius: 8,
     padding: 10,
     borderWidth: 1,
-    borderColor: Colors.borderSlate,
+    borderColor: colors.borderSlate,
   },
   highlightTitle: {
     fontSize: 10,
-    color: Colors.textSlateMuted,
+    color: colors.textSlateMuted,
     fontWeight: '700',
     textTransform: 'uppercase',
   },
   highlightValue: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.primary,
+    color: colors.primary,
     marginTop: 3,
   },
   highlightSubtitle: {
     fontSize: 10,
-    color: Colors.textSlateLight,
+    color: colors.textSlateLight,
     marginTop: 2,
   },
   distributionBlock: {
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: Colors.surfaceSlateMuted,
+    borderTopColor: colors.surfaceSlateMuted,
   },
   distributionTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.textSlateDark,
+    color: colors.textSlateDark,
     marginBottom: 8,
   },
   distributionRow: {
@@ -172,17 +172,17 @@ const styles = StyleSheet.create({
   },
   distributionLabel: {
     fontSize: 11,
-    color: Colors.textSlate,
+    color: colors.textSlate,
     fontWeight: '500',
   },
   distributionValues: {
     fontSize: 11,
-    color: Colors.textHeading,
+    color: colors.textHeading,
     fontWeight: '700',
   },
   progressTrack: {
     height: 6,
-    backgroundColor: Colors.borderSlate,
+    backgroundColor: colors.borderSlate,
     borderRadius: 3,
     overflow: 'hidden',
   },
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   },
   extraInfo: {
     fontSize: 9,
-    color: Colors.textSlateLight,
+    color: colors.textSlateLight,
     marginTop: 2,
     textAlign: 'right',
   },

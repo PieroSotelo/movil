@@ -75,7 +75,6 @@ export const decodePeople: ResponseDecoder<Person[]> = (value) =>
       email: nullableString(data.email, 'person.email'),
       role: nullableString(data.role, 'person.role'),
       street: nullableString(data.street, 'person.street'),
-      password: nullableString(data.password, 'person.password'),
       state: nullableString(data.state, 'person.state'),
       createdDate: nullableString(data.createdDate, 'person.createdDate'),
       updateDate: nullableString(data.updateDate, 'person.updateDate'),

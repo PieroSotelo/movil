@@ -14,7 +14,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Colors } from '../../constants/colors';
+import { colors } from '../../constants/colors';
 import { Theme } from '../../constants/theme';
 import { type SupplierDraft, useSupplierDraft } from '../../hooks/use-supplier-draft';
 import type { Supplier, SupplierInput } from '@/types';
@@ -290,7 +290,7 @@ export default function SupplierFormModal({
             {draftNoticeVisible && savedDraft && (
               <View style={styles.draftBanner}>
                 <View style={styles.draftBannerContent}>
-                  <Ionicons name="document-text-outline" size={20} color={Colors.warningText} />
+                  <Ionicons name="document-text-outline" size={20} color={colors.warningText} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.draftBannerTitle}>Borrador no guardado disponible</Text>
                     <Text style={styles.draftBannerSub}>
@@ -335,7 +335,7 @@ export default function SupplierFormModal({
                       accessibilityRole="button"
                       accessibilityLabel="Quitar foto del proveedor"
                     >
-                      <Ionicons name="trash-outline" size={16} color={Colors.textOnDark} />
+                      <Ionicons name="trash-outline" size={16} color={colors.textOnDark} />
                       <Text style={styles.removePhotoText}>Quitar foto</Text>
                     </Pressable>
                   </View>
@@ -379,7 +379,7 @@ export default function SupplierFormModal({
                   <TextInput
                     style={[styles.input, errors.commercialName && styles.inputError]}
                     placeholder="Ej: Agroquimica del Valle SAC"
-                    placeholderTextColor={Colors.textPlaceholder}
+                    placeholderTextColor={colors.textPlaceholder}
                     accessibilityLabel="Nombre comercial"
                     accessibilityRole="none"
                     accessibilityLabelledBy={
@@ -412,7 +412,7 @@ export default function SupplierFormModal({
                   <TextInput
                     style={[styles.input, errors.ruc && styles.inputError]}
                     placeholder="20123456789"
-                    placeholderTextColor={Colors.textPlaceholder}
+                    placeholderTextColor={colors.textPlaceholder}
                     accessibilityLabel="RUC de 11 dígitos"
                     accessibilityRole="none"
                     accessibilityLabelledBy={
@@ -445,7 +445,7 @@ export default function SupplierFormModal({
                     <TextInput
                       style={[styles.input, errors.phone && styles.inputError]}
                       placeholder="987654321"
-                      placeholderTextColor={Colors.textPlaceholder}
+                      placeholderTextColor={colors.textPlaceholder}
                       accessibilityLabel="Teléfono de 9 dígitos"
                       accessibilityRole="none"
                       accessibilityLabelledBy={
@@ -477,7 +477,7 @@ export default function SupplierFormModal({
                     <TextInput
                       style={[styles.input, errors.ubigeoCode && styles.inputError]}
                       placeholder="150101"
-                      placeholderTextColor={Colors.textPlaceholder}
+                      placeholderTextColor={colors.textPlaceholder}
                       accessibilityLabel="Código Ubigeo de 6 dígitos"
                       accessibilityRole="none"
                       accessibilityLabelledBy={
@@ -512,7 +512,7 @@ export default function SupplierFormModal({
                   <TextInput
                     style={[styles.input, errors.email && styles.inputError]}
                     placeholder="ventas@agroquimica.com"
-                    placeholderTextColor={Colors.textPlaceholder}
+                    placeholderTextColor={colors.textPlaceholder}
                     accessibilityLabel="Correo electrónico del proveedor"
                     accessibilityRole="none"
                     accessibilityLabelledBy={
@@ -544,7 +544,7 @@ export default function SupplierFormModal({
                   <TextInput
                     style={[styles.input, errors.address && styles.inputError]}
                     placeholder="Carretera Panamericana Sur Km 140"
-                    placeholderTextColor={Colors.textPlaceholder}
+                    placeholderTextColor={colors.textPlaceholder}
                     accessibilityLabel="Dirección fiscal o almacén"
                     accessibilityRole="none"
                     accessibilityLabelledBy={
@@ -592,10 +592,10 @@ export default function SupplierFormModal({
                 accessibilityState={{ disabled: loading, busy: loading }}
               >
                 {loading ? (
-                  <ActivityIndicator color={Colors.textOnDark} size="small" />
+                  <ActivityIndicator color={colors.textOnDark} size="small" />
                 ) : (
                   <View style={styles.submitBtnRow}>
-                    <Ionicons name="checkmark-sharp" size={18} color={Colors.textOnDark} />
+                    <Ionicons name="checkmark-sharp" size={18} color={colors.textOnDark} />
                     <Text style={styles.submitBtnText}>{editing ? 'Guardar Cambios' : 'Registrar Proveedor'}</Text>
                   </View>
                 )}
@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
   },
   overlay: {
     flex: 1,
-    backgroundColor: Colors.modalOverlay,
+    backgroundColor: colors.modalOverlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
@@ -636,7 +636,7 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.borderWarm,
+    borderBottomColor: colors.borderWarm,
   },
   headerTextContainer: {
     flex: 1,
@@ -656,9 +656,9 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   draftBanner: {
-    backgroundColor: Colors.warningSoft,
+    backgroundColor: colors.warningSoft,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.warningBorder,
+    borderBottomColor: colors.warningBorder,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
@@ -670,11 +670,11 @@ const styles = StyleSheet.create({
   draftBannerTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.warningText,
+    color: colors.warningText,
   },
   draftBannerSub: {
     fontSize: 11,
-    color: Colors.warningTextMuted,
+    color: colors.warningTextMuted,
   },
   draftBannerActions: {
     flexDirection: 'row',
@@ -683,13 +683,13 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   draftRestoreBtn: {
-    backgroundColor: Colors.warningAccent,
+    backgroundColor: colors.warningAccent,
     borderRadius: Theme.radius.sm,
     paddingVertical: 5,
     paddingHorizontal: 12,
   },
   draftRestoreText: {
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -698,7 +698,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   draftDiscardText: {
-    color: Colors.warningTextDark,
+    color: colors.warningTextDark,
     fontSize: 11,
     fontWeight: '600',
   },
@@ -710,10 +710,10 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   sectionCard: {
-    backgroundColor: Colors.surfaceSubtle,
+    backgroundColor: colors.surfaceSubtle,
     borderRadius: Theme.radius.lg,
     borderWidth: 1,
-    borderColor: Colors.borderInput,
+    borderColor: colors.borderInput,
     padding: 14,
   },
   sectionTitle: {
@@ -735,7 +735,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Theme.colors.surface,
     borderWidth: 1,
-    borderColor: Colors.borderDashed,
+    borderColor: colors.borderDashed,
     borderStyle: 'dashed',
     borderRadius: Theme.radius.md,
     paddingVertical: 16,
@@ -763,20 +763,20 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 160,
     borderRadius: Theme.radius.md,
-    backgroundColor: Colors.borderWarm,
+    backgroundColor: colors.borderWarm,
   },
   removePhotoButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: Colors.dangerBright,
+    backgroundColor: colors.dangerBright,
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: Theme.radius.sm,
     marginTop: 4,
   },
   removePhotoText: {
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -811,9 +811,9 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   input: {
-    backgroundColor: Colors.surfaceSubtle,
+    backgroundColor: colors.surfaceSubtle,
     borderWidth: 1,
-    borderColor: Colors.borderInput,
+    borderColor: colors.borderInput,
     borderRadius: Theme.radius.md,
     paddingVertical: 10,
     paddingHorizontal: 14,
@@ -823,7 +823,7 @@ const styles = StyleSheet.create({
   },
   inputError: {
     borderColor: Theme.colors.danger,
-    backgroundColor: Colors.dangerSoftBg,
+    backgroundColor: colors.dangerSoftBg,
   },
   errorText: {
     fontSize: 11,
@@ -838,8 +838,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: Colors.borderWarm,
-    backgroundColor: Colors.surfaceSubtle,
+    borderTopColor: colors.borderWarm,
+    backgroundColor: colors.surfaceSubtle,
   },
   cancelBtn: {
     paddingVertical: 10,
@@ -869,7 +869,7 @@ const styles = StyleSheet.create({
   submitBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textOnDark,
+    color: colors.textOnDark,
   },
   btnDisabled: {
     opacity: 0.6,
