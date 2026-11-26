@@ -11,6 +11,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 // In-memory mock stores for native modules when running in Node.js
 const mockAsyncStorageMap = new Map();
 const mockSecureStoreMap = new Map();
+const mockAlertMessages = [];
 let mockPermissionStatus = { status: 'granted', canAskAgain: true };
 
 function registerTsAndMocks() {
@@ -23,7 +24,7 @@ function registerTsAndMocks() {
     if (request === 'react-native') {
       return {
         Platform: { OS: 'ios', select: (obj) => obj.ios ?? obj.default },
-        Alert: { alert: () => {} },
+        Alert: { alert: (title, message) => mockAlertMessages.push({ title, message }) },
       };
     }
     if (request === 'expo-constants') {
@@ -50,6 +51,8 @@ function registerTsAndMocks() {
       return {
         requestCameraPermissionsAsync: async () => mockPermissionStatus,
         requestMediaLibraryPermissionsAsync: async () => mockPermissionStatus,
+        launchCameraAsync: async () => ({ canceled: true, assets: [] }),
+        launchImageLibraryAsync: async () => ({ canceled: true, assets: [] }),
       };
     }
     return originalLoad.call(this, request, parent, isMain);
@@ -78,7 +81,9 @@ const { decodePerson } = require('../utils/api-validation.ts');
 const { calculateProductStats } = require('../services/reports/statistics.service.ts');
 const { getSuppliersWithCache } = require('../services/suppliers.service.ts');
 const { SupplierLocalService } = require('../services/supplier-local.service.ts');
+const { pickImage } = require('../services/image-picker.service.ts');
 const { AuthService } = require('../services/auth.service.ts');
+const { APP_ROUTES } = require('../constants/config.ts');
 
 test('person response decoding never retains password fields', () => {
   const person = decodePerson({
@@ -87,8 +92,27 @@ test('person response decoding never retains password fields', () => {
     password: 'a-secret-value',
   });
 
-  assert.strictEqual(Object.prototype.hasOwnProperty.call(person, 'password'), false);
-});
+    assert.strictEqual(Object.prototype.hasOwnProperty.call(person, 'password'), false);
+  });
+
+  test('tab routes resolve to actual Expo Router screen files', () => {
+    const routes = {
+      products: 'products',
+      suppliers: 'suppliers',
+      people: 'people',
+      reports: 'reports',
+    };
+
+    for (const [key, screen] of Object.entries(routes)) {
+      const route = APP_ROUTES[key];
+      assert.strictEqual(route, `/(tabs)/${screen}`);
+      assert.strictEqual(
+        fs.existsSync(path.join(ROOT_DIR, 'app', '(tabs)', `${screen}.tsx`)),
+        true,
+        `${route} must resolve to an existing Expo Router screen`,
+      );
+    }
+  });
 
 // -------------------------------------------------------------
 // MOBILE4-57: Representative Mobile Flow Protocol (Real Modules)
@@ -244,12 +268,53 @@ test('negative scenario 2: real getSuppliersWithCache falls back to cache or pre
 });
 
 test('negative scenario 3: real image-picker permission rejection is detected', async () => {
-  const ImagePicker = require('expo-image-picker');
+  mockAlertMessages.length = 0;
   mockPermissionStatus = { status: 'denied', canAskAgain: false };
 
-  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  assert.strictEqual(permission.status, 'denied');
-  assert.strictEqual(permission.canAskAgain, false);
+  const selectedImage = await pickImage('library', 'adjuntar un logo del proveedor');
+  assert.strictEqual(selectedImage, null);
+  assert.deepStrictEqual(mockAlertMessages.at(-1), {
+    title: 'Permiso de galería requerido',
+    message: 'El permiso de galería está bloqueado. Habilítalo en la configuración del dispositivo.',
+  });
+
+  mockPermissionStatus = { status: 'denied', canAskAgain: true };
+  await pickImage('camera', 'fotografiar la ficha del proveedor');
+  assert.deepStrictEqual(mockAlertMessages.at(-1), {
+    title: 'Permiso de cámara requerido',
+    message: 'Para fotografiar la ficha del proveedor, permite el acceso a la cámara.',
+  });
+
+  mockPermissionStatus = { status: 'granted', canAskAgain: true };
+});
+
+test('supplier drafts never persist or return credential-like fields', async () => {
+  const draft = {
+    commercialName: 'Proveedor Demo',
+    ruc: '20123456789',
+    phone: '987654321',
+    email: 'demo@example.test',
+    ubigeoCode: '150101',
+    address: 'Av. Central 100',
+    photoUri: null,
+    isEditing: false,
+    password: 'must-not-be-saved',
+    accessToken: 'must-not-be-saved',
+  };
+
+  await SupplierLocalService.saveSupplierDraft(draft);
+  const storedValue = JSON.parse(mockAsyncStorageMap.get('@los_queens_agro:supplier_form_draft'));
+  mockAsyncStorageMap.set(
+    '@los_queens_agro:supplier_form_draft',
+    JSON.stringify({ ...storedValue, password: 'legacy-secret', accessToken: 'legacy-token' }),
+  );
+  const loadedDraft = await SupplierLocalService.getSupplierDraft();
+
+  assert.strictEqual(Object.hasOwn(storedValue, 'password'), false);
+  assert.strictEqual(Object.hasOwn(storedValue, 'accessToken'), false);
+  assert.strictEqual(Object.hasOwn(loadedDraft, 'password'), false);
+  assert.strictEqual(Object.hasOwn(loadedDraft, 'accessToken'), false);
+  assert.strictEqual(loadedDraft.commercialName, draft.commercialName);
 });
 
 test('negative scenario 4: real AuthService rejects non-admin users and stores session securely', async () => {

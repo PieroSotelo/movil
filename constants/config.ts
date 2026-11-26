@@ -35,10 +35,10 @@ export const PASSWORD_MAX_LENGTH = 64;
 
 export const APP_ROUTES = {
   home: '/(tabs)',
-  products: '/products',
-  suppliers: '/suppliers',
-  people: '/people',
-  reports: '/reports',
+  products: '/(tabs)/products',
+  suppliers: '/(tabs)/suppliers',
+  people: '/(tabs)/people',
+  reports: '/(tabs)/reports',
   login: '/login',
 } as const;
 

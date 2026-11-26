@@ -10,7 +10,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../../constants/colors';
 import { BorderRadius, Spacing } from '../../constants/config';
-import { FontSizes, FontWeights, LetterSpacing } from '../../constants/fonts';
+import { Theme } from '../../constants/theme';
 
 export interface AppHeaderProps {
   userName?: string;
@@ -68,22 +68,22 @@ const styles = StyleSheet.create({
     width: 40,
   },
   logoText: {
-    fontSize: FontSizes.xl,
+    fontSize: Theme.typography.fontSizes.xl,
   },
   brandText: {
     gap: 1,
   },
   companyName: {
     color: colors.textOnDark,
-    fontSize: FontSizes.lg,
-    fontWeight: FontWeights.bold,
-    letterSpacing: LetterSpacing.tight,
+    fontSize: Theme.typography.fontSizes.lg,
+    fontWeight: Theme.typography.fontWeights.bold,
+    letterSpacing: Theme.typography.letterSpacing.tight,
   },
   companySuffix: {
     color: colors.accentLight,
-    fontSize: FontSizes.xs,
-    fontWeight: FontWeights.semibold,
-    letterSpacing: LetterSpacing.widest,
+    fontSize: Theme.typography.fontSizes.xs,
+    fontWeight: Theme.typography.fontWeights.semibold,
+    letterSpacing: Theme.typography.letterSpacing.widest,
   },
   avatar: {
     alignItems: 'center',
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     color: colors.primary,
-    fontSize: FontSizes.sm,
-    fontWeight: FontWeights.bold,
+    fontSize: Theme.typography.fontSizes.sm,
+    fontWeight: Theme.typography.fontWeights.bold,
   },
 });

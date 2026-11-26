@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../constants/colors';
 import { BorderRadius, Spacing } from '../constants/config';
-import { FontSizes, FontWeights } from '../constants/fonts';
+import { Theme } from '../constants/theme';
 import { AppButton } from './common';
 
 export default function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
@@ -28,13 +28,13 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.error,
-    fontSize: FontSizes.md,
-    fontWeight: FontWeights.bold,
+    fontSize: Theme.typography.fontSizes.md,
+    fontWeight: Theme.typography.fontWeights.bold,
     textAlign: 'center',
   },
   message: {
     color: colors.textSecondary,
-    fontSize: FontSizes.sm,
+    fontSize: Theme.typography.fontSizes.sm,
     textAlign: 'center',
   },
 });

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors } from '../constants/colors';
 import { Theme } from '../constants/theme';
@@ -32,6 +32,7 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
   const [values, setValues] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<FormErrors>({});
   const [openSelect, setOpenSelect] = useState<string | null>(null);
+  const submitInProgress = useRef(false);
 
   useEffect(() => {
     if (visible) {
@@ -52,10 +53,18 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
       return next;
     });
   };
-  const submit = () => {
+  const submit = async () => {
+    if (loading || submitInProgress.current) return;
     const nextErrors = validate?.(values) ?? {};
     setErrors(nextErrors);
-    if (!Object.keys(nextErrors).length) onSubmit(values);
+    if (Object.keys(nextErrors).length) return;
+
+    submitInProgress.current = true;
+    try {
+      await onSubmit(values);
+    } finally {
+      submitInProgress.current = false;
+    }
   };
 
   return (
@@ -196,7 +205,7 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
               </Pressable>
               <Pressable
                 style={styles.submit}
-                onPress={submit}
+                onPress={() => void submit()}
                 disabled={loading}
                 accessibilityRole="button"
                 accessibilityLabel={submitLabel}

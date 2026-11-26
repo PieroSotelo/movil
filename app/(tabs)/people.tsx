@@ -19,9 +19,10 @@ import { APP_ROUTES } from '@/constants/config';
 import { Theme } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useEntityFilter } from '@/hooks/use-entity-filter';
+import { usePersonActions } from '@/hooks/use-person-actions';
 import { useResource } from '@/hooks/use-resource';
-import { createPerson, deletePerson, getPeople, restorePerson, updatePerson } from '@/services/people.service';
-import type { Person, PersonInput } from '@/types';
+import { getPeople } from '@/services/people.service';
+import type { Person } from '@/types';
 import { displayValue } from '@/utils/format';
 import { validatePerson } from '@/utils/form-validation';
 import { showMessage } from '@/utils/feedback';
@@ -41,9 +42,9 @@ interface PersonNotification {
 
 export default function PeopleScreen() {
   const resource = useResource(getPeople);
+  const { saving, savePerson, removePerson, restorePerson: restorePersonAction } = usePersonActions();
   const [editing, setEditing] = useState<Person | null>(null);
   const [visible, setVisible] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [notification, setNotification] = useState<PersonNotification | null>(null);
   const [notifications, setNotifications] = useState<PersonNotification[]>([]);
   const [notificationsVisible, setNotificationsVisible] = useState(false);
@@ -114,31 +115,10 @@ export default function PeopleScreen() {
   };
 
   const submit = async (values: Record<string, string>) => {
-    const validationErrors = validatePerson(values, Boolean(editing));
-    const firstError = Object.values(validationErrors)[0];
-    if (firstError) {
-      showMessage('Datos inválidos', firstError);
-      return;
-    }
-
-    setSaving(true);
     try {
-      const cleanName = values.name.trim();
-      const cleanLastName = values.lastName.trim();
-      const payload: PersonInput = {
-        ubigeoCode: values.ubigeoCode.trim(),
-        name: cleanName,
-        lastName: cleanLastName,
-        documentType: values.documentType.trim(),
-        documentNumber: values.documentNumber.trim(),
-        phone: values.phone?.trim() || null,
-        email: values.email?.trim() || null,
-        role: values.role.trim(),
-        street: values.street?.trim() || null,
-      };
-      if (values.password) payload.password = values.password;
-      if (editing) await updatePerson(editing.id, payload);
-      else await createPerson(payload);
+      const person = await savePerson(values, editing);
+      const cleanName = person.name;
+      const cleanLastName = person.lastName ?? '';
       addNotification(
         editing ? 'updated' : 'created',
         editing ? 'Persona actualizada' : 'Persona registrada',
@@ -150,14 +130,12 @@ export default function PeopleScreen() {
       resource.reload();
     } catch (error) {
       showMessage('No se pudo guardar', error instanceof Error ? error.message : 'Intenta nuevamente.');
-    } finally {
-      setSaving(false);
     }
   };
 
   const remove = async (person: Person) => {
     try {
-      await deletePerson(person.id);
+      await removePerson(person.id);
       addNotification(
         'deactivated',
         'Persona desactivada',
@@ -171,7 +149,7 @@ export default function PeopleScreen() {
 
   const restore = async (id: string) => {
     try {
-      await restorePerson(id);
+      await restorePersonAction(id);
       resource.reload();
     } catch (error) {
       showMessage('No se pudo restaurar', error instanceof Error ? error.message : 'Intenta nuevamente.');

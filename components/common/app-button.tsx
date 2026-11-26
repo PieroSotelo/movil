@@ -17,7 +17,7 @@ import {
 
 import { colors } from '../../constants/colors';
 import { BorderRadius, Spacing } from '../../constants/config';
-import { FontSizes, FontWeights, LetterSpacing } from '../../constants/fonts';
+import { Theme } from '../../constants/theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 
@@ -92,12 +92,12 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   label: {
-    fontSize: FontSizes.md,
-    fontWeight: FontWeights.bold,
-    letterSpacing: LetterSpacing.wide,
+    fontSize: Theme.typography.fontSizes.md,
+    fontWeight: Theme.typography.fontWeights.bold,
+    letterSpacing: Theme.typography.letterSpacing.wide,
   },
   icon: {
-    fontSize: FontSizes.lg,
+    fontSize: Theme.typography.fontSizes.lg,
   },
 });
 

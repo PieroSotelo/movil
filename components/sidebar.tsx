@@ -28,12 +28,13 @@ export default function Sidebar() {
 
       <View style={styles.navContainer}>
         {menuItems.map((item) => {
-          const isActive = pathname === item.route;
+          const routePath = item.route.replace('/(tabs)', '') || '/';
+          const isActive = pathname === routePath;
           return (
             <TouchableOpacity
               key={item.name}
               style={[styles.navItem, isActive && styles.navItemActive]}
-              onPress={() => router.push(item.route as '/')}
+              onPress={() => router.push(item.route)}
               accessibilityRole="button"
               accessibilityLabel={item.name}
               accessibilityState={{ selected: isActive }}

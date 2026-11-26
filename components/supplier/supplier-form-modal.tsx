@@ -1,5 +1,4 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import * as ImagePicker from 'expo-image-picker';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -20,6 +19,7 @@ import { type SupplierDraft, useSupplierDraft } from '../../hooks/use-supplier-d
 import type { Supplier, SupplierInput } from '@/types';
 import { FormErrors, validateSupplier } from '../../utils/form-validation';
 import { showMessage } from '@/utils/feedback';
+import { pickImage as pickImageFromDevice } from '@/services/image-picker.service';
 
 interface SupplierFormModalProps {
   visible: boolean;
@@ -45,6 +45,7 @@ export default function SupplierFormModal({
   const [ubigeoCode, setUbigeoCode] = useState('');
   const [address, setAddress] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [selectingMedia, setSelectingMedia] = useState(false);
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [savedDraft, setSavedDraft] = useState<SupplierDraft | null>(null);
@@ -53,6 +54,7 @@ export default function SupplierFormModal({
 
   const { triggerHaptic, loadDraft, saveDraft, clearDraft } = useSupplierDraft();
   const isInitialized = useRef(false);
+  const mediaSelectionInProgress = useRef(false);
 
   const resetFields = useCallback(() => {
     setCommercialName('');
@@ -150,66 +152,50 @@ export default function SupplierFormModal({
   };
 
   const handleTakePhoto = async () => {
-    await triggerHaptic('light');
+    if (mediaSelectionInProgress.current || loading) return;
+    mediaSelectionInProgress.current = true;
+    setSelectingMedia(true);
     try {
-      const { status, canAskAgain } = await ImagePicker.requestCameraPermissionsAsync();
-      if (status !== 'granted') {
-        await triggerHaptic('error');
-        showMessage(
-          'Permiso de cámara requerido',
-          canAskAgain
-            ? 'Para fotografiar la ficha RUC o fachada del proveedor, permite el acceso a la cámara.'
-            : 'El permiso de cámara fue denegado. Puedes habilitarlo desde la configuración de tu dispositivo.'
-        );
-        return;
-      }
-
-      const result = await ImagePicker.launchCameraAsync({
-        mediaTypes: ['images'],
+      await triggerHaptic('light');
+      const uri = await pickImageFromDevice('camera', 'fotografiar la ficha RUC o fachada del proveedor', {
         allowsEditing: true,
         aspect: [4, 3],
         quality: 0.7,
       });
-
-      if (!result.canceled && result.assets && result.assets.length > 0) {
+      if (uri) {
         await triggerHaptic('success');
-        setPhotoUri(result.assets[0].uri);
+        setPhotoUri(uri);
       }
     } catch (error: unknown) {
       await triggerHaptic('error');
       showMessage('Error', error instanceof Error ? error.message : 'No se pudo abrir la cámara.');
+    } finally {
+      mediaSelectionInProgress.current = false;
+      setSelectingMedia(false);
     }
   };
 
   const handlePickFromGallery = async () => {
-    await triggerHaptic('light');
+    if (mediaSelectionInProgress.current || loading) return;
+    mediaSelectionInProgress.current = true;
+    setSelectingMedia(true);
     try {
-      const { status, canAskAgain } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== 'granted') {
-        await triggerHaptic('error');
-        showMessage(
-          'Permiso de galería requerido',
-          canAskAgain
-            ? 'Para adjuntar documentos o logos del proveedor, concede permiso de acceso a la galería.'
-            : 'El permiso de galería está bloqueado. Habilítalo en la configuración del dispositivo.'
-        );
-        return;
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
+      await triggerHaptic('light');
+      const uri = await pickImageFromDevice('library', 'adjuntar documentos o logos del proveedor', {
         allowsEditing: true,
         aspect: [4, 3],
         quality: 0.7,
       });
-
-      if (!result.canceled && result.assets && result.assets.length > 0) {
+      if (uri) {
         await triggerHaptic('success');
-        setPhotoUri(result.assets[0].uri);
+        setPhotoUri(uri);
       }
     } catch (error: unknown) {
       await triggerHaptic('error');
       showMessage('Error', error instanceof Error ? error.message : 'No se pudo acceder a la galería de fotos.');
+    } finally {
+      mediaSelectionInProgress.current = false;
+      setSelectingMedia(false);
     }
   };
 
@@ -344,8 +330,10 @@ export default function SupplierFormModal({
                     <Pressable
                       style={styles.photoPickerBtn}
                       onPress={handleTakePhoto}
+                      disabled={selectingMedia || loading}
                       accessibilityRole="button"
                       accessibilityLabel="Tomar foto con cámara"
+                      accessibilityState={{ disabled: selectingMedia || loading, busy: selectingMedia }}
                     >
                       <View style={styles.photoIconCircle}>
                         <Ionicons name="camera-outline" size={20} color={Theme.colors.primaryDark} />
@@ -356,8 +344,10 @@ export default function SupplierFormModal({
                     <Pressable
                       style={styles.photoPickerBtn}
                       onPress={handlePickFromGallery}
+                      disabled={selectingMedia || loading}
                       accessibilityRole="button"
                       accessibilityLabel="Elegir foto de galería"
+                      accessibilityState={{ disabled: selectingMedia || loading, busy: selectingMedia }}
                     >
                       <View style={styles.photoIconCircle}>
                         <Ionicons name="images-outline" size={20} color={Theme.colors.primaryDark} />

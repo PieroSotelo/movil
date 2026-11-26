@@ -10,7 +10,7 @@ import { StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle
 
 import { colors } from '../../constants/colors';
 import { BorderRadius, Spacing } from '../../constants/config';
-import { FontSizes, FontWeights } from '../../constants/fonts';
+import { Theme } from '../../constants/theme';
 
 export interface AppInputProps extends TextInputProps {
   label?: string;
@@ -85,8 +85,8 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.textSecondary,
-    fontSize: FontSizes.sm,
-    fontWeight: FontWeights.semibold,
+    fontSize: Theme.typography.fontSizes.sm,
+    fontWeight: Theme.typography.fontWeights.semibold,
     marginLeft: Spacing.xs,
   },
   inputContainer: {
@@ -108,18 +108,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dangerSoftBg,
   },
   icon: {
-    fontSize: FontSizes.lg,
+    fontSize: Theme.typography.fontSizes.lg,
   },
   input: {
     color: colors.textPrimary,
     flex: 1,
-    fontSize: FontSizes.md,
+    fontSize: Theme.typography.fontSizes.md,
     paddingVertical: Spacing.md + 2,
   },
   errorText: {
     color: colors.error,
-    fontSize: FontSizes.xs,
-    fontWeight: FontWeights.semibold,
+    fontSize: Theme.typography.fontSizes.xs,
+    fontWeight: Theme.typography.fontWeights.semibold,
     marginLeft: Spacing.xs,
   },
 });

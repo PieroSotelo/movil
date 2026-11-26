@@ -1,4 +1,3 @@
-import * as ImagePicker from 'expo-image-picker';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -24,6 +23,8 @@ import { useEntityFilter } from '@/hooks/use-entity-filter';
 import { useResource } from '@/hooks/use-resource';
 import { createProduct, deleteProduct, getCategories, getProducts, restoreProduct, updateProduct } from '@/services/products.service';
 import { getSuppliers } from '@/services/suppliers.service';
+import { pickImage as pickImageFromDevice } from '@/services/image-picker.service';
+import { convertImageUriToDataUrl } from '@/services/product-image.service';
 import type { Category, Product, Supplier } from '@/types';
 import { displayValue, formatDate, formatPrice } from '@/utils/format';
 import { validateProduct } from '@/utils/form-validation';
@@ -79,45 +80,17 @@ export default function ProductsScreen() {
     setFormVisible(true);
   };
 
-  const pickImage = async () => {
-    const { status, canAskAgain } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      showMessage(
-        'Permiso de galería requerido',
-        canAskAgain
-          ? 'Para seleccionar una imagen de referencia del producto, permite el acceso a la galería de fotos.'
-          : 'El permiso de galería fue denegado permanentemente. Puedes habilitarlo desde la configuración de tu dispositivo.'
-      );
-      return null;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
+  const handlePickImage = async () => {
+    const uri = await pickImageFromDevice('library', 'seleccionar una imagen de referencia del producto', {
       allowsEditing: true,
       quality: 0.7,
     });
-    if (result.canceled || !result.assets[0]?.uri) return null;
-
-    const uri = result.assets[0].uri;
+    if (!uri) return null;
     if (Platform.OS !== 'web') return uri;
-
-    const blob = await fetch(uri).then((response) => response.blob());
-    return new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(new Error('No se pudo preparar la imagen para guardarla localmente.'));
-      reader.readAsDataURL(blob);
-    });
+    return convertImageUriToDataUrl(uri);
   };
 
   const submit = async (values: Record<string, string>) => {
-    const validationErrors = validateProduct(values);
-    const firstError = Object.values(validationErrors)[0];
-    if (firstError) {
-      showMessage('Datos inválidos', firstError);
-      return;
-    }
-
     setSaving(true);
     try {
       const payload = {
@@ -277,7 +250,7 @@ export default function ProductsScreen() {
         loading={saving}
         validate={validateProduct}
         onClose={() => setFormVisible(false)}
-        onImagePick={pickImage}
+        onImagePick={handlePickImage}
         onSubmit={submit}
       />
     </ScreenContainer>
