@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useMemo, useState } from 'react';
 
-type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark';
 
-interface ThemeStore {
+export interface ThemeStore {
   mode: ThemeMode;
   toggle: () => void;
 }

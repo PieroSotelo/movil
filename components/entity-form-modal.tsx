@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../constants/colors';
 import { Theme } from '../constants/theme';
 
@@ -32,7 +33,9 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
   const [values, setValues] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<FormErrors>({});
   const [openSelect, setOpenSelect] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const submitInProgress = useRef(false);
+  const isBusy = Boolean(loading) || submitting;
 
   useEffect(() => {
     if (visible) {
@@ -54,16 +57,18 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
     });
   };
   const submit = async () => {
-    if (loading || submitInProgress.current) return;
+    if (isBusy || submitInProgress.current) return;
     const nextErrors = validate?.(values) ?? {};
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
     submitInProgress.current = true;
+    setSubmitting(true);
     try {
       await onSubmit(values);
     } finally {
       submitInProgress.current = false;
+      setSubmitting(false);
     }
   };
 
@@ -73,23 +78,23 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
       transparent
       animationType="fade"
       onRequestClose={() => {
-        if (!loading) onClose();
+        if (!isBusy) onClose();
       }}
     >
       <KeyboardAvoidingView
         style={styles.keyboardAvoiding}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <View style={styles.overlay}>
+        <SafeAreaView edges={['top', 'bottom']} style={styles.overlay}>
           <View style={styles.modal}>
             <View style={styles.header}>
               <Text style={styles.title}>{title}</Text>
               <Pressable
                 onPress={onClose}
-                disabled={loading}
+                disabled={isBusy}
                 accessibilityLabel="Cerrar formulario"
                 accessibilityRole="button"
-                accessibilityState={{ disabled: Boolean(loading) }}
+                accessibilityState={{ disabled: isBusy }}
               >
                 <Text style={styles.close}>×</Text>
               </Pressable>
@@ -116,8 +121,8 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
                             accessibilityRole="button"
                             accessibilityLabel={values[field.key] ? 'Cambiar imagen' : 'Seleccionar imagen'}
                             accessibilityHint="Abre la galería para elegir una imagen."
-                            accessibilityState={{ disabled: Boolean(loading) }}
-                            disabled={loading}
+                            accessibilityState={{ disabled: isBusy }}
+                            disabled={isBusy}
                             onPress={async () => {
                               const uri = await onImagePick?.(field.key);
                               if (uri) setValue(field.key, uri);
@@ -131,8 +136,8 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
                               accessibilityRole="button"
                               accessibilityLabel="Quitar imagen"
                               accessibilityHint="Elimina la imagen seleccionada del formulario."
-                              accessibilityState={{ disabled: Boolean(loading) }}
-                              disabled={loading}
+                              accessibilityState={{ disabled: isBusy }}
+                              disabled={isBusy}
                             >
                               <Text style={styles.removeImage}>Quitar</Text>
                             </Pressable>
@@ -144,10 +149,11 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
                         <Pressable
                           style={[styles.input, fieldError && styles.inputError]}
                           accessibilityRole="button"
-                          accessibilityLabel={field.label}
+                          accessibilityLabel={fieldError ? `${field.label}. Error: ${fieldError}` : field.label}
                           accessibilityLabelledBy={labelledBy}
                           accessibilityHint={fieldError ? `Error: ${fieldError}` : undefined}
-                          accessibilityState={{ expanded: openSelect === field.key }}
+                          accessibilityState={{ expanded: openSelect === field.key, disabled: isBusy }}
+                          disabled={isBusy}
                           onPress={() => setOpenSelect(openSelect === field.key ? null : field.key)}
                         >
                           <Text style={selected ? styles.inputText : styles.placeholder}>{selected?.label ?? field.placeholder ?? 'Seleccionar'}</Text>
@@ -161,6 +167,7 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
                                 style={styles.option}
                                 accessibilityRole="button"
                                 accessibilityLabel={option.label}
+                                disabled={isBusy}
                                 onPress={() => { setValue(field.key, option.value); setOpenSelect(null); }}
                               >
                                 <Text style={styles.inputText}>{option.label}</Text>
@@ -176,12 +183,13 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
                         onChangeText={(value) => setValue(field.key, value)}
                         placeholder={field.placeholder}
                         placeholderTextColor={colors.textPlaceholder}
-                        accessibilityLabel={field.label}
+                        accessibilityLabel={fieldError ? `${field.label}. Error: ${fieldError}` : field.label}
                         accessibilityRole="none"
                         accessibilityLabelledBy={labelledBy}
                         accessibilityHint={fieldError ? `Error: ${fieldError}` : undefined}
                         keyboardType={field.type === 'number' ? 'numeric' : 'default'}
                         secureTextEntry={field.secureTextEntry}
+                        editable={!isBusy}
                       />
                     )}
                     {fieldError ? (
@@ -202,26 +210,26 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
               <Pressable
                 style={styles.cancel}
                 onPress={onClose}
-                disabled={loading}
+                disabled={isBusy}
                 accessibilityRole="button"
                 accessibilityLabel="Cancelar"
-                accessibilityState={{ disabled: Boolean(loading) }}
+                accessibilityState={{ disabled: isBusy }}
               >
                 <Text style={styles.cancelText}>Cancelar</Text>
               </Pressable>
               <Pressable
                 style={styles.submit}
                 onPress={() => void submit()}
-                disabled={loading}
+                disabled={isBusy}
                 accessibilityRole="button"
                 accessibilityLabel={submitLabel}
-                accessibilityState={{ disabled: Boolean(loading), busy: Boolean(loading) }}
+                accessibilityState={{ disabled: isBusy, busy: isBusy }}
               >
-                {loading ? <ActivityIndicator color={colors.textOnDark} /> : <Text style={styles.submitText}>{submitLabel}</Text>}
+                {isBusy ? <ActivityIndicator color={colors.textOnDark} /> : <Text style={styles.submitText}>{submitLabel}</Text>}
               </Pressable>
             </View>
           </View>
-        </View>
+        </SafeAreaView>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -229,7 +237,7 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
 
 const styles = StyleSheet.create({
   keyboardAvoiding: { flex: 1 },
-  overlay: { alignItems: 'center', backgroundColor: colors.modalOverlayDark, flex: 1, justifyContent: 'center', padding: 14 },
+  overlay: { alignItems: 'center', backgroundColor: colors.modalOverlayDark, flex: 1, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 14 },
   modal: { backgroundColor: Theme.colors.surface, borderRadius: 18, maxHeight: '92%', maxWidth: 760, overflow: 'hidden', width: '100%' },
   header: { alignItems: 'center', borderBottomColor: Theme.colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 20 },
   title: { color: Theme.colors.text, fontSize: 20, fontWeight: '800' },

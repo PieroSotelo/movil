@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { AuthService } from '@/services/auth.service';
 import type { AuthUser } from '@/types';
 
-interface AuthStore {
+export interface AuthStore {
   user: AuthUser | null;
   loading: boolean;
   signIn: (email: string) => Promise<void>;

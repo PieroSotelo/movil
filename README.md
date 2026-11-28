@@ -207,8 +207,6 @@ El módulo de reportes implementa los requerimientos de la evaluación técnica 
 │   │   ├── supplier-audit-modal.tsx
 │   │   ├── supplier-card.tsx
 │   │   └── supplier-form-modal.tsx
-│   ├── ui/
-│   │   └── button.tsx
 │   ├── app-shell.tsx
 │   ├── data-table.tsx                # Tabla de datos con claves estables (keyExtractor)
 │   ├── entity-form-modal.tsx         # Modales responsivos (minWidth: 160)
@@ -223,8 +221,11 @@ El módulo de reportes implementa los requerimientos de la evaluación técnica 
 │   ├── use-auth.ts
 │   ├── use-breakpoint.ts
 │   ├── use-entity-filter.ts
+│   ├── use-person-actions.ts         # Acciones y guardado de personas
+│   ├── use-product-actions.ts        # Mutaciones de productos fuera de las pantallas
 │   ├── use-report-export.ts
 │   ├── use-resource.ts               # Control de carga con guarda de petición y cleanup
+│   ├── use-supplier-mutations.ts     # Mutaciones de proveedores fuera de las pantallas
 │   └── use-theme.ts
 ├── services/
 │   ├── reports/                      # Servicios de reportes (kebab-case con sufijo .service.ts)
@@ -239,6 +240,7 @@ El módulo de reportes implementa los requerimientos de la evaluación técnica 
 │   ├── notification.service.ts       # Ciclo de vida y listeners de notificaciones
 │   └── supplier-local.service.ts
 ├── store/
+│   ├── index.ts                      # Punto de entrada uniforme para los stores
 │   ├── auth.store.tsx                # Store global de sesión
 │   └── theme.store.tsx
 ├── types/

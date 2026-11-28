@@ -125,8 +125,10 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   highlightCard: {
-    flex: 1,
-    minWidth: 130,
+    flexBasis: 140,
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 120,
     backgroundColor: colors.surfaceSlate,
     borderRadius: 8,
     padding: 10,

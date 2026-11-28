@@ -33,13 +33,8 @@ import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useEntityFilter } from '@/hooks/use-entity-filter';
 import { useResource } from '@/hooks/use-resource';
 import { useSupplierActions } from '@/hooks/use-supplier-actions';
-import {
-  createSupplier,
-  deleteSupplier,
-  getSuppliersWithCache,
-  restoreSupplier,
-  updateSupplier,
-} from '@/services/suppliers.service';
+import { useSupplierMutations } from '@/hooks/use-supplier-mutations';
+import { getSuppliersWithCache } from '@/services/suppliers.service';
 import { NotificationService } from '@/services/notification.service';
 import { SupplierLocalService } from '@/services/supplier-local.service';
 import type { Supplier, SupplierInput } from '@/types';
@@ -70,7 +65,7 @@ export default function SuppliersScreen() {
   const [formVisible, setFormVisible] = useState(false);
   const [editing, setEditing] = useState<Supplier | null>(null);
   const [auditTarget, setAuditTarget] = useState<Supplier | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { saving, saveSupplier, removeSupplier, restoreSupplier } = useSupplierMutations();
 
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
@@ -86,17 +81,11 @@ export default function SuppliersScreen() {
   }, []);
 
   const handleSubmit = async (payload: SupplierInput, photoUri: string | null) => {
-    setSaving(true);
     try {
       let targetId: string;
       try {
-        if (editing) {
-          await updateSupplier(editing.id, payload);
-          targetId = editing.id;
-        } else {
-          const created = await createSupplier(payload);
-          targetId = created.id;
-        }
+        const saved = await saveSupplier(editing?.id ?? null, payload);
+        targetId = saved.id;
       } catch (err) {
         await triggerHaptic('error');
         showToast(err instanceof Error ? err.message : 'No se pudo guardar el proveedor.', 'error');
@@ -146,14 +135,14 @@ export default function SuppliersScreen() {
           'warning',
         );
       }
-    } finally {
-      setSaving(false);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'No se pudo completar el guardado del proveedor.', 'error');
     }
   };
 
   const handleRemove = async (id: string) => {
     try {
-      await deleteSupplier(id);
+      await removeSupplier(id);
       showToast('Proveedor inactivado correctamente.', 'info');
       loadData();
     } catch (err) {

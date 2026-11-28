@@ -8,9 +8,14 @@ export async function getProductImages(): Promise<ProductImages> {
   return (await getStoredValue<ProductImages>(PRODUCT_IMAGES_KEY)) ?? {};
 }
 
-export async function setProductImage(productId: string, uri: string | null): Promise<void> {
+export async function setProductImage(
+  productId: string,
+  uri: string | null,
+): Promise<ProductImages> {
   const images = await getProductImages();
-  if (uri) images[productId] = uri;
-  else delete images[productId];
-  await setStoredValue(PRODUCT_IMAGES_KEY, images);
+  const nextImages = { ...images };
+  if (uri) nextImages[productId] = uri;
+  else delete nextImages[productId];
+  await setStoredValue(PRODUCT_IMAGES_KEY, nextImages);
+  return nextImages;
 }

@@ -53,7 +53,11 @@ export function AppInput({
         <TextInput
           style={[styles.input, style]}
           placeholderTextColor={colors.textLight}
-          accessibilityLabel={label || rest.placeholder}
+          accessibilityLabel={
+            error
+              ? `${label || rest.placeholder || 'Campo de texto'}. Error: ${error}`
+              : label || rest.placeholder
+          }
           accessibilityRole="none"
           accessibilityLabelledBy={error ? [labelId, errorId] : label ? labelId : undefined}
           accessibilityHint={error ? `Error: ${error}` : rest.accessibilityHint}

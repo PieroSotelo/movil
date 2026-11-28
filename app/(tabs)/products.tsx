@@ -21,7 +21,7 @@ import { Theme } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useEntityFilter } from '@/hooks/use-entity-filter';
 import { useResource } from '@/hooks/use-resource';
-import { createProduct, deleteProduct, getCategories, getProducts, restoreProduct, updateProduct } from '@/services/products.service';
+import { getCategories, getProducts } from '@/services/products.service';
 import { getSuppliers } from '@/services/suppliers.service';
 import { pickImage as pickImageFromDevice } from '@/services/image-picker.service';
 import { convertImageUriToDataUrl } from '@/services/product-image.service';
@@ -30,6 +30,7 @@ import { displayValue, formatDate, formatPrice } from '@/utils/format';
 import { validateProduct } from '@/utils/form-validation';
 import { getProductImages, setProductImage } from '@/utils/product-images';
 import { showMessage } from '@/utils/feedback';
+import { useProductActions } from '@/hooks/use-product-actions';
 
 const blankProduct = { categoryId: '', supplierId: '', name: '', description: '', mediaUnit: 'L', unitPrice: '', quantity: '0', expirationDate: '', imageUri: '' };
 const toDateInput = (value: string | null) => (value ? value.slice(0, 10) : '');
@@ -40,7 +41,7 @@ export default function ProductsScreen() {
   const suppliers = useResource(getSuppliers);
   const [editing, setEditing] = useState<Product | null>(null);
   const [formVisible, setFormVisible] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const { saving, saveProduct, removeProduct, restoreProduct } = useProductActions();
   const [productImages, setProductImages] = useState<Record<string, string>>({});
   const { isDesktop } = useBreakpoint();
 
@@ -67,7 +68,7 @@ export default function ProductsScreen() {
     { key: 'mediaUnit', label: 'Unidad de medida', type: 'select', options: [{ value: 'KG', label: 'Kilogramos (KG)' }, { value: 'L', label: 'Litros (L)' }, { value: 'SACO', label: 'Saco / Bolsa' }], required: true },
     { key: 'unitPrice', label: 'Precio unitario', type: 'number', placeholder: '0.00', required: true },
     { key: 'quantity', label: 'Cantidad / stock', type: 'number', placeholder: '0', required: true },
-    { key: 'expirationDate', label: 'Fecha de vencimiento', type: 'date', placeholder: 'AAAA-MM-DD' },
+    { key: 'expirationDate', label: 'Fecha de vencimiento', type: 'date', placeholder: 'AAAA-MM-DD', required: true },
     { key: 'imageUri', label: 'Imagen de referencia', type: 'image' },
   ];
 
@@ -91,7 +92,6 @@ export default function ProductsScreen() {
   };
 
   const submit = async (values: Record<string, string>) => {
-    setSaving(true);
     try {
       const payload = {
         categoryId: values.categoryId.trim(),
@@ -99,16 +99,15 @@ export default function ProductsScreen() {
         name: values.name.trim(),
         description: values.description?.trim() || null,
         mediaUnit: values.mediaUnit?.trim() || null,
-        unitPrice: Number(values.unitPrice) || 0,
-        quantity: Number(values.quantity) || 0,
+        unitPrice: Number(values.unitPrice),
+        quantity: Number(values.quantity),
         expirationDate: values.expirationDate ? `${values.expirationDate}T00:00:00` : null,
       };
-      const saved = editing ? await updateProduct(editing.id, payload) : await createProduct(payload);
+      const saved = await saveProduct(editing?.id ?? null, payload);
       setFormVisible(false);
       resource.reload();
       try {
-        await setProductImage(saved.id, values.imageUri || null);
-        setProductImages(await getProductImages());
+        setProductImages(await setProductImage(saved.id, values.imageUri || null));
       } catch (error) {
         showMessage(
           'Producto guardado',
@@ -117,14 +116,12 @@ export default function ProductsScreen() {
       }
     } catch (error) {
       showMessage('No se pudo guardar', error instanceof Error ? error.message : 'Intenta nuevamente.');
-    } finally {
-      setSaving(false);
     }
   };
 
   const remove = async (id: string) => {
     try {
-      await deleteProduct(id);
+      await removeProduct(id);
     } catch (error) {
       showMessage('No se pudo eliminar', error instanceof Error ? error.message : 'Intenta nuevamente.');
       return;
@@ -132,8 +129,7 @@ export default function ProductsScreen() {
 
     resource.reload();
     try {
-      await setProductImage(id, null);
-      setProductImages(await getProductImages());
+      setProductImages(await setProductImage(id, null));
     } catch (error) {
       showMessage(
         'Producto eliminado',

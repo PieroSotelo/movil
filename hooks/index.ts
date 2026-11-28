@@ -1,9 +1,12 @@
 export { useAuth, default as useAuthDefault } from './use-auth';
 export { useBreakpoint, default as useBreakpointDefault } from './use-breakpoint';
 export { useEntityFilter, default as useEntityFilterDefault } from './use-entity-filter';
+export { usePersonActions } from './use-person-actions';
+export { useProductActions, default as useProductActionsDefault } from './use-product-actions';
 export { useReportExport, default as useReportExportDefault } from './use-report-export';
 export { useResource, default as useResourceDefault } from './use-resource';
 export { useSupplierActions, default as useSupplierActionsDefault } from './use-supplier-actions';
 export { useSupplierAudit, default as useSupplierAuditDefault } from './use-supplier-audit';
 export { useSupplierDraft, default as useSupplierDraftDefault } from './use-supplier-draft';
+export { useSupplierMutations, default as useSupplierMutationsDefault } from './use-supplier-mutations';
 export { useTheme, default as useThemeDefault } from './use-theme';

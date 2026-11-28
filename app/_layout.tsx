@@ -1,11 +1,11 @@
-import { router, Stack, useSegments } from 'expo-router';
+import { Redirect, router, Stack, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFonts } from 'expo-font';
-import { AuthProvider, useAuthStore } from '@/store/auth.store';
-import { ThemeProvider } from '@/store/theme.store';
+import { AuthProvider, ThemeProvider, useAuthStore } from '@/store';
 import { NotificationService } from '@/services/notification.service';
+import { getAuthRouteRedirect } from '@/utils/auth-route';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -31,20 +31,10 @@ function RootNavigator() {
     return cleanup;
   }, []);
 
-  // Proteger rutas privadas según la sesión del usuario
-  useEffect(() => {
-    if (loading || (!fontsLoaded && !fontError)) return;
-
-    const inAuthGroup = segments[0] === 'login';
-
-    if (!user && !inAuthGroup) {
-      router.replace('/login');
-    } else if (user && inAuthGroup) {
-      router.replace('/(tabs)');
-    }
-  }, [user, loading, fontsLoaded, fontError, segments]);
-
   if (loading || (!fontsLoaded && !fontError)) return null;
+
+  const redirect = getAuthRouteRedirect(Boolean(user), segments[0]);
+  if (redirect) return <Redirect href={redirect} />;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>

@@ -13,6 +13,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../constants/colors';
 import { Theme } from '../../constants/theme';
 import { type SupplierDraft, useSupplierDraft } from '../../hooks/use-supplier-draft';
@@ -243,12 +244,19 @@ export default function SupplierFormModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={() => {
+        if (!loading && !selectingMedia) onClose();
+      }}
+    >
       <KeyboardAvoidingView
         style={styles.keyboardAvoiding}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <View style={styles.overlay}>
+        <SafeAreaView edges={['top', 'bottom']} style={styles.overlay}>
           <View style={styles.modal}>
             <View style={styles.header}>
               <View style={styles.headerTextContainer}>
@@ -599,7 +607,7 @@ export default function SupplierFormModal({
               </Pressable>
             </View>
           </View>
-        </View>
+        </SafeAreaView>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -614,7 +622,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.modalOverlay,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
   },
   modal: {
     backgroundColor: Theme.colors.surface,

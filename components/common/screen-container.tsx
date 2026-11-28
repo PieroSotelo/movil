@@ -6,7 +6,8 @@
  */
 
 import React from 'react';
-import { SafeAreaView, StyleSheet, ViewStyle } from 'react-native';
+import { StyleSheet, ViewStyle } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
 import { Theme } from '../../constants/theme';
@@ -26,7 +27,7 @@ export function ScreenContainer({
   style,
 }: ScreenContainerProps) {
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor }, style]}>
+    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={[styles.container, { backgroundColor }, style]}>
       <StatusBar style={statusBarStyle === 'light-content' ? 'light' : 'dark'} />
       <AppShell>
         {children}

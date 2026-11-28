@@ -92,6 +92,8 @@ const { SupplierLocalService } = require('../services/supplier-local.service.ts'
 const { pickImage } = require('../services/image-picker.service.ts');
 const { AuthService } = require('../services/auth.service.ts');
 const { APP_ROUTES } = require('../constants/config.ts');
+const { getAuthRouteRedirect } = require('../utils/auth-route.ts');
+const { getProductImages, setProductImage } = require('../utils/product-images.ts');
 
 test('person response decoding never retains password fields', () => {
   const person = decodePerson({
@@ -121,6 +123,29 @@ test('person response decoding never retains password fields', () => {
       );
     }
   });
+
+test('private routes redirect before rendering and do not loop for matching sessions', () => {
+  assert.strictEqual(getAuthRouteRedirect(false, 'products'), '/login');
+  assert.strictEqual(getAuthRouteRedirect(false, 'login'), null);
+  assert.strictEqual(getAuthRouteRedirect(true, 'login'), '/(tabs)');
+  assert.strictEqual(getAuthRouteRedirect(true, 'products'), null);
+});
+
+test('product image updates are immutable and return the persisted map', async () => {
+  const before = await getProductImages();
+  const added = await setProductImage('product-001', 'data:image/test');
+
+  assert.deepStrictEqual(before, {});
+  assert.deepStrictEqual(added, { 'product-001': 'data:image/test' });
+  assert.deepStrictEqual(await getProductImages(), added);
+
+  const snapshot = await getProductImages();
+  const removed = await setProductImage('product-001', null);
+
+  assert.deepStrictEqual(snapshot, { 'product-001': 'data:image/test' });
+  assert.deepStrictEqual(removed, {});
+  assert.deepStrictEqual(await getProductImages(), {});
+});
 
 // -------------------------------------------------------------
 // MOBILE4-57: Representative Mobile Flow Protocol (Real Modules)
@@ -189,6 +214,7 @@ test('negative scenario 1: real form validators reject invalid product, supplier
     quantity: '-5',
     expirationDate: '2020-01-01',
   });
+
   assert.ok(productErrors.name, 'Product name error reported');
   assert.ok(productErrors.unitPrice, 'Product price error reported');
   assert.ok(productErrors.quantity, 'Product quantity error reported');
@@ -233,6 +259,22 @@ test('negative scenario 1: real form validators reject invalid product, supplier
     false
   );
   assert.ok(longPasswordErrors.password, 'Overly long password must be rejected');
+});
+
+test('product validation rejects missing numeric and required date fields', () => {
+  const errors = validateProduct({
+    categoryId: 'cat-001',
+    supplierId: 'sup-001',
+    name: 'Fertilizante',
+    mediaUnit: 'L',
+    unitPrice: '',
+    quantity: '',
+    expirationDate: '',
+  });
+
+  assert.ok(errors.unitPrice);
+  assert.ok(errors.quantity);
+  assert.ok(errors.expirationDate);
 });
 
 test('negative scenario 2: real getSuppliersWithCache falls back to cache or preserves error when cache is empty', async () => {
