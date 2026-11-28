@@ -261,8 +261,10 @@ export default function SupplierFormModal({
                 onPress={onClose}
                 style={styles.closeBtn}
                 hitSlop={10}
+                disabled={loading || selectingMedia}
                 accessibilityRole="button"
                 accessibilityLabel="Cerrar formulario de proveedor"
+                accessibilityState={{ disabled: loading || selectingMedia }}
               >
                 <Ionicons name="close" size={24} color={Theme.colors.muted} />
               </Pressable>
@@ -318,8 +320,11 @@ export default function SupplierFormModal({
                     <Pressable
                       style={styles.removePhotoButton}
                       onPress={handleRemovePhoto}
+                      disabled={loading || selectingMedia}
                       accessibilityRole="button"
                       accessibilityLabel="Quitar foto del proveedor"
+                      accessibilityHint="Elimina la foto seleccionada del formulario."
+                      accessibilityState={{ disabled: loading || selectingMedia }}
                     >
                       <Ionicons name="trash-outline" size={16} color={colors.textOnDark} />
                       <Text style={styles.removePhotoText}>Quitar foto</Text>
@@ -333,6 +338,7 @@ export default function SupplierFormModal({
                       disabled={selectingMedia || loading}
                       accessibilityRole="button"
                       accessibilityLabel="Tomar foto con cámara"
+                      accessibilityHint="Solicita permiso y abre la cámara del dispositivo."
                       accessibilityState={{ disabled: selectingMedia || loading, busy: selectingMedia }}
                     >
                       <View style={styles.photoIconCircle}>
@@ -347,6 +353,7 @@ export default function SupplierFormModal({
                       disabled={selectingMedia || loading}
                       accessibilityRole="button"
                       accessibilityLabel="Elegir foto de galería"
+                      accessibilityHint="Solicita permiso y abre la galería de imágenes."
                       accessibilityState={{ disabled: selectingMedia || loading, busy: selectingMedia }}
                     >
                       <View style={styles.photoIconCircle}>

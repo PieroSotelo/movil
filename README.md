@@ -19,7 +19,7 @@ La aplicación cuenta con una arquitectura de red centralizada con control de ti
 - **API en Web:** Por defecto, las solicitudes usan el mismo origen del sitio. Si el backend está en otro origen, configura `EXPO_PUBLIC_API_URL` en `.env.local` con el origen del backend (sin `/api`), por ejemplo `EXPO_PUBLIC_API_URL=http://localhost:8081`.
 - **API en otras instalaciones:** Configura `EXPO_PUBLIC_API_URL` con un origen accesible desde el dispositivo o despliega frontend y API bajo el mismo origen.
 - **Variable de configuración:** Definida centralizadamente en `constants/config.ts` (`API_BASE_URL` y `API_TIMEOUT_MS`).
-- **Deep Linking y Esquema (`app.json`):** El esquema `vg-ms-los-queens-agro-mobile` coincide con `name` y `slug` en `app.json` (`APP_SCHEME` en `constants/config.ts`) y enlaza mediante Expo Router (`vg-ms-los-queens-agro-mobile://`) con las rutas `/(tabs)`, `/products`, `/suppliers`, `/people`, `/reports` y `/login`.
+- **Deep Linking y Esquema (`app.json`):** El esquema `vg-ms-los-queens-agro-mobile` coincide con `name` y `slug` en `app.json` (`APP_SCHEME` en `constants/config.ts`) y enlaza mediante Expo Router (`vg-ms-los-queens-agro-mobile://`) con las rutas de archivos `/(tabs)`, `/(tabs)/products`, `/(tabs)/suppliers`, `/(tabs)/people`, `/(tabs)/reports` y `/login`. Los segmentos de grupo `/(tabs)` organizan la navegación y no aparecen en las URL web resultantes.
 - **Puerto de desarrollo:** Estandarizado en el puerto `8082` para el servidor de desarrollo Expo y los comandos multiplataforma.
 - **Políticas de Transporte:**
   - Cancelación preventiva mediante `AbortController` al superar los 10 segundos de espera.
@@ -146,7 +146,7 @@ Este protocolo describe el ciclo operativo estándar para validar la funcionalid
   2. En el cuadro de diálogo del sistema operativo, seleccionar "Denegar".
 - **Resultado Esperado:**
   - Si el permiso se rechaza temporalmente (`canAskAgain: true`): Se muestra una alerta contextual informando que el acceso es necesario para adjuntar evidencias fotográficas.
-  - Si el permiso se rechaza permanentemente (`canAskAgain: false`): La aplicación muestra un modal con instrucciones claras para su rehabilitación y un botón de acción rápida que invoca `Linking.openSettings()` para redirigir al usuario a los ajustes de la aplicación.
+  - Si el permiso se rechaza permanentemente (`canAskAgain: false`): La aplicación muestra una alerta con instrucciones claras para su rehabilitación y un botón **Abrir ajustes** que invoca `Linking.openSettings()` para redirigir al usuario a los ajustes de la aplicación.
 
 ---
 

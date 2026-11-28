@@ -1,4 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
+import * as Linking from 'expo-linking';
+import { Alert } from 'react-native';
 import { showMessage } from '@/utils/feedback';
 
 type ImageSource = 'camera' | 'library';
@@ -23,8 +25,27 @@ export async function pickImage(
     const subject = source === 'camera' ? 'cámara' : 'galería';
     const message = permission.canAskAgain
       ? `Para ${purpose}, permite el acceso a la ${subject}.`
-      : `El permiso de ${subject} está bloqueado. Habilítalo en la configuración del dispositivo.`;
-    showMessage(`Permiso de ${subject} requerido`, message);
+      : `El permiso de ${subject} está bloqueado. Puedes habilitarlo en la configuración del dispositivo.`;
+    const title = `Permiso de ${subject} requerido`;
+
+    if (permission.canAskAgain) {
+      showMessage(title, message);
+    } else {
+      Alert.alert(title, message, [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Abrir ajustes',
+          onPress: () => {
+            void Linking.openSettings().catch((error: unknown) => {
+              showMessage(
+                'No se pudo abrir la configuración',
+                error instanceof Error ? error.message : 'Abre los ajustes de la aplicación desde tu dispositivo.',
+              );
+            });
+          },
+        },
+      ]);
+    }
     return null;
   }
 

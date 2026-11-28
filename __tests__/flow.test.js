@@ -12,6 +12,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const mockAsyncStorageMap = new Map();
 const mockSecureStoreMap = new Map();
 const mockAlertMessages = [];
+const mockSettingsCalls = [];
 let mockPermissionStatus = { status: 'granted', canAskAgain: true };
 
 function registerTsAndMocks() {
@@ -24,11 +25,18 @@ function registerTsAndMocks() {
     if (request === 'react-native') {
       return {
         Platform: { OS: 'ios', select: (obj) => obj.ios ?? obj.default },
-        Alert: { alert: (title, message) => mockAlertMessages.push({ title, message }) },
+        Alert: {
+          alert: (title, message, buttons) => mockAlertMessages.push({ title, message, buttons }),
+        },
       };
     }
     if (request === 'expo-constants') {
       return { default: { expoConfig: { hostUri: '127.0.0.1:8082' } } };
+    }
+    if (request === 'expo-linking') {
+      return {
+        openSettings: async () => { mockSettingsCalls.push(true); },
+      };
     }
     if (request === 'expo-secure-store') {
       return {
@@ -269,21 +277,29 @@ test('negative scenario 2: real getSuppliersWithCache falls back to cache or pre
 
 test('negative scenario 3: real image-picker permission rejection is detected', async () => {
   mockAlertMessages.length = 0;
+  mockSettingsCalls.length = 0;
   mockPermissionStatus = { status: 'denied', canAskAgain: false };
 
   const selectedImage = await pickImage('library', 'adjuntar un logo del proveedor');
   assert.strictEqual(selectedImage, null);
-  assert.deepStrictEqual(mockAlertMessages.at(-1), {
-    title: 'Permiso de galería requerido',
-    message: 'El permiso de galería está bloqueado. Habilítalo en la configuración del dispositivo.',
-  });
+  const blockedPermissionAlert = mockAlertMessages.at(-1);
+  assert.strictEqual(blockedPermissionAlert.title, 'Permiso de galería requerido');
+  assert.strictEqual(
+    blockedPermissionAlert.buttons.some((button) => button.text === 'Abrir ajustes'),
+    true,
+    'Blocked permission offers a direct route to app settings',
+  );
+  blockedPermissionAlert.buttons.find((button) => button.text === 'Abrir ajustes').onPress();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.strictEqual(mockSettingsCalls.length, 1);
 
   mockPermissionStatus = { status: 'denied', canAskAgain: true };
   await pickImage('camera', 'fotografiar la ficha del proveedor');
-  assert.deepStrictEqual(mockAlertMessages.at(-1), {
-    title: 'Permiso de cámara requerido',
-    message: 'Para fotografiar la ficha del proveedor, permite el acceso a la cámara.',
-  });
+  assert.strictEqual(mockAlertMessages.at(-1).title, 'Permiso de cámara requerido');
+  assert.strictEqual(
+    mockAlertMessages.at(-1).message,
+    'Para fotografiar la ficha del proveedor, permite el acceso a la cámara.',
+  );
 
   mockPermissionStatus = { status: 'granted', canAskAgain: true };
 });

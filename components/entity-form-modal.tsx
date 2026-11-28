@@ -115,6 +115,9 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
                             style={styles.imageButton}
                             accessibilityRole="button"
                             accessibilityLabel={values[field.key] ? 'Cambiar imagen' : 'Seleccionar imagen'}
+                            accessibilityHint="Abre la galería para elegir una imagen."
+                            accessibilityState={{ disabled: Boolean(loading) }}
+                            disabled={loading}
                             onPress={async () => {
                               const uri = await onImagePick?.(field.key);
                               if (uri) setValue(field.key, uri);
@@ -127,6 +130,9 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
                               onPress={() => setValue(field.key, '')}
                               accessibilityRole="button"
                               accessibilityLabel="Quitar imagen"
+                              accessibilityHint="Elimina la imagen seleccionada del formulario."
+                              accessibilityState={{ disabled: Boolean(loading) }}
+                              disabled={loading}
                             >
                               <Text style={styles.removeImage}>Quitar</Text>
                             </Pressable>
