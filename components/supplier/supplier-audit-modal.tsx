@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../constants/colors';
-import { Theme } from '../../constants/theme';
+import { THEME } from '../../constants/theme';
 import { useSupplierAudit } from '../../hooks/use-supplier-audit';
 import type { Supplier } from '@/types';
 
@@ -77,7 +77,7 @@ export default function SupplierAuditModal({
               <View style={styles.header}>
                 <View style={styles.titleRow}>
                   <View style={styles.iconCircle}>
-                    <Ionicons name="notifications-outline" size={20} color={Theme.colors.primaryDark} />
+                    <Ionicons name="notifications-outline" size={20} color={THEME.colors.primaryDark} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.title}>Auditoría de Proveedor</Text>
@@ -93,7 +93,7 @@ export default function SupplierAuditModal({
                   accessibilityRole="button"
                   accessibilityLabel="Cerrar recordatorio de auditoría"
                 >
-                  <Ionicons name="close" size={22} color={Theme.colors.muted} />
+                  <Ionicons name="close" size={22} color={THEME.colors.muted} />
                 </Pressable>
               </View>
 
@@ -117,7 +117,7 @@ export default function SupplierAuditModal({
                         <Ionicons
                           name={opt.icon}
                           size={18}
-                          color={isSelected ? Theme.colors.primaryDark : Theme.colors.muted}
+                          color={isSelected ? THEME.colors.primaryDark : THEME.colors.muted}
                         />
                         <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
                           {opt.label}
@@ -126,7 +126,7 @@ export default function SupplierAuditModal({
                           <Ionicons
                             name="checkmark-circle"
                             size={18}
-                            color={Theme.colors.primaryDark}
+                            color={THEME.colors.primaryDark}
                             style={styles.checkIcon}
                           />
                         )}
@@ -203,13 +203,13 @@ const styles = StyleSheet.create({
     padding: 18,
   },
   modal: {
-    backgroundColor: Theme.colors.surface,
-    borderRadius: Theme.radius.lg,
+    backgroundColor: THEME.colors.surface,
+    borderRadius: THEME.radius.lg,
     width: '100%',
     maxWidth: 480,
     maxHeight: '90%',
     overflow: 'hidden',
-    ...Theme.shadow,
+    ...THEME.shadow,
   },
   header: {
     flexDirection: 'row',
@@ -231,18 +231,18 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: Theme.colors.primarySoft,
+    backgroundColor: THEME.colors.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
   },
   title: {
     fontSize: 16,
     fontWeight: '800',
-    color: Theme.colors.text,
+    color: THEME.colors.text,
   },
   subtitle: {
     fontSize: 12,
-    color: Theme.colors.muted,
+    color: THEME.colors.muted,
     maxWidth: 240,
   },
   closeBtn: {
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: Theme.colors.muted,
+    color: THEME.colors.muted,
     textTransform: 'uppercase',
     marginBottom: 8,
   },
@@ -265,24 +265,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: Theme.radius.md,
+    borderRadius: THEME.radius.md,
     borderWidth: 1,
     borderColor: colors.borderInput,
     backgroundColor: colors.surfaceSubtle,
     gap: 12,
   },
   optionCardSelected: {
-    borderColor: Theme.colors.primary,
-    backgroundColor: Theme.colors.primarySoft,
+    borderColor: THEME.colors.primary,
+    backgroundColor: THEME.colors.primarySoft,
   },
   optionText: {
     fontSize: 13,
-    color: Theme.colors.text,
+    color: THEME.colors.text,
     fontWeight: '500',
     flex: 1,
   },
   optionTextSelected: {
-    color: Theme.colors.primaryDark,
+    color: THEME.colors.primaryDark,
     fontWeight: '700',
   },
   checkIcon: {
@@ -291,11 +291,11 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     borderColor: colors.borderInput,
-    borderRadius: Theme.radius.md,
+    borderRadius: THEME.radius.md,
     backgroundColor: colors.surfaceSubtle,
     padding: 12,
     fontSize: 13,
-    color: Theme.colors.text,
+    color: THEME.colors.text,
     minHeight: 65,
     textAlignVertical: 'top',
   },
@@ -312,20 +312,20 @@ const styles = StyleSheet.create({
   cancelButton: {
     paddingVertical: 10,
     paddingHorizontal: 16,
-    borderRadius: Theme.radius.md,
+    borderRadius: THEME.radius.md,
     justifyContent: 'center',
     alignItems: 'center',
   },
   cancelText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Theme.colors.muted,
+    color: THEME.colors.muted,
   },
   confirmButton: {
-    backgroundColor: Theme.colors.primary,
+    backgroundColor: THEME.colors.primary,
     paddingVertical: 10,
     paddingHorizontal: 18,
-    borderRadius: Theme.radius.md,
+    borderRadius: THEME.radius.md,
     justifyContent: 'center',
     alignItems: 'center',
   },

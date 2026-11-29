@@ -71,7 +71,7 @@ export const PERU_DEPARTMENTS_BY_UBIGEO_PREFIX: Record<string, string> = {
 };
 
 // ── Espaciado ────────────────────────────────────────────────────────
-export const Spacing = {
+export const SPACING = {
   xs: 4,
   sm: 8,
   md: 12,
@@ -84,7 +84,7 @@ export const Spacing = {
 } as const;
 
 // ── Radios de borde ──────────────────────────────────────────────────
-export const BorderRadius = {
+export const BORDER_RADIUS = {
   sm: 8,
   md: 12,
   lg: 16,
@@ -94,7 +94,7 @@ export const BorderRadius = {
 } as const;
 
 // ── Sombras ──────────────────────────────────────────────────────────
-export const Shadows = {
+export const SHADOWS = {
   sm: Platform.select({
     ios: {
       shadowColor: '#0F3D2E',

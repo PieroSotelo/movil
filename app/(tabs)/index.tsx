@@ -9,7 +9,7 @@ import { ScreenContainer } from '@/components/common';
 import TopBar from '@/components/top-bar';
 import { colors } from '@/constants/colors';
 import { APP_ROUTES } from '@/constants/config';
-import { Theme } from '@/constants/theme';
+import { THEME } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useResource } from '@/hooks/use-resource';
 import { getPeople } from '@/services/people.service';
@@ -34,7 +34,7 @@ export default function HomeScreen() {
       <TopBar title="Inicio" subtitle="Panel de Control Agrícola" />
       <ScrollView
         contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={Theme.colors.primary} />}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={THEME.colors.primary} />}
       >
         <View style={isDesktop ? styles.heroDesktop : undefined}>
           <HeroBanner />
@@ -119,8 +119,8 @@ const styles = StyleSheet.create({
   content: { gap: 22, maxWidth: 480, padding: 20, width: '100%', alignSelf: 'center' },
   contentDesktop: { maxWidth: 1200, padding: 32 },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  greeting: { color: Theme.colors.muted, fontSize: 13 },
-  brand: { color: Theme.colors.primaryDark, fontSize: 20, fontWeight: '800', marginTop: 3 },
+  greeting: { color: THEME.colors.muted, fontSize: 13 },
+  brand: { color: THEME.colors.primaryDark, fontSize: 20, fontWeight: '800', marginTop: 3 },
   avatar: { alignItems: 'center', backgroundColor: colors.brandMint, borderRadius: 25, height: 50, justifyContent: 'center', width: 50 },
   stats: { flexDirection: 'row', gap: 10 },
   statsDesktop: { gap: 16 },

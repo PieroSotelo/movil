@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { AppButton } from './common';
-import { Theme } from '../constants/theme';
+import { THEME } from '../constants/theme';
 
 export default function SectionHeader({ title, subtitle, actionLabel, onAction, rightElement }: { title: string; subtitle?: string; actionLabel?: string; onAction?: () => void; rightElement?: React.ReactNode }) {
   return (
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   actions: { alignItems: 'center', flexDirection: 'row', gap: 12 },
   actionButton: { paddingHorizontal: 0, paddingVertical: 0 },
   copy: { gap: 3 },
-  title: { color: Theme.colors.text, fontSize: 19, fontWeight: '800' },
-  subtitle: { color: Theme.colors.muted, fontSize: 12 },
-  action: { color: Theme.colors.primary, fontSize: 12, fontWeight: '800' },
+  title: { color: THEME.colors.text, fontSize: 19, fontWeight: '800' },
+  subtitle: { color: THEME.colors.muted, fontSize: 12 },
+  action: { color: THEME.colors.primary, fontSize: 12, fontWeight: '800' },
 });

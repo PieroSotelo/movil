@@ -17,7 +17,7 @@ import StatusBadge from '@/components/status-badge';
 import TopBar from '@/components/top-bar';
 import { colors } from '@/constants/colors';
 import { APP_ROUTES } from '@/constants/config';
-import { Theme } from '@/constants/theme';
+import { THEME } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useEntityFilter } from '@/hooks/use-entity-filter';
 import { useResource } from '@/hooks/use-resource';
@@ -192,7 +192,7 @@ export default function ProductsScreen() {
       />
       <ScrollView
         contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}
-        refreshControl={<RefreshControl refreshing={resource.loading} onRefresh={resource.reload} tintColor={Theme.colors.primary} />}
+        refreshControl={<RefreshControl refreshing={resource.loading} onRefresh={resource.reload} tintColor={THEME.colors.primary} />}
       >
         {!isDesktop && (
           <View style={styles.mobileActions}>
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   list: { gap: 12 },
   toolbar: { alignItems: 'center', flexDirection: 'row', gap: 16 },
   search: { width: 260 },
-  addButton: { backgroundColor: Theme.colors.primary, borderRadius: 10, paddingHorizontal: 15, paddingVertical: 11 },
+  addButton: { backgroundColor: THEME.colors.primary, borderRadius: 10, paddingHorizontal: 15, paddingVertical: 11 },
   addText: { color: colors.textOnDark, fontSize: 12, fontWeight: '800' },
   reportButton: {
     flexDirection: 'row',

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { Theme } from '../constants/theme';
+import { THEME } from '../constants/theme';
 import StatusBadge from './status-badge';
 
 interface DataCardProps {
@@ -20,7 +20,7 @@ export default function DataCard({ title, subtitle, fields, state, icon = 'leaf-
     <View style={styles.card}>
       <View style={styles.heading}>
         <View style={styles.iconCircle}>
-          {imageUri ? <Image source={{ uri: imageUri }} style={styles.image} /> : initials ? <Text style={styles.initials}>{initials}</Text> : <Ionicons name={icon} size={20} color={Theme.colors.primary} />}
+          {imageUri ? <Image source={{ uri: imageUri }} style={styles.image} /> : initials ? <Text style={styles.initials}>{initials}</Text> : <Ionicons name={icon} size={20} color={THEME.colors.primary} />}
         </View>
         <View style={styles.headingText}>
           <Text style={styles.title}>{title}</Text>
@@ -41,17 +41,17 @@ export default function DataCard({ title, subtitle, fields, state, icon = 'leaf-
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: Theme.colors.surface, borderRadius: Theme.radius.lg, gap: 17, padding: 18, ...Theme.shadow },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: THEME.radius.lg, gap: 17, padding: 18, ...THEME.shadow },
   heading: { alignItems: 'center', flexDirection: 'row', gap: 11 },
-  iconCircle: { alignItems: 'center', backgroundColor: Theme.colors.primarySoft, borderRadius: Theme.radius.full, height: 42, justifyContent: 'center', width: 42 },
-  initials: { color: Theme.colors.primaryDark, fontSize: 14, fontWeight: '800' },
-  image: { borderRadius: Theme.radius.full, height: 42, width: 42 },
+  iconCircle: { alignItems: 'center', backgroundColor: THEME.colors.primarySoft, borderRadius: THEME.radius.full, height: 42, justifyContent: 'center', width: 42 },
+  initials: { color: THEME.colors.primaryDark, fontSize: 14, fontWeight: '800' },
+  image: { borderRadius: THEME.radius.full, height: 42, width: 42 },
   headingText: { flex: 1, gap: 3 },
-  title: { color: Theme.colors.text, fontSize: 16, fontWeight: '800' },
-  subtitle: { color: Theme.colors.muted, fontSize: 12, lineHeight: 17 },
+  title: { color: THEME.colors.text, fontSize: 16, fontWeight: '800' },
+  subtitle: { color: THEME.colors.muted, fontSize: 12, lineHeight: 17 },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   field: { minWidth: '42%', flexGrow: 1, gap: 3 },
-  label: { color: Theme.colors.muted, fontSize: 10, fontWeight: '700', textTransform: 'uppercase' },
-  value: { color: Theme.colors.text, fontSize: 13 },
+  label: { color: THEME.colors.muted, fontSize: 10, fontWeight: '700', textTransform: 'uppercase' },
+  value: { color: THEME.colors.text, fontSize: 13 },
   headingActions: { alignItems: 'flex-end', gap: 8 },
 });

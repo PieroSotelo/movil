@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/constants/colors';
-import { Theme } from '@/constants/theme';
+import { THEME } from '@/constants/theme';
 
 export interface StatDistributionItem {
   label: string;
@@ -60,7 +60,7 @@ export const StatisticsPanel: React.FC<StatisticsPanelProps> = ({
           {dist.items.map((item, itemIdx) => {
             const pct = item.percentage ?? 0;
             const count = item.count ?? 0;
-            const barColor = item.color || Theme.colors.primary;
+            const barColor = item.color || THEME.colors.primary;
 
             return (
               <View key={`${item.label}-${itemIdx}`} style={styles.distributionRow}>

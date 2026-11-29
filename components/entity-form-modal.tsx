@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../constants/colors';
-import { Theme } from '../constants/theme';
+import { THEME } from '../constants/theme';
 
 export interface FormField {
   key: string;
@@ -24,7 +24,7 @@ interface EntityFormModalProps {
   submitLabel: string;
   loading?: boolean;
   onClose: () => void;
-  onSubmit: (values: Record<string, string>) => void;
+  onSubmit: (values: Record<string, string>) => void | Promise<void>;
   onImagePick?: (key: string) => Promise<string | null>;
   validate?: (values: Record<string, string>) => FormErrors;
 }
@@ -32,6 +32,7 @@ interface EntityFormModalProps {
 export default function EntityFormModal({ visible, title, fields, initialValues, submitLabel, loading, onClose, onSubmit, onImagePick, validate }: EntityFormModalProps) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [openSelect, setOpenSelect] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const submitInProgress = useRef(false);
@@ -43,12 +44,14 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setValues(Object.fromEntries(fields.map((field) => [field.key, String(initialValues?.[field.key] ?? '')])));
       setErrors({});
+      setSubmitError(null);
       setOpenSelect(null);
     }
   }, [visible, fields, initialValues]);
 
   const setValue = (key: string, value: string) => {
     setValues((current) => ({ ...current, [key]: value }));
+    setSubmitError(null);
     setErrors((current) => {
       if (!current[key]) return current;
       const next = { ...current };
@@ -58,6 +61,7 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
   };
   const submit = async () => {
     if (isBusy || submitInProgress.current) return;
+    setSubmitError(null);
     const nextErrors = validate?.(values) ?? {};
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
@@ -66,6 +70,8 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
     setSubmitting(true);
     try {
       await onSubmit(values);
+    } catch (error: unknown) {
+      setSubmitError(error instanceof Error ? error.message : 'No se pudo guardar el formulario. Intenta nuevamente.');
     } finally {
       submitInProgress.current = false;
       setSubmitting(false);
@@ -206,6 +212,15 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
                 );
               })}
             </ScrollView>
+            {submitError ? (
+              <View
+                style={styles.submitErrorBanner}
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+              >
+                <Text style={styles.submitErrorText}>⚠ {submitError}</Text>
+              </View>
+            ) : null}
             <View style={styles.footer}>
               <Pressable
                 style={styles.cancel}
@@ -238,31 +253,33 @@ export default function EntityFormModal({ visible, title, fields, initialValues,
 const styles = StyleSheet.create({
   keyboardAvoiding: { flex: 1 },
   overlay: { alignItems: 'center', backgroundColor: colors.modalOverlayDark, flex: 1, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 14 },
-  modal: { backgroundColor: Theme.colors.surface, borderRadius: 18, maxHeight: '92%', maxWidth: 760, overflow: 'hidden', width: '100%' },
-  header: { alignItems: 'center', borderBottomColor: Theme.colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 20 },
-  title: { color: Theme.colors.text, fontSize: 20, fontWeight: '800' },
+  modal: { backgroundColor: THEME.colors.surface, borderRadius: 18, maxHeight: '92%', maxWidth: 760, overflow: 'hidden', width: '100%' },
+  header: { alignItems: 'center', borderBottomColor: THEME.colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 20 },
+  title: { color: THEME.colors.text, fontSize: 20, fontWeight: '800' },
   close: { color: colors.textCloseMuted, fontSize: 30, lineHeight: 30 },
   form: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, padding: 18 },
   field: { flexGrow: 1, flexBasis: '100%', minWidth: 160, zIndex: 1 },
   label: { color: colors.textLabelDark, fontSize: 13, fontWeight: '700', marginBottom: 7 },
-  input: { alignItems: 'center', borderColor: colors.borderField, borderRadius: 10, borderWidth: 1, color: Theme.colors.text, flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 14, paddingVertical: 12 },
+  input: { alignItems: 'center', borderColor: colors.borderField, borderRadius: 10, borderWidth: 1, color: THEME.colors.text, flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 14, paddingVertical: 12 },
   inputError: { backgroundColor: colors.dangerInputBg, borderColor: colors.dangerInputBorder },
   imagePicker: { borderColor: colors.borderField, borderRadius: 10, borderWidth: 1, gap: 12, padding: 12 },
   imagePreview: { alignSelf: 'flex-start', borderRadius: 8, height: 110, width: 110 },
   imageActions: { alignItems: 'center', flexDirection: 'row', gap: 14 },
-  imageButton: { backgroundColor: Theme.colors.primarySoft, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  imageButtonText: { color: Theme.colors.primaryDark, fontSize: 13, fontWeight: '700' },
-  removeImage: { color: Theme.colors.danger, fontSize: 13, fontWeight: '700' },
-  inputText: { color: Theme.colors.text, flex: 1, fontSize: 14 },
+  imageButton: { backgroundColor: THEME.colors.primarySoft, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  imageButtonText: { color: THEME.colors.primaryDark, fontSize: 13, fontWeight: '700' },
+  removeImage: { color: THEME.colors.danger, fontSize: 13, fontWeight: '700' },
+  inputText: { color: THEME.colors.text, flex: 1, fontSize: 14 },
   placeholder: { color: colors.textPlaceholder, flex: 1, fontSize: 14 },
-  chevron: { color: Theme.colors.text, fontSize: 20 },
+  chevron: { color: THEME.colors.text, fontSize: 20 },
   options: { backgroundColor: colors.surface, borderColor: colors.borderField, borderWidth: 1, elevation: 4, marginTop: 2, position: 'absolute', width: '100%', zIndex: 100, ...Platform.select({ web: { boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.15)' }, default: {} }) },
   openField: { zIndex: 1000 },
   option: { borderBottomColor: colors.borderGreenRow, borderBottomWidth: 1, padding: 13 },
-  footer: { borderTopColor: Theme.colors.border, borderTopWidth: 1, flexDirection: 'row', gap: 10, justifyContent: 'flex-end', padding: 18 },
+  footer: { borderTopColor: THEME.colors.border, borderTopWidth: 1, flexDirection: 'row', gap: 10, justifyContent: 'flex-end', padding: 18 },
   cancel: { backgroundColor: colors.surfaceDisabled, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 12 },
   cancelText: { color: colors.textCancelDark, fontWeight: '700' },
-  submit: { backgroundColor: Theme.colors.primary, borderRadius: 10, minWidth: 120, paddingHorizontal: 20, paddingVertical: 12 },
+  submit: { backgroundColor: THEME.colors.primary, borderRadius: 10, minWidth: 120, paddingHorizontal: 20, paddingVertical: 12 },
   submitText: { color: colors.textOnDark, fontWeight: '800', textAlign: 'center' },
   error: { color: colors.dangerTextBright, fontSize: 11, fontWeight: '700', marginTop: 5 },
+  submitErrorBanner: { backgroundColor: colors.dangerInputBg, borderColor: colors.dangerInputBorder, borderTopWidth: 1, paddingHorizontal: 18, paddingVertical: 10 },
+  submitErrorText: { color: colors.dangerTextBright, fontSize: 12, fontWeight: '700' },
 });

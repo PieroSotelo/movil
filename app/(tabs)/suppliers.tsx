@@ -28,7 +28,7 @@ import SupplierCard from '@/components/supplier/supplier-card';
 import SupplierFormModal from '@/components/supplier/supplier-form-modal';
 import { colors } from '@/constants/colors';
 import { APP_ROUTES } from '@/constants/config';
-import { Theme } from '@/constants/theme';
+import { THEME } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useEntityFilter } from '@/hooks/use-entity-filter';
 import { useResource } from '@/hooks/use-resource';
@@ -195,7 +195,7 @@ export default function SuppliersScreen() {
               <Image source={{ uri: photo }} style={styles.tableAvatarImage} resizeMode="cover" />
             ) : (
               <View style={styles.tableAvatarPlaceholder}>
-                <Ionicons name="storefront-outline" size={16} color={Theme.colors.primaryDark} />
+                <Ionicons name="storefront-outline" size={16} color={THEME.colors.primaryDark} />
               </View>
             )}
           </View>
@@ -221,7 +221,7 @@ export default function SuppliersScreen() {
           accessibilityRole="button"
           accessibilityLabel={item.phone ? `Llamar a ${item.phone}` : 'Sin teléfono registrado'}
         >
-          <Ionicons name="call-outline" size={13} color={item.phone ? Theme.colors.primary : Theme.colors.muted} />
+          <Ionicons name="call-outline" size={13} color={item.phone ? THEME.colors.primary : THEME.colors.muted} />
           <Text style={[styles.tablePhoneText, !item.phone && styles.textMuted]}>
             {displayValue(item.phone)}
           </Text>
@@ -284,7 +284,7 @@ export default function SuppliersScreen() {
           <RefreshControl
             refreshing={loading}
             onRefresh={loadData}
-            tintColor={Theme.colors.primary}
+            tintColor={THEME.colors.primary}
           />
         }
       >
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
     width: 260,
   },
   addButton: {
-    backgroundColor: Theme.colors.primary,
+    backgroundColor: THEME.colors.primary,
     borderRadius: 10,
     paddingHorizontal: 15,
     paddingVertical: 11,
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.warningSoft,
     borderColor: colors.warningBorder,
     borderWidth: 1,
-    borderRadius: Theme.radius.md,
+    borderRadius: THEME.radius.md,
     padding: 12,
   },
   offlineBannerTitle: {
@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
     color: colors.warningTextMuted,
   },
   cacheWarning: {
-    color: Theme.colors.danger,
+    color: THEME.colors.danger,
     fontSize: 12,
   },
   desktopActionsRow: {
@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 18,
     overflow: 'hidden',
-    backgroundColor: Theme.colors.primarySoft,
+    backgroundColor: THEME.colors.primarySoft,
   },
   tableAvatarImage: {
     width: '100%',
@@ -545,9 +545,9 @@ const styles = StyleSheet.create({
   },
   tablePhoneText: {
     fontSize: 13,
-    color: Theme.colors.text,
+    color: THEME.colors.text,
   },
   textMuted: {
-    color: Theme.colors.muted,
+    color: THEME.colors.muted,
   },
 });

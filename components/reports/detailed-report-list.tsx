@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { colors } from '@/constants/colors';
 import { LOW_STOCK_THRESHOLD } from '@/constants/config';
-import { Theme } from '@/constants/theme';
+import { THEME } from '@/constants/theme';
 import type { Category, Person, Product, Supplier } from '@/types';
 
 export type DetailedReportEntityType = 'products' | 'suppliers' | 'people';
@@ -411,7 +411,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSlateMuted,
   },
   chipActive: {
-    backgroundColor: Theme.colors.primary,
+    backgroundColor: THEME.colors.primary,
   },
   chipText: {
     fontSize: 12,

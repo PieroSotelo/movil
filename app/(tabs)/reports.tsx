@@ -17,7 +17,7 @@ import TopBar from '@/components/top-bar';
 import { DetailedReportList, GeneralReportCard, type KpiItem, StatisticsPanel } from '@/components/reports';
 import { colors } from '@/constants/colors';
 import { APP_NAME, APP_SUFFIX } from '@/constants/config';
-import { Theme } from '@/constants/theme';
+import { THEME } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { type ExportFormat, type ReportTab, useReportExport } from '@/hooks/use-report-export';
 import { useResource } from '@/hooks/use-resource';
@@ -139,7 +139,7 @@ export default function ReportsScreen() {
           <RefreshControl
             refreshing={loading}
             onRefresh={loadData}
-            tintColor={Theme.colors.primary}
+            tintColor={THEME.colors.primary}
           />
         }
       >
@@ -502,7 +502,7 @@ export default function ReportsScreen() {
                         count: c.count,
                         percentage: c.percentage,
                         extraInfo: `S/ ${c.totalValue.toFixed(0)}`,
-                        color: Theme.colors.primary,
+                        color: THEME.colors.primary,
                       })),
                     },
                     {
@@ -719,7 +719,7 @@ const styles = StyleSheet.create({
     padding: 32,
   },
   refreshBtn: {
-    backgroundColor: Theme.colors.primary,
+    backgroundColor: THEME.colors.primary,
     padding: 9,
     borderRadius: 8,
   },

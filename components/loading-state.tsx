@@ -2,7 +2,7 @@ import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../constants/colors';
-import { Theme } from '../constants/theme';
+import { THEME } from '../constants/theme';
 
 export default function LoadingState({ label = 'Cargando información...' }: { label?: string }) {
   return (
@@ -21,6 +21,6 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.textMuted,
-    fontSize: Theme.typography.fontSizes.sm,
+    fontSize: THEME.typography.fontSizes.sm,
   },
 });

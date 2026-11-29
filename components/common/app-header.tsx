@@ -1,8 +1,8 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../constants/colors';
-import { BorderRadius, Spacing } from '../../constants/config';
-import { Theme } from '../../constants/theme';
+import { BORDER_RADIUS, SPACING } from '../../constants/config';
+import { THEME } from '../../constants/theme';
 
 export interface AppHeaderProps {
   userName?: string;
@@ -37,46 +37,46 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     backgroundColor: colors.primary,
-    borderRadius: BorderRadius['2xl'],
+    borderRadius: BORDER_RADIUS['2xl'],
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.lg,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.lg,
   },
-  brandWrapper: { alignItems: 'center', flexDirection: 'row', gap: Spacing.md },
+  brandWrapper: { alignItems: 'center', flexDirection: 'row', gap: SPACING.md },
   logoMark: {
     alignItems: 'center',
     backgroundColor: colors.primaryLight,
-    borderRadius: BorderRadius.md,
+    borderRadius: BORDER_RADIUS.md,
     height: 40,
     justifyContent: 'center',
     width: 40,
   },
-  logoText: { fontSize: Theme.typography.fontSizes.xl },
+  logoText: { fontSize: THEME.typography.fontSizes.xl },
   brandText: { gap: 1 },
   companyName: {
     color: colors.textOnDark,
-    fontSize: Theme.typography.fontSizes.lg,
-    fontWeight: Theme.typography.fontWeights.bold,
-    letterSpacing: Theme.typography.letterSpacing.tight,
+    fontSize: THEME.typography.fontSizes.lg,
+    fontWeight: THEME.typography.fontWeights.bold,
+    letterSpacing: THEME.typography.letterSpacing.tight,
   },
   companySuffix: {
     color: colors.accentLight,
-    fontSize: Theme.typography.fontSizes.xs,
-    fontWeight: Theme.typography.fontWeights.semibold,
-    letterSpacing: Theme.typography.letterSpacing.widest,
+    fontSize: THEME.typography.fontSizes.xs,
+    fontWeight: THEME.typography.fontWeights.semibold,
+    letterSpacing: THEME.typography.letterSpacing.widest,
   },
   avatar: {
     alignItems: 'center',
     backgroundColor: colors.accent,
-    borderRadius: BorderRadius.full,
+    borderRadius: BORDER_RADIUS.full,
     height: 42,
     justifyContent: 'center',
     width: 42,
   },
   avatarText: {
     color: colors.primary,
-    fontSize: Theme.typography.fontSizes.sm,
-    fontWeight: Theme.typography.fontWeights.bold,
+    fontSize: THEME.typography.fontSizes.sm,
+    fontWeight: THEME.typography.fontWeights.bold,
   },
 });

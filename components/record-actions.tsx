@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Theme } from '../constants/theme';
+import { THEME } from '../constants/theme';
 import { confirmAction } from '@/utils/feedback';
 
 export default function RecordActions({ active, onEdit, onDelete, onRestore }: { active: boolean; onEdit: () => void; onDelete: () => void; onRestore: () => void }) {
@@ -18,7 +18,7 @@ export default function RecordActions({ active, onEdit, onDelete, onRestore }: {
         accessibilityLabel="Editar"
         accessibilityRole="button"
       >
-        <Ionicons name="create-outline" color={Theme.colors.primaryDark} size={19} />
+        <Ionicons name="create-outline" color={THEME.colors.primaryDark} size={19} />
       </Pressable>
       {active ? (
         <Pressable
@@ -26,7 +26,7 @@ export default function RecordActions({ active, onEdit, onDelete, onRestore }: {
           accessibilityLabel="Eliminar"
           accessibilityRole="button"
         >
-          <Ionicons name="trash-outline" color={Theme.colors.danger} size={19} />
+          <Ionicons name="trash-outline" color={THEME.colors.danger} size={19} />
         </Pressable>
       ) : (
         <Pressable
@@ -34,7 +34,7 @@ export default function RecordActions({ active, onEdit, onDelete, onRestore }: {
           accessibilityLabel="Restaurar"
           accessibilityRole="button"
         >
-          <Ionicons name="refresh-outline" color={Theme.colors.primary} size={19} />
+          <Ionicons name="refresh-outline" color={THEME.colors.primary} size={19} />
         </Pressable>
       )}
     </View>

@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../constants/colors';
-import { Theme } from '../../constants/theme';
+import { THEME } from '../../constants/theme';
 import { type SupplierDraft, useSupplierDraft } from '../../hooks/use-supplier-draft';
 import type { Supplier, SupplierInput } from '@/types';
 import { FormErrors, validateSupplier } from '../../utils/form-validation';
@@ -28,7 +28,7 @@ interface SupplierFormModalProps {
   initialPhotoUri?: string | null;
   loading?: boolean;
   onClose: () => void;
-  onSubmit: (payload: SupplierInput, photoUri: string | null) => void;
+  onSubmit: (payload: SupplierInput, photoUri: string | null) => void | Promise<void>;
 }
 
 export default function SupplierFormModal({
@@ -47,6 +47,7 @@ export default function SupplierFormModal({
   const [address, setAddress] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [selectingMedia, setSelectingMedia] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [savedDraft, setSavedDraft] = useState<SupplierDraft | null>(null);
@@ -56,6 +57,8 @@ export default function SupplierFormModal({
   const { triggerHaptic, loadDraft, saveDraft, clearDraft } = useSupplierDraft();
   const isInitialized = useRef(false);
   const mediaSelectionInProgress = useRef(false);
+  const submitInProgress = useRef(false);
+  const isBusy = Boolean(loading) || submitting;
 
   const resetFields = useCallback(() => {
     setCommercialName('');
@@ -206,6 +209,8 @@ export default function SupplierFormModal({
   };
 
   const handleSubmit = async () => {
+    if (isBusy || submitInProgress.current) return;
+
     const cleanName = commercialName.replace(/\./g, '').trim();
     const cleanPhone = phone.trim();
     const cleanEmail = email.trim();
@@ -230,17 +235,24 @@ export default function SupplierFormModal({
       return;
     }
 
-    await triggerHaptic('medium');
-    const payload: SupplierInput = {
-      commercialName: cleanName,
-      ruc: cleanRuc,
-      phone: cleanPhone,
-      email: cleanEmail,
-      ubigeoCode: cleanUbigeo,
-      address: cleanAddress,
-    };
+    submitInProgress.current = true;
+    setSubmitting(true);
+    try {
+      await triggerHaptic('medium');
+      const payload: SupplierInput = {
+        commercialName: cleanName,
+        ruc: cleanRuc,
+        phone: cleanPhone,
+        email: cleanEmail,
+        ubigeoCode: cleanUbigeo,
+        address: cleanAddress,
+      };
 
-    onSubmit(payload, photoUri);
+      await onSubmit(payload, photoUri);
+    } finally {
+      submitInProgress.current = false;
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -249,7 +261,7 @@ export default function SupplierFormModal({
       transparent
       animationType="fade"
       onRequestClose={() => {
-        if (!loading && !selectingMedia) onClose();
+        if (!isBusy && !selectingMedia) onClose();
       }}
     >
       <KeyboardAvoidingView
@@ -274,7 +286,7 @@ export default function SupplierFormModal({
                 accessibilityLabel="Cerrar formulario de proveedor"
                 accessibilityState={{ disabled: loading || selectingMedia }}
               >
-                <Ionicons name="close" size={24} color={Theme.colors.muted} />
+                <Ionicons name="close" size={24} color={THEME.colors.muted} />
               </Pressable>
             </View>
 
@@ -350,7 +362,7 @@ export default function SupplierFormModal({
                       accessibilityState={{ disabled: selectingMedia || loading, busy: selectingMedia }}
                     >
                       <View style={styles.photoIconCircle}>
-                        <Ionicons name="camera-outline" size={20} color={Theme.colors.primaryDark} />
+                        <Ionicons name="camera-outline" size={20} color={THEME.colors.primaryDark} />
                       </View>
                       <Text style={styles.photoPickerLabel}>Tomar foto</Text>
                     </Pressable>
@@ -365,7 +377,7 @@ export default function SupplierFormModal({
                       accessibilityState={{ disabled: selectingMedia || loading, busy: selectingMedia }}
                     >
                       <View style={styles.photoIconCircle}>
-                        <Ionicons name="images-outline" size={20} color={Theme.colors.primaryDark} />
+                        <Ionicons name="images-outline" size={20} color={THEME.colors.primaryDark} />
                       </View>
                       <Text style={styles.photoPickerLabel}>Elegir de galería</Text>
                     </Pressable>
@@ -582,21 +594,22 @@ export default function SupplierFormModal({
               <Pressable
                 style={styles.cancelBtn}
                 onPress={onClose}
-                disabled={loading}
+                disabled={isBusy}
                 accessibilityRole="button"
                 accessibilityLabel="Cancelar"
+                accessibilityState={{ disabled: isBusy }}
               >
                 <Text style={styles.cancelBtnText}>Cancelar</Text>
               </Pressable>
               <Pressable
-                style={[styles.submitBtn, loading && styles.btnDisabled]}
-                onPress={handleSubmit}
-                disabled={loading}
+                style={[styles.submitBtn, isBusy && styles.btnDisabled]}
+                onPress={() => void handleSubmit()}
+                disabled={isBusy}
                 accessibilityRole="button"
                 accessibilityLabel={editing ? 'Guardar Cambios' : 'Registrar Proveedor'}
-                accessibilityState={{ disabled: loading, busy: loading }}
+                accessibilityState={{ disabled: isBusy, busy: isBusy }}
               >
-                {loading ? (
+                {isBusy ? (
                   <ActivityIndicator color={colors.textOnDark} size="small" />
                 ) : (
                   <View style={styles.submitBtnRow}>
@@ -626,13 +639,13 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   modal: {
-    backgroundColor: Theme.colors.surface,
-    borderRadius: Theme.radius.lg,
+    backgroundColor: THEME.colors.surface,
+    borderRadius: THEME.radius.lg,
     width: '100%',
     maxWidth: 520,
     maxHeight: '92%',
     overflow: 'hidden',
-    ...Theme.shadow,
+    ...THEME.shadow,
   },
   header: {
     flexDirection: 'row',
@@ -651,11 +664,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 17,
     fontWeight: '800',
-    color: Theme.colors.text,
+    color: THEME.colors.text,
   },
   subtitle: {
     fontSize: 12,
-    color: Theme.colors.muted,
+    color: THEME.colors.muted,
     marginTop: 2,
   },
   closeBtn: {
@@ -690,7 +703,7 @@ const styles = StyleSheet.create({
   },
   draftRestoreBtn: {
     backgroundColor: colors.warningAccent,
-    borderRadius: Theme.radius.sm,
+    borderRadius: THEME.radius.sm,
     paddingVertical: 5,
     paddingHorizontal: 12,
   },
@@ -717,7 +730,7 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     backgroundColor: colors.surfaceSubtle,
-    borderRadius: Theme.radius.lg,
+    borderRadius: THEME.radius.lg,
     borderWidth: 1,
     borderColor: colors.borderInput,
     padding: 14,
@@ -725,11 +738,11 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: Theme.colors.text,
+    color: THEME.colors.text,
   },
   sectionSubtitle: {
     fontSize: 11,
-    color: Theme.colors.muted,
+    color: THEME.colors.muted,
     marginTop: 2,
     marginBottom: 12,
   },
@@ -739,11 +752,11 @@ const styles = StyleSheet.create({
   },
   photoPickerBtn: {
     flex: 1,
-    backgroundColor: Theme.colors.surface,
+    backgroundColor: THEME.colors.surface,
     borderWidth: 1,
     borderColor: colors.borderDashed,
     borderStyle: 'dashed',
-    borderRadius: Theme.radius.md,
+    borderRadius: THEME.radius.md,
     paddingVertical: 16,
     alignItems: 'center',
     gap: 6,
@@ -752,14 +765,14 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: Theme.colors.primarySoft,
+    backgroundColor: THEME.colors.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
   },
   photoPickerLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: Theme.colors.primaryDark,
+    color: THEME.colors.primaryDark,
   },
   previewContainer: {
     alignItems: 'center',
@@ -768,7 +781,7 @@ const styles = StyleSheet.create({
   photoPreview: {
     width: '100%',
     height: 160,
-    borderRadius: Theme.radius.md,
+    borderRadius: THEME.radius.md,
     backgroundColor: colors.borderWarm,
   },
   removePhotoButton: {
@@ -778,7 +791,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dangerBright,
     paddingVertical: 6,
     paddingHorizontal: 12,
-    borderRadius: Theme.radius.sm,
+    borderRadius: THEME.radius.sm,
     marginTop: 4,
   },
   removePhotoText: {
@@ -804,7 +817,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 12,
     fontWeight: '700',
-    color: Theme.colors.text,
+    color: THEME.colors.text,
   },
   labelRow: {
     flexDirection: 'row',
@@ -813,27 +826,27 @@ const styles = StyleSheet.create({
   },
   helperText: {
     fontSize: 11,
-    color: Theme.colors.muted,
+    color: THEME.colors.muted,
     fontWeight: '500',
   },
   input: {
     backgroundColor: colors.surfaceSubtle,
     borderWidth: 1,
     borderColor: colors.borderInput,
-    borderRadius: Theme.radius.md,
+    borderRadius: THEME.radius.md,
     paddingVertical: 10,
     paddingHorizontal: 14,
     fontSize: 13,
-    color: Theme.colors.text,
+    color: THEME.colors.text,
     outlineWidth: 0,
   },
   inputError: {
-    borderColor: Theme.colors.danger,
+    borderColor: THEME.colors.danger,
     backgroundColor: colors.dangerSoftBg,
   },
   errorText: {
     fontSize: 11,
-    color: Theme.colors.danger,
+    color: THEME.colors.danger,
     fontWeight: '500',
     marginTop: 2,
   },
@@ -850,20 +863,20 @@ const styles = StyleSheet.create({
   cancelBtn: {
     paddingVertical: 10,
     paddingHorizontal: 16,
-    borderRadius: Theme.radius.md,
+    borderRadius: THEME.radius.md,
     justifyContent: 'center',
     alignItems: 'center',
   },
   cancelBtnText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Theme.colors.muted,
+    color: THEME.colors.muted,
   },
   submitBtn: {
-    backgroundColor: Theme.colors.primary,
+    backgroundColor: THEME.colors.primary,
     paddingVertical: 10,
     paddingHorizontal: 18,
-    borderRadius: Theme.radius.md,
+    borderRadius: THEME.radius.md,
     justifyContent: 'center',
     alignItems: 'center',
   },

@@ -2,8 +2,8 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../constants/colors';
-import { BorderRadius, Spacing } from '../constants/config';
-import { Theme } from '../constants/theme';
+import { BORDER_RADIUS, SPACING } from '../constants/config';
+import { THEME } from '../constants/theme';
 import { AppButton } from './common';
 
 export default function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
@@ -21,20 +21,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.errorSurface,
     borderColor: colors.errorBorder,
-    borderRadius: BorderRadius.lg,
+    borderRadius: BORDER_RADIUS.lg,
     borderWidth: 1,
-    gap: Spacing.md,
-    padding: Spacing.lg,
+    gap: SPACING.md,
+    padding: SPACING.lg,
   },
   title: {
     color: colors.error,
-    fontSize: Theme.typography.fontSizes.md,
-    fontWeight: Theme.typography.fontWeights.bold,
+    fontSize: THEME.typography.fontSizes.md,
+    fontWeight: THEME.typography.fontWeights.bold,
     textAlign: 'center',
   },
   message: {
     color: colors.textSecondary,
-    fontSize: Theme.typography.fontSizes.sm,
+    fontSize: THEME.typography.fontSizes.sm,
     textAlign: 'center',
   },
 });

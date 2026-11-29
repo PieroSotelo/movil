@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../constants/colors';
-import { Theme } from '../constants/theme';
+import { THEME } from '../constants/theme';
 
 export default function EmptyState({ label }: { label: string }) {
   return (
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.textMuted,
-    fontSize: Theme.typography.fontSizes.sm,
-    fontWeight: Theme.typography.fontWeights.medium,
+    fontSize: THEME.typography.fontSizes.sm,
+    fontWeight: THEME.typography.fontWeights.medium,
   },
 });

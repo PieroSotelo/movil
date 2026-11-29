@@ -8,8 +8,8 @@ import {
   ViewStyle,
 } from 'react-native';
 import { colors } from '../../constants/colors';
-import { BorderRadius, Spacing } from '../../constants/config';
-import { Theme } from '../../constants/theme';
+import { BORDER_RADIUS, SPACING } from '../../constants/config';
+import { THEME } from '../../constants/theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 
@@ -74,20 +74,20 @@ export default AppButton;
 const styles = StyleSheet.create({
   base: {
     alignItems: 'center',
-    borderRadius: BorderRadius.md,
+    borderRadius: BORDER_RADIUS.md,
     flexDirection: 'row',
-    gap: Spacing.sm,
+    gap: SPACING.sm,
     justifyContent: 'center',
-    paddingHorizontal: Spacing['2xl'],
-    paddingVertical: Spacing.md + 2,
+    paddingHorizontal: SPACING['2xl'],
+    paddingVertical: SPACING.md + 2,
   },
   disabled: { opacity: 0.5 },
   label: {
-    fontSize: Theme.typography.fontSizes.md,
-    fontWeight: Theme.typography.fontWeights.bold,
-    letterSpacing: Theme.typography.letterSpacing.wide,
+    fontSize: THEME.typography.fontSizes.md,
+    fontWeight: THEME.typography.fontWeights.bold,
+    letterSpacing: THEME.typography.letterSpacing.wide,
   },
-  icon: { fontSize: Theme.typography.fontSizes.lg },
+  icon: { fontSize: THEME.typography.fontSizes.lg },
 });
 
 const variants: Record<ButtonVariant, {

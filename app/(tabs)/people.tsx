@@ -16,7 +16,7 @@ import StatusBadge from '@/components/status-badge';
 import TopBar from '@/components/top-bar';
 import { colors } from '@/constants/colors';
 import { APP_ROUTES } from '@/constants/config';
-import { Theme } from '@/constants/theme';
+import { THEME } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useEntityFilter } from '@/hooks/use-entity-filter';
 import { usePersonActions } from '@/hooks/use-person-actions';
@@ -72,7 +72,7 @@ export default function PeopleScreen() {
       onPress={openNotifications}
       style={styles.notificationButton}
     >
-      <Ionicons name="notifications-outline" size={21} color={Theme.colors.primaryDark} />
+      <Ionicons name="notifications-outline" size={21} color={THEME.colors.primaryDark} />
       {unreadCount > 0 ? (
         <View style={styles.notificationCount}>
           <Text style={styles.notificationCountText}>{unreadCount > 9 ? '9+' : unreadCount}</Text>
@@ -205,7 +205,7 @@ export default function PeopleScreen() {
       />
       <ScrollView
         contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}
-        refreshControl={<RefreshControl refreshing={resource.loading} onRefresh={resource.reload} tintColor={Theme.colors.primary} />}
+        refreshControl={<RefreshControl refreshing={resource.loading} onRefresh={resource.reload} tintColor={THEME.colors.primary} />}
       >
         {!isDesktop && (
           <View style={styles.mobileActions}>
@@ -294,7 +294,7 @@ export default function PeopleScreen() {
           <View style={styles.notificationPanel}>
             <View style={styles.panelHeader}>
               <View style={styles.panelHeading}>
-                <View style={styles.panelIcon}><Ionicons name="notifications" size={20} color={Theme.colors.primary} /></View>
+                <View style={styles.panelIcon}><Ionicons name="notifications" size={20} color={THEME.colors.primary} /></View>
                 <View>
                   <Text style={styles.panelTitle}>Notificaciones</Text>
                   <Text style={styles.panelSubtitle}>
@@ -303,7 +303,7 @@ export default function PeopleScreen() {
                 </View>
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Cerrar notificaciones" onPress={() => setNotificationsVisible(false)} hitSlop={8} style={styles.closePanelButton}>
-                <Ionicons name="close" size={22} color={Theme.colors.muted} />
+                <Ionicons name="close" size={22} color={THEME.colors.muted} />
               </Pressable>
             </View>
             {notifications.length ? (
@@ -311,7 +311,7 @@ export default function PeopleScreen() {
                 {notifications.map((item) => (
                   <View key={item.id} style={[styles.notificationItem, !item.read && styles.unreadNotification]}>
                     <View style={styles.itemIcon}>
-                      <Ionicons name={item.type === 'deactivated' ? 'person-remove-outline' : item.type === 'created' ? 'person-add-outline' : 'create-outline'} size={19} color={Theme.colors.primary} />
+                      <Ionicons name={item.type === 'deactivated' ? 'person-remove-outline' : item.type === 'created' ? 'person-add-outline' : 'create-outline'} size={19} color={THEME.colors.primary} />
                     </View>
                     <View style={styles.itemCopy}>
                       <Text style={styles.itemTitle}>{item.title}</Text>
@@ -324,7 +324,7 @@ export default function PeopleScreen() {
               </ScrollView>
             ) : (
               <View style={styles.emptyNotifications}>
-                <View style={styles.emptyIcon}><Ionicons name="notifications-off-outline" size={27} color={Theme.colors.muted} /></View>
+                <View style={styles.emptyIcon}><Ionicons name="notifications-off-outline" size={27} color={THEME.colors.muted} /></View>
                 <Text style={styles.emptyTitle}>Aún no hay notificaciones</Text>
                 <Text style={styles.emptyMessage}>Aquí aparecerán los avisos cuando registres, actualices o desactives una persona.</Text>
               </View>
@@ -339,7 +339,7 @@ export default function PeopleScreen() {
                   setNotification(null);
                 }}
               >
-                <Ionicons name="trash-outline" size={16} color={Theme.colors.danger} />
+                <Ionicons name="trash-outline" size={16} color={THEME.colors.danger} />
                 <Text style={styles.clearButtonText}>Borrar historial</Text>
               </Pressable>
             ) : null}
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   list: { gap: 12 },
   toolbar: { alignItems: 'center', flexDirection: 'row', gap: 16 },
   search: { width: 260 },
-  addButton: { backgroundColor: Theme.colors.primary, borderRadius: 10, paddingHorizontal: 15, paddingVertical: 11 },
+  addButton: { backgroundColor: THEME.colors.primary, borderRadius: 10, paddingHorizontal: 15, paddingVertical: 11 },
   addText: { color: colors.textOnDark, fontSize: 12, fontWeight: '800' },
   reportButton: {
     flexDirection: 'row',
@@ -387,38 +387,38 @@ const styles = StyleSheet.create({
     marginBottom: -5,
   },
   reportText: { color: colors.primary, fontSize: 12, fontWeight: '700' },
-  notificationButton: { alignItems: 'center', backgroundColor: Theme.colors.primarySoft, borderRadius: 14, height: 44, justifyContent: 'center', width: 44 },
-  notificationCount: { alignItems: 'center', backgroundColor: Theme.colors.danger, borderColor: colors.textOnDark, borderRadius: 10, borderWidth: 1.5, height: 19, justifyContent: 'center', minWidth: 19, paddingHorizontal: 4, position: 'absolute', right: -3, top: -4 },
+  notificationButton: { alignItems: 'center', backgroundColor: THEME.colors.primarySoft, borderRadius: 14, height: 44, justifyContent: 'center', width: 44 },
+  notificationCount: { alignItems: 'center', backgroundColor: THEME.colors.danger, borderColor: colors.textOnDark, borderRadius: 10, borderWidth: 1.5, height: 19, justifyContent: 'center', minWidth: 19, paddingHorizontal: 4, position: 'absolute', right: -3, top: -4 },
   notificationCountText: { color: colors.textOnDark, fontSize: 10, fontWeight: '800' },
   notification: { alignItems: 'flex-start', backgroundColor: colors.successSoft, borderColor: colors.successBorder, borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 12, padding: 14 },
-  successIcon: { alignItems: 'center', backgroundColor: Theme.colors.primary, borderRadius: 18, height: 34, justifyContent: 'center', marginTop: 1, width: 34 },
+  successIcon: { alignItems: 'center', backgroundColor: THEME.colors.primary, borderRadius: 18, height: 34, justifyContent: 'center', marginTop: 1, width: 34 },
   notificationCopy: { flex: 1, gap: 3 },
   notificationTitle: { color: colors.successText, fontSize: 14, fontWeight: '800' },
   notificationText: { color: colors.successText, flex: 1, fontSize: 13, lineHeight: 19 },
   dismissButton: { padding: 2 },
   modalBackdrop: { alignItems: 'center', backgroundColor: colors.modalBackdrop, flex: 1, justifyContent: 'center', padding: 20 },
-  notificationPanel: { backgroundColor: Theme.colors.surface, borderRadius: 20, maxHeight: '80%', maxWidth: 480, overflow: 'hidden', width: '100%' },
-  panelHeader: { alignItems: 'center', borderBottomColor: Theme.colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 18 },
+  notificationPanel: { backgroundColor: THEME.colors.surface, borderRadius: 20, maxHeight: '80%', maxWidth: 480, overflow: 'hidden', width: '100%' },
+  panelHeader: { alignItems: 'center', borderBottomColor: THEME.colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 18 },
   panelHeading: { alignItems: 'center', flexDirection: 'row', gap: 12 },
-  panelIcon: { alignItems: 'center', backgroundColor: Theme.colors.primarySoft, borderRadius: 22, height: 42, justifyContent: 'center', width: 42 },
-  panelTitle: { color: Theme.colors.text, fontSize: 17, fontWeight: '800' },
-  panelSubtitle: { color: Theme.colors.muted, fontSize: 12, marginTop: 3 },
+  panelIcon: { alignItems: 'center', backgroundColor: THEME.colors.primarySoft, borderRadius: 22, height: 42, justifyContent: 'center', width: 42 },
+  panelTitle: { color: THEME.colors.text, fontSize: 17, fontWeight: '800' },
+  panelSubtitle: { color: THEME.colors.muted, fontSize: 12, marginTop: 3 },
   closePanelButton: { padding: 4 },
   notificationList: { maxHeight: 420 },
   notificationListContent: { padding: 14 },
-  notificationItem: { alignItems: 'flex-start', backgroundColor: colors.surface, borderColor: Theme.colors.border, borderRadius: 14, borderWidth: 1, flexDirection: 'row', gap: 11, marginBottom: 10, padding: 13 },
+  notificationItem: { alignItems: 'flex-start', backgroundColor: colors.surface, borderColor: THEME.colors.border, borderRadius: 14, borderWidth: 1, flexDirection: 'row', gap: 11, marginBottom: 10, padding: 13 },
   unreadNotification: { backgroundColor: colors.surfaceSuccessLight, borderColor: colors.borderSuccessLight },
-  itemIcon: { alignItems: 'center', backgroundColor: Theme.colors.primarySoft, borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
+  itemIcon: { alignItems: 'center', backgroundColor: THEME.colors.primarySoft, borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
   itemCopy: { flex: 1, gap: 4 },
-  itemTitle: { color: Theme.colors.text, fontSize: 13, fontWeight: '800' },
-  itemMessage: { color: Theme.colors.muted, fontSize: 12, lineHeight: 18 },
-  itemTime: { color: Theme.colors.muted, fontSize: 10, marginTop: 3 },
-  unreadDot: { backgroundColor: Theme.colors.primary, borderRadius: 4, height: 8, marginTop: 4, width: 8 },
+  itemTitle: { color: THEME.colors.text, fontSize: 13, fontWeight: '800' },
+  itemMessage: { color: THEME.colors.muted, fontSize: 12, lineHeight: 18 },
+  itemTime: { color: THEME.colors.muted, fontSize: 10, marginTop: 3 },
+  unreadDot: { backgroundColor: THEME.colors.primary, borderRadius: 4, height: 8, marginTop: 4, width: 8 },
   emptyNotifications: { alignItems: 'center', gap: 8, paddingHorizontal: 28, paddingVertical: 34 },
   emptyIcon: { alignItems: 'center', backgroundColor: colors.surfaceSlateSoft, borderRadius: 28, height: 56, justifyContent: 'center', marginBottom: 4, width: 56 },
-  emptyTitle: { color: Theme.colors.text, fontSize: 14, fontWeight: '800', textAlign: 'center' },
-  emptyMessage: { color: Theme.colors.muted, fontSize: 12, lineHeight: 18, textAlign: 'center' },
-  clearButton: { alignItems: 'center', borderTopColor: Theme.colors.border, borderTopWidth: 1, flexDirection: 'row', gap: 7, justifyContent: 'center', padding: 15 },
-  clearButtonText: { color: Theme.colors.danger, fontSize: 12, fontWeight: '700' },
+  emptyTitle: { color: THEME.colors.text, fontSize: 14, fontWeight: '800', textAlign: 'center' },
+  emptyMessage: { color: THEME.colors.muted, fontSize: 12, lineHeight: 18, textAlign: 'center' },
+  clearButton: { alignItems: 'center', borderTopColor: THEME.colors.border, borderTopWidth: 1, flexDirection: 'row', gap: 7, justifyContent: 'center', padding: 15 },
+  clearButtonText: { color: THEME.colors.danger, fontSize: 12, fontWeight: '700' },
   strong: { color: colors.primary, fontSize: 14, fontWeight: '700' },
 });

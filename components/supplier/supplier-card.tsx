@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../constants/colors';
-import { Theme } from '../../constants/theme';
+import { THEME } from '../../constants/theme';
 import { useSupplierActions } from '../../hooks/use-supplier-actions';
 import type { Supplier } from '@/types';
 import { displayValue } from '../../utils/format';
@@ -100,7 +100,7 @@ export default function SupplierCard({
             <Image source={{ uri: photoUri }} style={styles.avatarImage} resizeMode="cover" />
           ) : (
             <View style={styles.iconCircle}>
-              <Ionicons name="storefront-outline" size={22} color={Theme.colors.primaryDark} />
+              <Ionicons name="storefront-outline" size={22} color={THEME.colors.primaryDark} />
             </View>
           )}
         </View>
@@ -110,7 +110,7 @@ export default function SupplierCard({
             {supplier.commercialName}
           </Text>
           <View style={styles.rucBadge}>
-            <Ionicons name="barcode-outline" size={13} color={Theme.colors.muted} />
+            <Ionicons name="barcode-outline" size={13} color={THEME.colors.muted} />
             <Text style={styles.rucText}>RUC: {displayValue(supplier.ruc)}</Text>
           </View>
         </View>
@@ -192,7 +192,7 @@ export default function SupplierCard({
             accessibilityRole="button"
             accessibilityLabel="Editar proveedor"
           >
-            <Ionicons name="create-outline" size={18} color={Theme.colors.primaryDark} />
+            <Ionicons name="create-outline" size={18} color={THEME.colors.primaryDark} />
           </Pressable>
 
           {isActive ? (
@@ -202,7 +202,7 @@ export default function SupplierCard({
               accessibilityRole="button"
               accessibilityLabel="Inactivar proveedor"
             >
-              <Ionicons name="trash-outline" size={18} color={Theme.colors.danger} />
+              <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
             </Pressable>
           ) : (
             <Pressable
@@ -211,7 +211,7 @@ export default function SupplierCard({
               accessibilityRole="button"
               accessibilityLabel="Restaurar proveedor"
             >
-              <Ionicons name="refresh-outline" size={18} color={Theme.colors.primary} />
+              <Ionicons name="refresh-outline" size={18} color={THEME.colors.primary} />
             </Pressable>
           )}
         </View>
@@ -222,11 +222,11 @@ export default function SupplierCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: Theme.colors.surface,
-    borderRadius: Theme.radius.lg,
+    backgroundColor: THEME.colors.surface,
+    borderRadius: THEME.radius.lg,
     padding: 16,
     gap: 14,
-    ...Theme.shadow,
+    ...THEME.shadow,
   },
   header: {
     flexDirection: 'row',
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     height: 46,
     borderRadius: 23,
     overflow: 'hidden',
-    backgroundColor: Theme.colors.primarySoft,
+    backgroundColor: THEME.colors.primarySoft,
   },
   avatarImage: {
     width: '100%',
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   commercialName: {
     fontSize: 15,
     fontWeight: '800',
-    color: Theme.colors.text,
+    color: THEME.colors.text,
   },
   rucBadge: {
     flexDirection: 'row',
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   },
   rucText: {
     fontSize: 12,
-    color: Theme.colors.muted,
+    color: THEME.colors.muted,
     fontWeight: '600',
   },
   fieldsGrid: {
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: colors.surfaceSubtle,
     padding: 12,
-    borderRadius: Theme.radius.md,
+    borderRadius: THEME.radius.md,
   },
   fieldItem: {
     width: '47%',
@@ -284,12 +284,12 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 10,
     fontWeight: '700',
-    color: Theme.colors.muted,
+    color: THEME.colors.muted,
     textTransform: 'uppercase',
   },
   fieldValue: {
     fontSize: 12,
-    color: Theme.colors.text,
+    color: THEME.colors.text,
     fontWeight: '500',
   },
   actionsBar: {
@@ -311,10 +311,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: Theme.colors.primarySoft,
+    backgroundColor: THEME.colors.primarySoft,
     paddingVertical: 5,
     paddingHorizontal: 10,
-    borderRadius: Theme.radius.full,
+    borderRadius: THEME.radius.full,
   },
   whatsappPill: {
     backgroundColor: colors.successBadgeBg,

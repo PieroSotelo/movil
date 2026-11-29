@@ -1,5 +1,5 @@
 import { colors } from './colors';
-import { BorderRadius, Shadows, Spacing } from './config';
+import { BORDER_RADIUS, SHADOWS, SPACING } from './config';
 
 const typography = {
   fontSizes: {
@@ -34,7 +34,7 @@ const typography = {
   },
 } as const;
 
-export const Theme = {
+export const THEME = {
   colors: {
     ...colors,
     background: colors.background,
@@ -50,18 +50,18 @@ export const Theme = {
     dangerSoft: colors.dangerSoft,
   },
   radius: {
-    sm: BorderRadius.sm,
-    md: BorderRadius.md,
-    lg: BorderRadius.lg,
-    xl: BorderRadius.xl,
-    full: BorderRadius.full,
+    sm: BORDER_RADIUS.sm,
+    md: BORDER_RADIUS.md,
+    lg: BORDER_RADIUS.lg,
+    xl: BORDER_RADIUS.xl,
+    full: BORDER_RADIUS.full,
   },
-  spacing: Spacing,
+  spacing: SPACING,
   typography,
-  shadow: Shadows.md,
-  shadows: Shadows,
+  shadow: SHADOWS.md,
+  shadows: SHADOWS,
 } as const;
 
-export type ThemeType = typeof Theme;
+export type ThemeType = typeof THEME;
 export { colors } from './colors';
-export { API_BASE_URL, API_TIMEOUT_MS, APP_NAME, BorderRadius, Shadows, Spacing } from './config';
+export { API_BASE_URL, API_TIMEOUT_MS, APP_NAME, BORDER_RADIUS, SHADOWS, SPACING } from './config';

@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../constants/colors';
-import { Theme } from '../../constants/theme';
+import { THEME } from '../../constants/theme';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     zIndex: 9999,
-    borderRadius: Theme.radius.md,
+    borderRadius: THEME.radius.md,
     borderWidth: 1,
     paddingVertical: 12,
     paddingHorizontal: 16,

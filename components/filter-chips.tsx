@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../constants/colors';
-import { Theme } from '../constants/theme';
+import { THEME } from '../constants/theme';
 
 export default function FilterChips({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
@@ -24,8 +24,8 @@ export default function FilterChips({ value, onChange }: { value: string; onChan
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
-  chip: { backgroundColor: Theme.colors.surface, borderColor: Theme.colors.border, borderRadius: Theme.radius.full, borderWidth: 1, paddingHorizontal: 15, paddingVertical: 8 },
-  selected: { backgroundColor: Theme.colors.primary },
-  text: { color: Theme.colors.muted, fontSize: 12, fontWeight: '700' },
+  chip: { backgroundColor: THEME.colors.surface, borderColor: THEME.colors.border, borderRadius: THEME.radius.full, borderWidth: 1, paddingHorizontal: 15, paddingVertical: 8 },
+  selected: { backgroundColor: THEME.colors.primary },
+  text: { color: THEME.colors.muted, fontSize: 12, fontWeight: '700' },
   selectedText: { color: colors.textOnDark },
 });

@@ -3,7 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../constants/colors';
-import { Theme } from '../constants/theme';
+import { THEME } from '../constants/theme';
 
 export default function HeroBanner() {
   return (
@@ -25,7 +25,7 @@ export default function HeroBanner() {
 }
 
 const styles = StyleSheet.create({
-  banner: { alignItems: 'center', borderRadius: Theme.radius.lg, flexDirection: 'row', justifyContent: 'space-between', minHeight: 155, overflow: 'hidden', padding: 22, ...Theme.shadow },
+  banner: { alignItems: 'center', borderRadius: THEME.radius.lg, flexDirection: 'row', justifyContent: 'space-between', minHeight: 155, overflow: 'hidden', padding: 22, ...THEME.shadow },
   copy: { flex: 1, gap: 8, zIndex: 1 },
   kicker: { color: colors.heroKicker, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
   title: { color: colors.textOnDark, fontSize: 23, fontWeight: '800', lineHeight: 28, maxWidth: 245 },

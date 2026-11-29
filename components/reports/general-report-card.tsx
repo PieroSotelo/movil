@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/constants/colors';
-import { Theme } from '@/constants/theme';
+import { THEME } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 
 export interface KpiItem {
@@ -48,7 +48,7 @@ export const GeneralReportCard: React.FC<GeneralReportCardProps> = ({
 
       <View style={styles.grid}>
         {indicators.map((item, index) => {
-          const accentColor = item.color || Theme.colors.primary;
+          const accentColor = item.color || THEME.colors.primary;
           const displayValue = item.value ?? '-';
           return (
             <View
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 12,
-    color: Theme.colors.primary,
+    color: THEME.colors.primary,
     fontWeight: '600',
     marginTop: 2,
   },

@@ -9,8 +9,8 @@ import React, { useId, useState } from 'react';
 import { StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 
 import { colors } from '../../constants/colors';
-import { BorderRadius, Spacing } from '../../constants/config';
-import { Theme } from '../../constants/theme';
+import { BORDER_RADIUS, SPACING } from '../../constants/config';
+import { THEME } from '../../constants/theme';
 
 export interface AppInputProps extends TextInputProps {
   label?: string;
@@ -84,24 +84,24 @@ export default AppInput;
 
 const styles = StyleSheet.create({
   wrapper: {
-    gap: Spacing.xs,
-    marginBottom: Spacing.lg,
+    gap: SPACING.xs,
+    marginBottom: SPACING.lg,
   },
   label: {
     color: colors.textSecondary,
-    fontSize: Theme.typography.fontSizes.sm,
-    fontWeight: Theme.typography.fontWeights.semibold,
-    marginLeft: Spacing.xs,
+    fontSize: THEME.typography.fontSizes.sm,
+    fontWeight: THEME.typography.fontWeights.semibold,
+    marginLeft: SPACING.xs,
   },
   inputContainer: {
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderColor: colors.border,
-    borderRadius: BorderRadius.md,
+    borderRadius: BORDER_RADIUS.md,
     borderWidth: 1.5,
     flexDirection: 'row',
-    gap: Spacing.md,
-    paddingHorizontal: Spacing.lg,
+    gap: SPACING.md,
+    paddingHorizontal: SPACING.lg,
   },
   inputFocused: {
     borderColor: colors.primary,
@@ -112,18 +112,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dangerSoftBg,
   },
   icon: {
-    fontSize: Theme.typography.fontSizes.lg,
+    fontSize: THEME.typography.fontSizes.lg,
   },
   input: {
     color: colors.textPrimary,
     flex: 1,
-    fontSize: Theme.typography.fontSizes.md,
-    paddingVertical: Spacing.md + 2,
+    fontSize: THEME.typography.fontSizes.md,
+    paddingVertical: SPACING.md + 2,
   },
   errorText: {
     color: colors.error,
-    fontSize: Theme.typography.fontSizes.xs,
-    fontWeight: Theme.typography.fontWeights.semibold,
-    marginLeft: Spacing.xs,
+    fontSize: THEME.typography.fontSizes.xs,
+    fontWeight: THEME.typography.fontWeights.semibold,
+    marginLeft: SPACING.xs,
   },
 });

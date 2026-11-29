@@ -10,7 +10,7 @@ import { StyleSheet, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
-import { Theme } from '../../constants/theme';
+import { THEME } from '../../constants/theme';
 import AppShell from '../app-shell';
 
 export interface ScreenContainerProps {
@@ -22,7 +22,7 @@ export interface ScreenContainerProps {
 
 export function ScreenContainer({
   children,
-  backgroundColor = Theme.colors.background,
+  backgroundColor = THEME.colors.background,
   statusBarStyle = 'dark-content',
   style,
 }: ScreenContainerProps) {
