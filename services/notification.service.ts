@@ -17,7 +17,7 @@ Notifications.setNotificationHandler({
 
 const CHANNEL_ID = 'suppliers-alerts';
 
-export type NotificationDestination = '/suppliers';
+export type NotificationDestination = '/(tabs)/suppliers';
 
 export const NotificationService = {
   /**
@@ -68,10 +68,10 @@ export const NotificationService = {
     const responseSubscription = Notifications.addNotificationResponseReceivedListener((response) => {
       const data = response.notification.request.content.data;
       if (data && typeof data === 'object') {
-        if ('destination' in data && data.destination === '/suppliers') {
-          onNavigate?.(data.destination);
+        if ('destination' in data && (data.destination === '/(tabs)/suppliers' || data.destination === '/suppliers')) {
+          onNavigate?.('/(tabs)/suppliers');
         } else if ('ruc' in data) {
-          onNavigate?.('/suppliers');
+          onNavigate?.('/(tabs)/suppliers');
         }
       }
     });
@@ -94,7 +94,7 @@ export const NotificationService = {
         title: isUpdate ? 'Proveedor Actualizado' : 'Nuevo Proveedor Registrado',
         body: `${supplierName} (RUC: ${ruc}) ha sido registrado exitosamente en el catálogo de Los Queens Agro.`,
         sound: 'default',
-        data: { ruc, destination: '/suppliers', timestamp: Date.now() },
+        data: { ruc, destination: '/(tabs)/suppliers', timestamp: Date.now() },
         ...(Platform.OS === 'android' ? { channelId: CHANNEL_ID } : {}),
       },
       trigger: null,
@@ -120,7 +120,7 @@ export const NotificationService = {
           ? `Nota: ${note} (RUC: ${ruc})`
           : `Recordatorio de homologación y revisión de documentos para el proveedor con RUC: ${ruc}.`,
         sound: 'default',
-        data: { ruc, destination: '/suppliers', action: 'audit' },
+        data: { ruc, destination: '/(tabs)/suppliers', action: 'audit' },
         ...(Platform.OS === 'android' ? { channelId: CHANNEL_ID } : {}),
       },
       trigger: {

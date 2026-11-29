@@ -1,4 +1,4 @@
-export type NotificationDestination = '/suppliers';
+export type NotificationDestination = '/(tabs)/suppliers';
 
 let onNavigate: ((destination: NotificationDestination) => void) | undefined;
 
@@ -13,7 +13,7 @@ function showBrowserNotification(title: string, body: string): string {
   const notification = new globalThis.Notification(title, { body });
   notification.onclick = () => {
     window.focus();
-    onNavigate?.('/suppliers');
+    onNavigate?.('/(tabs)/suppliers');
     notification.close();
   };
   return `${Date.now()}`;

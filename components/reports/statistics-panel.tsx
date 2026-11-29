@@ -40,8 +40,8 @@ export const StatisticsPanel: React.FC<StatisticsPanelProps> = ({
 
       {highlights.length > 0 && (
         <View style={styles.highlightsGrid}>
-          {highlights.map((item, idx) => (
-            <View key={`${item.title}-${idx}`} style={styles.highlightCard}>
+          {highlights.map((item) => (
+            <View key={item.title} style={styles.highlightCard}>
               <Text style={styles.highlightTitle}>{item.title}</Text>
               <Text style={styles.highlightValue} numberOfLines={1}>
                 {item.value}

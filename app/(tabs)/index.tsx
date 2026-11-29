@@ -5,7 +5,7 @@ import DataCard from '@/components/data-card';
 import HeroBanner from '@/components/hero-banner';
 import HomeSection from '@/components/home-section';
 import StatCard from '@/components/stat-card';
-import { ScreenContainer } from '@/components/common';
+import { AppHeader, ScreenContainer } from '@/components/common';
 import TopBar from '@/components/top-bar';
 import { colors } from '@/constants/colors';
 import { APP_ROUTES } from '@/constants/config';
@@ -36,6 +36,7 @@ export default function HomeScreen() {
         contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}
         refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={THEME.colors.primary} />}
       >
+        <AppHeader />
         <View style={isDesktop ? styles.heroDesktop : undefined}>
           <HeroBanner />
         </View>

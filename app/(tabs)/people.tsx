@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -19,6 +19,7 @@ import { APP_ROUTES } from '@/constants/config';
 import { THEME } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useEntityFilter } from '@/hooks/use-entity-filter';
+import { useInAppNotifications } from '@/hooks/use-in-app-notifications';
 import { usePersonActions } from '@/hooks/use-person-actions';
 import { useResource } from '@/hooks/use-resource';
 import { getPeople } from '@/services/people.service';
@@ -29,26 +30,22 @@ import { showMessage } from '@/utils/feedback';
 
 const blank = { ubigeoCode: '', name: '', lastName: '', documentType: 'DNI', documentNumber: '', phone: '', email: '', role: 'CLI', street: '', password: '' };
 
-type PersonNotificationType = 'created' | 'updated' | 'deactivated';
-
-interface PersonNotification {
-  id: string;
-  type: PersonNotificationType;
-  title: string;
-  message: string;
-  createdAt: Date;
-  read: boolean;
-}
-
 export default function PeopleScreen() {
   const resource = useResource(getPeople);
   const { saving, savePerson, removePerson, restorePerson: restorePersonAction } = usePersonActions();
   const [editing, setEditing] = useState<Person | null>(null);
   const [visible, setVisible] = useState(false);
-  const [notification, setNotification] = useState<PersonNotification | null>(null);
-  const [notifications, setNotifications] = useState<PersonNotification[]>([]);
-  const [notificationsVisible, setNotificationsVisible] = useState(false);
-  const notificationSequence = useRef(0);
+  const {
+    latestNotification: notification,
+    notifications,
+    unreadCount,
+    modalVisible: notificationsVisible,
+    addNotification,
+    openNotifications,
+    closeNotifications,
+    clearLatest,
+    clearHistory,
+  } = useInAppNotifications();
   const { isDesktop } = useBreakpoint();
   const getSearchText = useCallback(
     (item: Person) => `${item.name} ${item.lastName ?? ''} ${item.documentNumber ?? ''}`,
@@ -58,12 +55,6 @@ export default function PeopleScreen() {
     items: resource.data,
     getSearchText,
   });
-  const unreadCount = notifications.filter((item) => !item.read).length;
-
-  const openNotifications = () => {
-    setNotificationsVisible(true);
-    setNotifications((current) => current.map((item) => ({ ...item, read: true })));
-  };
 
   const notificationButton = (
     <Pressable
@@ -95,23 +86,9 @@ export default function PeopleScreen() {
   ];
 
   const openEdit = (item: Person) => {
-    setNotification(null);
+    clearLatest();
     setEditing(item);
     setVisible(true);
-  };
-
-  const addNotification = (type: PersonNotificationType, title: string, message: string) => {
-    notificationSequence.current += 1;
-    const newNotification: PersonNotification = {
-      id: `${notificationSequence.current}`,
-      type,
-      title,
-      message,
-      createdAt: new Date(),
-      read: false,
-    };
-    setNotification(newNotification);
-    setNotifications((current) => [newNotification, ...current].slice(0, 20));
   };
 
   const submit = async (values: Record<string, string>) => {
@@ -195,7 +172,7 @@ export default function PeopleScreen() {
               style={styles.addButton}
               labelStyle={styles.addText}
               onPress={() => {
-                setNotification(null);
+                clearLatest();
                 setEditing(null);
                 setVisible(true);
               }}
@@ -227,7 +204,7 @@ export default function PeopleScreen() {
             rightElement={notificationButton}
             actionLabel="+ Nueva persona"
             onAction={() => {
-              setNotification(null);
+              clearLatest();
               setEditing(null);
               setVisible(true);
             }}
@@ -243,7 +220,7 @@ export default function PeopleScreen() {
               <Text style={styles.notificationTitle}>{notification.title}</Text>
               <Text style={styles.notificationText}>{notification.message}</Text>
             </View>
-            <Pressable onPress={() => setNotification(null)} accessibilityRole="button" accessibilityLabel="Cerrar aviso" hitSlop={8} style={styles.dismissButton}>
+            <Pressable onPress={clearLatest} accessibilityRole="button" accessibilityLabel="Cerrar aviso" hitSlop={8} style={styles.dismissButton}>
               <Ionicons name="close" size={20} color={colors.successText} />
             </Pressable>
           </View>
@@ -289,7 +266,7 @@ export default function PeopleScreen() {
         onClose={() => setVisible(false)}
         onSubmit={submit}
       />
-      <Modal visible={notificationsVisible} transparent animationType="fade" onRequestClose={() => setNotificationsVisible(false)}>
+      <Modal visible={notificationsVisible} transparent animationType="fade" onRequestClose={closeNotifications}>
         <View style={styles.modalBackdrop}>
           <View style={styles.notificationPanel}>
             <View style={styles.panelHeader}>
@@ -302,7 +279,7 @@ export default function PeopleScreen() {
                   </Text>
                 </View>
               </View>
-              <Pressable accessibilityRole="button" accessibilityLabel="Cerrar notificaciones" onPress={() => setNotificationsVisible(false)} hitSlop={8} style={styles.closePanelButton}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Cerrar notificaciones" onPress={closeNotifications} hitSlop={8} style={styles.closePanelButton}>
                 <Ionicons name="close" size={22} color={THEME.colors.muted} />
               </Pressable>
             </View>
@@ -334,10 +311,7 @@ export default function PeopleScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Borrar historial de notificaciones"
                 style={styles.clearButton}
-                onPress={() => {
-                  setNotifications([]);
-                  setNotification(null);
-                }}
+                onPress={clearHistory}
               >
                 <Ionicons name="trash-outline" size={16} color={THEME.colors.danger} />
                 <Text style={styles.clearButtonText}>Borrar historial</Text>

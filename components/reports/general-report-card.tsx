@@ -47,12 +47,12 @@ export const GeneralReportCard: React.FC<GeneralReportCardProps> = ({
       )}
 
       <View style={styles.grid}>
-        {indicators.map((item, index) => {
+        {indicators.map((item) => {
           const accentColor = item.color || THEME.colors.primary;
           const displayValue = item.value ?? '-';
           return (
             <View
-              key={`${item.label}-${index}`}
+              key={item.label}
               style={[styles.kpiBox, { borderLeftColor: accentColor }]}
             >
               <Text style={styles.kpiValue} numberOfLines={1}>

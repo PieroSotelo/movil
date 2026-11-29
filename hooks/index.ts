@@ -1,6 +1,7 @@
 export { useAuth, default as useAuthDefault } from './use-auth';
 export { useBreakpoint, default as useBreakpointDefault } from './use-breakpoint';
 export { useEntityFilter, default as useEntityFilterDefault } from './use-entity-filter';
+export { useInAppNotifications, default as useInAppNotificationsDefault } from './use-in-app-notifications';
 export { usePersonActions } from './use-person-actions';
 export { useProductActions, default as useProductActionsDefault } from './use-product-actions';
 export { useReportExport, default as useReportExportDefault } from './use-report-export';

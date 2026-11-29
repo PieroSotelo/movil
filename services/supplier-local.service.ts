@@ -128,8 +128,8 @@ export const SupplierLocalService = {
    */
   async saveSupplierPhoto(supplierId: string, photoUri: string): Promise<void> {
     const current = await this.getSupplierPhotosMap();
-    current[supplierId] = photoUri;
-    await setStoredValue(SUPPLIER_PHOTOS_KEY, current);
+    const next = { ...current, [supplierId]: photoUri };
+    await setStoredValue(SUPPLIER_PHOTOS_KEY, next);
   },
 
   /**
@@ -137,7 +137,7 @@ export const SupplierLocalService = {
    */
   async deleteSupplierPhoto(supplierId: string): Promise<void> {
     const current = await this.getSupplierPhotosMap();
-    delete current[supplierId];
-    await setStoredValue(SUPPLIER_PHOTOS_KEY, current);
+    const { [supplierId]: _removed, ...next } = current;
+    await setStoredValue(SUPPLIER_PHOTOS_KEY, next);
   },
 };
