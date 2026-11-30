@@ -2,8 +2,8 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
-import { colors } from '@/constants/colors';
 import { APP_NAME, APP_RUC, APP_SUFFIX } from '@/constants/config';
+import { THEME } from '@/constants/theme';
 import type { Category, Person, Product, Supplier } from '@/types';
 import {
   calculateConsolidatedStats,
@@ -11,6 +11,8 @@ import {
   calculateProductStats,
   calculateSupplierStats,
 } from './statistics.service';
+
+const { colors } = THEME;
 
 const COMPANY_TITLE = `${APP_NAME} ${APP_SUFFIX}`;
 const COMPANY_RUC_LABEL = `RUC: ${APP_RUC}`;

@@ -13,6 +13,7 @@ export default function SearchBar({ value, onChangeText, placeholder }: { value:
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={THEME.colors.muted}
+        accessibilityLabel={placeholder || 'Buscar'}
         style={styles.input}
         wrapperStyle={styles.inputWrapper}
         inputContainerStyle={styles.inputContainer}

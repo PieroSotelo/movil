@@ -10,6 +10,7 @@ import TopBar from '@/components/top-bar';
 import { colors } from '@/constants/colors';
 import { APP_ROUTES } from '@/constants/config';
 import { THEME } from '@/constants/theme';
+import { useAuth } from '@/hooks/use-auth';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useResource } from '@/hooks/use-resource';
 import { getPeople } from '@/services/people.service';
@@ -22,6 +23,12 @@ export default function HomeScreen() {
   const people = useResource(getPeople);
   const suppliers = useResource(getSuppliers);
   const { isDesktop } = useBreakpoint();
+  const { signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.replace(APP_ROUTES.login);
+  };
 
   const refresh = () => {
     products.reload();
@@ -37,6 +44,17 @@ export default function HomeScreen() {
         refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={THEME.colors.primary} />}
       >
         <AppHeader />
+        {!isDesktop ? (
+          <Pressable
+            onPress={() => void handleSignOut()}
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar sesión"
+            style={styles.logoutMobile}
+          >
+            <Ionicons name="log-out-outline" size={16} color={THEME.colors.danger} />
+            <Text style={styles.logoutMobileText}>Cerrar sesión</Text>
+          </Pressable>
+        ) : null}
         <View style={isDesktop ? styles.heroDesktop : undefined}>
           <HeroBanner />
         </View>
@@ -129,6 +147,8 @@ const styles = StyleSheet.create({
   sectionsContainerDesktop: { flexDirection: 'row', gap: 32 },
   sectionDesktop: { flex: 1 },
   heroDesktop: { height: 160, overflow: 'hidden', borderRadius: 12 },
+  logoutMobile: { alignItems: 'center', alignSelf: 'flex-end', backgroundColor: THEME.colors.dangerSoft, borderRadius: 8, flexDirection: 'row', gap: 6, paddingHorizontal: 12, paddingVertical: 8 },
+  logoutMobileText: { color: THEME.colors.danger, fontSize: 12, fontWeight: '700' },
   reportBanner: {
     flexDirection: 'row',
     alignItems: 'center',

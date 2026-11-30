@@ -95,10 +95,6 @@ export default function SuppliersScreen() {
       setFormVisible(false);
       setEditing(null);
       loadData();
-      showToast(
-        `Proveedor "${payload.commercialName}" ${editing ? 'actualizado' : 'registrado'} exitosamente.`,
-        'success',
-      );
 
       try {
         if (photoUri) {
@@ -108,6 +104,10 @@ export default function SuppliersScreen() {
         }
         await SupplierLocalService.clearSupplierDraft();
         photosResource.reload();
+        showToast(
+          `Proveedor "${payload.commercialName}" ${editing ? 'actualizado' : 'registrado'} exitosamente.`,
+          'success',
+        );
       } catch (err) {
         showToast(
           `Proveedor guardado, pero falló la actualización local: ${err instanceof Error ? err.message : 'Intenta nuevamente.'}`,
