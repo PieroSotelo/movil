@@ -2,7 +2,7 @@ import { get, patch, post, put } from './api';
 import type { Person, PersonInput } from '@/types';
 import { decodePerson, decodePeople, decodeVoid } from '@/utils/api-validation';
 
-const PEOPLE_PATH = '/api/person';
+const PEOPLE_PATH = '/api/people';
 
 export function getPeople(): Promise<Person[]> {
   return get(PEOPLE_PATH, decodePeople);

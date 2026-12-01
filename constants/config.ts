@@ -13,7 +13,7 @@ const getHostUrl = (): string => {
     return 'http://localhost:3001';
   }
   // En móvil (iOS / Android) conectamos directo al backend remoto
-  return 'http://23.21.64.89:30001';
+  return 'http://44.220.98.52:30001';
 };
 
 const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '');

@@ -1,6 +1,6 @@
 const http = require('http');
 
-const TARGET_HOST = '23.21.64.89';
+const TARGET_HOST = '44.220.98.52';
 const TARGET_PORT = 30001;
 const PROXY_PORT = 3001;
 

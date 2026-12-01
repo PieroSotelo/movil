@@ -23,7 +23,7 @@ export const AuthService = {
 
     // 1. Intentar validar contra el padrón de personas del backend si hay conexión
     try {
-      const people = await get('/api/person', decodePeople);
+      const people = await get('/api/people', decodePeople);
 
       if (Array.isArray(people) && people.length > 0) {
         const found = people.find(
